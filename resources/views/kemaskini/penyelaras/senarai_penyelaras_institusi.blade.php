@@ -326,8 +326,14 @@
         .custom-width-select {
             width: 400px !important; /* Important to override other styles */
         }
-        .form-select {
-                margin-left: 10px !important; 
+        #institusiDropdown {
+            margin-left: 10px !important;
+        }
+        #kt_modal_add_customer .form-select,
+        #kt_modal_add_customer .select2-container,
+        #editUserModal .form-select,
+        #editUserModal .select2-container {
+            margin-left: 0 !important;
         }
     </style>
 
@@ -337,10 +343,12 @@
         $(document).ready(function() {
             $('.js-example-basic-single').select2();
             $('#kt_modal_add_customer .basic-search').select2({
-                dropdownParent: $('#kt_modal_add_customer')
+                dropdownParent: $('#kt_modal_add_customer'),
+                width: '100%'
             });
             $('#editUserModal .basic-search').select2({
-                dropdownParent: $('#editUserModal')
+                dropdownParent: $('#editUserModal'),
+                width: '100%'
             });
 
             var institusiList = @json($institusiPengajian);
