@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\DokumenUpload;
+
 use App\Mail\MailDaftarPentadbir;
 use App\Models\Agama;
 use App\Models\Akademik;
@@ -598,7 +600,7 @@ class KemaskiniController extends Controller
         $runningNumber = rand(1000, 9999);
         $uploadPath = 'assets/dokumen/permohonan';
 
-        $docRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
+        $docRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
         $senaraiDokumen = BkDokumen::where('status', 1)->get();
         $request->validate(
             $senaraiDokumen
@@ -1398,7 +1400,7 @@ class KemaskiniController extends Controller
             'invoisResit' => 3,
         ];
 
-        $docRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
+        $docRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
         $request->validate([
             'akaunBank' => $docRules,
             'suratTawaran' => $docRules,
@@ -1585,9 +1587,9 @@ class KemaskiniController extends Controller
 
         // Validate incoming file uploads
         $validatedData = $request->validate([
-            'sijilTamat.*' => 'required|file|mimes:pdf,jpg,jpeg,png|max:2048',
-            'transkrip.*' => 'required|file|mimes:pdf,jpg,jpeg,png|max:2048',
-            'tawaran.*'    => 'required|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'sijilTamat.*' => DokumenUpload::rules('required|file|mimes:pdf,jpg,jpeg,png|max:2048'),
+            'transkrip.*' => DokumenUpload::rules('required|file|mimes:pdf,jpg,jpeg,png|max:2048'),
+            'tawaran.*'    => DokumenUpload::rules('required|file|mimes:pdf,jpg,jpeg,png|max:2048'),
         ]);
 
         $uploadedSijilTamat = [];

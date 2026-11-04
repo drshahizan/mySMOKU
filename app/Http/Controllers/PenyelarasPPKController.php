@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\DokumenUpload;
+
 use App\Http\Controllers\Controller;
 use App\Mail\MailDaftarPentadbir;
 use App\Mail\PengesahanCGPA;
@@ -638,7 +640,7 @@ class PenyelarasPPKController extends Controller
 
     public function hantar(Request $request)
     {   
-        $docRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
+        $docRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
         $request->validate([
             'akaunBank' => $docRules,
             'suratTawaran' => $docRules,
@@ -1017,7 +1019,7 @@ class PenyelarasPPKController extends Controller
     public function hantarKeputusanPeperiksaan(Request $request, $id)
     {
         $request->validate([
-            'kepPeperiksaan' => 'nullable|file|mimes:pdf,jpg,jpeg,png',
+            'kepPeperiksaan' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
         ]);
 
         $permohonan = Permohonan::orderBy('id', 'DESC')
@@ -1707,7 +1709,7 @@ class PenyelarasPPKController extends Controller
         $runningNumber = rand(1000, 9999);
         $uploadPath = 'assets/dokumen/permohonan';
 
-        $docRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
+        $docRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
         $senaraiDokumen = BkDokumen::where('status', 1)->get();
         $request->validate(
             $senaraiDokumen

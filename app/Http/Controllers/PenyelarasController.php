@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\DokumenUpload;
+
 use App\Exports\DokumenSPBB2;
 use App\Exports\DokumenSPBB2a;
 use App\Exports\DokumenSPBB3;
@@ -722,25 +724,13 @@ class PenyelarasController extends Controller
 
     public function hantar(Request $request)
     {   
-        // Some PDFs are detected as octet-stream; validate by extension instead of MIME guess.
-        $allowedExt = ['pdf', 'jpg', 'jpeg', 'png'];
-        $extRule = function ($attribute, $value, $fail) use ($allowedExt) {
-            if (!$value) {
-                return;
-            }
-            $ext = strtolower($value->getClientOriginalExtension());
-            if (!in_array($ext, $allowedExt, true)) {
-                $fail('The ' . str_replace('_', ' ', $attribute) . ' must be a file of type: pdf, jpg, jpeg, png.');
-            }
-        };
-
         Validator::make($request->all(), [
-            'akaunBank' => ['nullable', 'file', $extRule],
-            'suratTawaran' => ['nullable', 'file', $extRule],
-            'invoisResit' => ['nullable', 'file', $extRule],
-            'akuanPendapatan' => ['nullable', 'file', $extRule],
+            'akaunBank' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
+            'suratTawaran' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
+            'invoisResit' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
+            'akuanPendapatan' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
             'dokumen' => ['sometimes', 'array'],
-            'dokumen.*' => ['nullable', 'file', $extRule],
+            'dokumen.*' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
         ])->validate();
 
         $smoku_id = Smoku::where('no_kp',$request->no_kp)->first();
@@ -1170,31 +1160,7 @@ class PenyelarasController extends Controller
 
     private function dokumenUploadRules(): array
     {
-        return ['bail', 'nullable', 'file', 'max:2048', function ($attribute, $file, $fail) {
-            $extension = strtolower($file->getClientOriginalExtension());
-            $allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
-            $validType = in_array($extension, $allowedExtensions, true)
-                && Validator::make(['dokumen' => $file], ['dokumen' => 'mimes:pdf,jpg,jpeg,png'])->passes();
-
-            // Some PDFs have leading whitespace and are detected as generic binary files.
-            if ($extension === 'pdf' && in_array($file->getMimeType(), ['application/pdf', 'application/octet-stream'], true)) {
-                $validType = false;
-                $handle = fopen($file->getRealPath(), 'rb');
-                if ($handle !== false) {
-                    $header = fread($handle, 1024);
-                    fseek($handle, max(0, $file->getSize() - 1024));
-                    $trailer = stream_get_contents($handle);
-                    fclose($handle);
-
-                    $validType = preg_match('/\A(?:\xEF\xBB\xBF)?[\x00\t\n\f\r ]*%PDF-[12]\.\d\b/', $header) === 1
-                        && preg_match('/%%EOF\s*\z/', $trailer) === 1;
-                }
-            }
-
-            if (!$validType) {
-                $fail('Fail :attribute mesti dalam format PDF, JPG, JPEG atau PNG yang sah.');
-            }
-        }];
+        return DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png|max:2048');
     }
 
     public function hantarKeputusanPeperiksaan(Request $request, $id)
@@ -1538,7 +1504,7 @@ class PenyelarasController extends Controller
     //TK GUNA DAH
     public function simpanTuntutan(Request $request, $id)
     {   
-        $resitRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
+        $resitRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
         $request->validate([
             'resit' => 'sometimes|array',
             'resit.*' => $resitRules,
@@ -2152,12 +2118,12 @@ class PenyelarasController extends Controller
         // Validation rules
         $rules = [
             'sesi_salur_id' => 'required|exists:bk_sesi_salur,id',
-            'dokumen1.*' => 'sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192',
-            'dokumen1a.*' => 'sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192',
-            'dokumen2.*' => 'sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192',
-            'dokumen2a.*' => 'sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192',
-            'dokumen3.*' => 'sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192',
-            'dokumen4.*' => 'sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192',
+            'dokumen1.*' => DokumenUpload::rules('sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192'),
+            'dokumen1a.*' => DokumenUpload::rules('sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192'),
+            'dokumen2.*' => DokumenUpload::rules('sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192'),
+            'dokumen2a.*' => DokumenUpload::rules('sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192'),
+            'dokumen3.*' => DokumenUpload::rules('sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192'),
+            'dokumen4.*' => DokumenUpload::rules('sometimes|nullable|file|mimes:pdf,xls,xlsx|mimetypes:application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|max:8192'),
         ];
 
         $customMessages = [
@@ -2422,8 +2388,8 @@ class PenyelarasController extends Controller
 
         $rules = [
             'penyata' => $bankExist
-                ? 'file|mimes:pdf,png|max:2048'
-                : 'required|file|mimes:pdf,png|max:2048',
+                ? DokumenUpload::rules('file|mimes:pdf,png|max:2048')
+                : DokumenUpload::rules('required|file|mimes:pdf,png|max:2048'),
         ];
 
         $messages = [

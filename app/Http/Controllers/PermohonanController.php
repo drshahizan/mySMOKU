@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\DokumenUpload;
+
 use App\Mail\PengesahanCGPA;
 
 use App\Http\Controllers\Controller;
@@ -642,7 +644,7 @@ class PermohonanController extends Controller
 
     public function hantarPermohonan(Request $request)
     {   
-        $docRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
+        $docRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
         $request->validate([
             'akaunBank' => $docRules,
             'suratTawaran' => $docRules,
@@ -1078,7 +1080,7 @@ class PermohonanController extends Controller
     {   
         $request->validate([
             'kepPeperiksaan' => 'required|array',
-            'kepPeperiksaan.*' => 'file|mimes:pdf,jpg,jpeg,png',
+            'kepPeperiksaan.*' => DokumenUpload::rules('file|mimes:pdf,jpg,jpeg,png'),
         ]);
 
         $smoku_id = Smoku::where('no_kp',Auth::user()->no_kp)->first();

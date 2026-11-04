@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\DokumenUpload;
+
 use App\Models\Agama;
 use App\Models\Akademik;
 use App\Models\Bandar;
@@ -250,7 +252,7 @@ class PelajarController extends Controller
         $rules = [
             'jenis_laporan' => 'required|in:TAMAT,BERHENTI',
             'perakuan' => 'required',
-            'tawaran.*' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'tawaran.*' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png|max:2048'),
         ];
 
         $adaMaklumatPengajianBaharu = filled($request->id_institusi)
@@ -259,19 +261,19 @@ class PelajarController extends Controller
 
         if ($adaMaklumatPengajianBaharu && !$tamatPengajian->tawaran) {
             $rules['tawaran'] = 'required|array';
-            $rules['tawaran.*'] = 'required|file|mimes:pdf,jpg,jpeg,png|max:2048';
+            $rules['tawaran.*'] = DokumenUpload::rules('required|file|mimes:pdf,jpg,jpeg,png|max:2048');
         }
 
         if ($jenisLaporan === 'TAMAT') {
             $rules['sijilTamat'] = $tamatPengajian->sijil_tamat ? 'nullable|array' : 'required|array';
-            $rules['sijilTamat.*'] = 'file|mimes:pdf,jpg,jpeg,png|max:2048';
+            $rules['sijilTamat.*'] = DokumenUpload::rules('file|mimes:pdf,jpg,jpeg,png|max:2048');
             $rules['transkrip'] = $tamatPengajian->transkrip ? 'nullable|array' : 'required|array';
-            $rules['transkrip.*'] = 'file|mimes:pdf,jpg,jpeg,png|max:2048';
+            $rules['transkrip.*'] = DokumenUpload::rules('file|mimes:pdf,jpg,jpeg,png|max:2048');
             $rules['cgpa'] = 'required|numeric|min:0|max:4';
             $rules['kelas'] = 'required';
         } else {
-            $rules['sijilTamat.*'] = 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048';
-            $rules['transkrip.*'] = 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048';
+            $rules['sijilTamat.*'] = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png|max:2048');
+            $rules['transkrip.*'] = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png|max:2048');
             $rules['cgpa'] = 'nullable|numeric|min:0|max:4';
             $rules['kelas'] = 'nullable';
         }
@@ -381,7 +383,7 @@ class PelajarController extends Controller
             return redirect()->route('tamat.pengajian')->with('error', 'Permohonan tidak ditemui.');
         }
 
-        $docRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
+        $docRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
         $request->validate([
             'suratTangguh' => 'sometimes|array',
             'suratTangguh.*' => $docRules,
@@ -457,7 +459,7 @@ class PelajarController extends Controller
             return redirect()->route('lanjut.pengajian')->with('error', 'Permohonan tidak ditemui.');
         }
 
-        $docRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
+        $docRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
         $request->validate([
             'suratLanjut' => 'sometimes|array',
             'suratLanjut.*' => $docRules,
@@ -749,7 +751,7 @@ class PelajarController extends Controller
         $runningNumber = rand(1000, 9999);
         $uploadPath = 'assets/dokumen/permohonan';
 
-        $docRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
+        $docRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
         $senaraiDokumen = BkDokumen::where('status', 1)->get();
         $request->validate(
             $senaraiDokumen

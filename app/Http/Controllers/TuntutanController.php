@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\DokumenUpload;
+
 use App\Mail\TuntutanHantar;
 use App\Models\Tuntutan;
 use App\Models\TuntutanItem;
@@ -214,7 +216,7 @@ class TuntutanController extends Controller
     //TK GUNA DAH
     public function simpanTuntutan(Request $request)
     {   
-        $resitRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
+        $resitRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
         $request->validate([
             'resit' => 'sometimes|array',
             'resit.*' => $resitRules,

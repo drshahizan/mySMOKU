@@ -545,7 +545,7 @@ var KTCreateAccount = function () {
 							},
 							file: {
 								extension: 'jpeg,jpg,png,pdf',
-								type: 'image/jpeg,image/png,application/pdf',
+								type: 'image/jpeg,image/png,application/pdf,application/octet-stream',
 								maxSize: 2 * 1024 * 1024, // Convert maxSize to bytes
 								message: 'Fail tidak sah. Sila semak format dan saiz fail.',
 							}
@@ -559,7 +559,7 @@ var KTCreateAccount = function () {
 							},
 							file: {
 								extension: 'jpeg,jpg,png,pdf',
-								type: 'image/jpeg,image/png,application/pdf',
+								type: 'image/jpeg,image/png,application/pdf,application/octet-stream',
 								maxSize: 2 * 1024 * 1024, // Convert maxSize to bytes
 								message: 'Fail tidak sah. Sila semak format dan saiz fail.',
 							}
@@ -573,7 +573,7 @@ var KTCreateAccount = function () {
 							},
 							file: {
 								extension: 'jpeg,jpg,png,pdf',
-								type: 'image/jpeg,image/png,application/pdf',
+								type: 'image/jpeg,image/png,application/pdf,application/octet-stream',
 								maxSize: 2 * 1024 * 1024, // Convert maxSize to bytes
 								message: 'Fail tidak sah. Sila semak format dan saiz fail.',
 							}
