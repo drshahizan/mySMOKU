@@ -1826,6 +1826,15 @@
 		});
 	@endif
 
+    @if ($errors->any())
+        Swal.fire({
+            icon: 'error',
+            title: 'Dokumen gagal dimuat naik',
+            text: @json($errors->all()).join('\n'),
+            confirmButtonText: 'OK'
+        });
+    @endif
+
     // Check if there is a flash message
     @if(session('success'))
         Swal.fire({

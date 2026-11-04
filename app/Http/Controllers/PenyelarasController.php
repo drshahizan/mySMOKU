@@ -2886,6 +2886,42 @@ class PenyelarasController extends Controller
             return back()->with('failed', 'Maklumat peribadi dan peringkat pengajian hanya boleh dikemaskini ketika tempoh pembukaan sistem.');
         }
 
+        $senaraiDokumen = BkDokumen::where('status', 1)->get();
+        $docRules = ['bail', 'nullable', 'file', 'max:2048', function ($attribute, $file, $fail) {
+            $extension = strtolower($file->getClientOriginalExtension());
+            $allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+            $validType = in_array($extension, $allowedExtensions, true)
+                && Validator::make(['dokumen' => $file], ['dokumen' => 'mimes:pdf,jpg,jpeg,png'])->passes();
+
+            // Some PDFs have leading whitespace and are detected as generic binary files.
+            if ($extension === 'pdf' && in_array($file->getMimeType(), ['application/pdf', 'application/octet-stream'], true)) {
+                $validType = false;
+                $handle = fopen($file->getRealPath(), 'rb');
+                if ($handle !== false) {
+                    $header = fread($handle, 1024);
+                    fseek($handle, max(0, $file->getSize() - 1024));
+                    $trailer = stream_get_contents($handle);
+                    fclose($handle);
+
+                    $validType = preg_match('/\A(?:\xEF\xBB\xBF)?[\x00\t\n\f\r ]*%PDF-[12]\.\d\b/', $header) === 1
+                        && preg_match('/%%EOF\s*\z/', $trailer) === 1;
+                }
+            }
+
+            if (!$validType) {
+                $fail('Fail :attribute mesti dalam format PDF, JPG, JPEG atau PNG yang sah.');
+            }
+        }];
+        $request->validate(
+            $senaraiDokumen
+                ->mapWithKeys(fn ($dokumen) => ["upload_{$dokumen->input_name}" => $docRules])
+                ->toArray(),
+            ['*.max' => 'Saiz fail :attribute tidak boleh melebihi 2 MB.'],
+            $senaraiDokumen
+                ->mapWithKeys(fn ($dokumen) => ["upload_{$dokumen->input_name}" => $dokumen->nama_dokumen])
+                ->toArray()
+        );
+
         $dokumen1 = Dokumen::where('permohonan_id', $permohonan->id)->where('id_dokumen', 1)->first();
         $dokumen2 = Dokumen::where('permohonan_id', $permohonan->id)->where('id_dokumen', 2)->first();
 
@@ -3055,14 +3091,6 @@ class PenyelarasController extends Controller
 
         $runningNumber = rand(1000, 9999);
         $uploadPath = 'assets/dokumen/permohonan';
-
-        $docRules = 'nullable|file|mimes:pdf,jpg,jpeg,png';
-        $senaraiDokumen = BkDokumen::where('status', 1)->get();
-        $request->validate(
-            $senaraiDokumen
-                ->mapWithKeys(fn ($dokumen) => ["upload_{$dokumen->input_name}" => $docRules])
-                ->toArray()
-        );
 
         $documentTypes = $senaraiDokumen->pluck('kod_dokumen', 'input_name')->toArray();
         $documentJenis = $senaraiDokumen->pluck('jenis_dokumen', 'input_name')->toArray();
