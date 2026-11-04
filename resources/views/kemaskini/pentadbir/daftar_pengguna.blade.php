@@ -154,11 +154,11 @@
 										</div>
 										<div id="edit_telefon" class="fv-row mb-7" style="display: none;">
 										    <div class="mb-7">
-										        <label for="edit_tel_pejabat" class="fs-6 fw-semibold mb-2">No. Telefon Pejabat (Pilihan)</label>
+										        <label for="edit_tel_pejabat" class="fs-6 fw-semibold mb-2">No. Telefon Pejabat</label>
 										        <input type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="tel_pejabat" id="edit_tel_pejabat" maxlength="30" class="form-control form-control-solid" disabled>
 										    </div>
 										    <div>
-										        <label for="edit_tel_bimbit" class="fs-6 fw-semibold mb-2">No. Telefon Bimbit (Pilihan)</label>
+										        <label for="edit_tel_bimbit" class="fs-6 fw-semibold mb-2">No. Telefon Bimbit</label>
 										        <input type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="tel_bimbit" id="edit_tel_bimbit" maxlength="30" class="form-control form-control-solid" disabled>
 										    </div>
 										</div>
@@ -288,11 +288,11 @@
 											</div>
 										<div id="add_telefon" class="fv-row mb-7" style="display: none;">
 										    <div class="mb-7">
-										        <label for="add_tel_pejabat" class="fs-6 fw-semibold mb-2">No. Telefon Pejabat (Pilihan)</label>
+										        <label for="add_tel_pejabat" class="fs-6 fw-semibold mb-2">No. Telefon Pejabat</label>
 										        <input type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="tel_pejabat" id="add_tel_pejabat" maxlength="30" class="form-control form-control-solid" disabled>
 										    </div>
 										    <div>
-										        <label for="add_tel_bimbit" class="fs-6 fw-semibold mb-2">No. Telefon Bimbit (Pilihan)</label>
+										        <label for="add_tel_bimbit" class="fs-6 fw-semibold mb-2">No. Telefon Bimbit</label>
 										        <input type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="tel_bimbit" id="add_tel_bimbit" maxlength="30" class="form-control form-control-solid" disabled>
 										    </div>
 										</div>
