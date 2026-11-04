@@ -6,16 +6,6 @@
     <!-- Include Bootstrap CSS and Select2 CSS -->
     <link rel="stylesheet" href="/assets/css/saringan.css">
 
-    <!-- Include jQuery, Bootstrap JS, Popper.js, and Select2 JS -->
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-    <script src="/assets/lang/Malay.json"></script>
-    <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
-    
     <style>
         /* Optional styling for better appearance */
         #searchable-dropdown {
@@ -165,7 +155,7 @@
                                       </span>
                                   </a>
                                   @else
-                                  <a href="#" class="btn btn-icon btn-active-light-primary w-30px h-30px me-3" data-toggle="modal" data-target="#myModal{{$pelajar->no_kp}}">
+                                  <a href="#" class="btn btn-icon btn-active-light-primary w-30px h-30px me-3" data-bs-toggle="modal" data-bs-target="#myModal{{$pelajar->no_kp}}">
                                       <span data-bs-toggle="tooltip" data-bs-trigger="hover" title="Tukar Institusi">
                                           <i class="ki-solid ki-pencil text-dark fs-2"></i>
                                       </span>
@@ -174,6 +164,8 @@
                                   @endif
                                   <!--end::Edit-->
                               </td>
+                          </tr>
+                          @push('institusi-modals')
                               <!--begin::Modal - terima-->
                               <div class="modal fade" id="kt_modal_terima{{$pelajar->no_kp}}" tabindex="-1" aria-hidden="true">
                                   <!--begin::Modal dialog-->
@@ -261,7 +253,7 @@
                                         <h2>Tukar Institusi</h2>
                                         <!--end::Modal title-->
                                         <!--begin::Close-->
-                                        <div class="btn btn-sm btn-icon btn-active-color-primary" data-dismiss="modal">
+                                        <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
                                             <i class="ki-duotone ki-cross fs-1">
                                                 <span class="path1"></span>
                                                 <span class="path2"></span>
@@ -271,13 +263,13 @@
                                     </div>
                                     <!--end::Modal header-->
 
-                                    <div class="modal-body scroll-y mx-5 mx-xl-15 my-7">
+                                    <div class="modal-body mx-5 mx-xl-15 my-7">
                                         <!--begin::Form-->
                                         <form class="form" id="kt_modal_new_card_form" action="{{route('tukar.institusi', ['id' => $pelajar->smoku_id ])}}" method="post">
                                             @csrf
-                                            <!--begin::Scroll-->
+                                            <!--begin::Institution fields-->
 
-                                            <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_add_customer_header" data-kt-scroll-wrappers="#kt_modal_add_customer_scroll" data-kt-scroll-offset="300px">
+                                            <div>
                                                 <!--begin::Input group-->
                                                 <div class="fv-row mb-7">
                                                     <!--begin::Label-->
@@ -301,7 +293,7 @@
                                                 </div>
                                                 <!--end::Input group-->
                                             </div>
-                                            <!--end::Scroll-->
+                                            <!--end::Institution fields-->
 
 
 
@@ -319,9 +311,9 @@
                                     </div>
                                 </div>
                               </div>
+                              </div>
                               <!--end::Modal - Tukar-->
-                               
-                          </tr>
+                          @endpush
                           @endforeach
                       </tbody>
                   </table>
@@ -336,6 +328,10 @@
 </div>
   
 
+@stack('institusi-modals')
+
+@push('scripts')
+<script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
 <!--begin::Javascript-->
 
 <script>
@@ -364,8 +360,13 @@
             dropdown.trigger('change');
         });
 
-        // Initialize Select2
-        $('.searchable-dropdown').select2();
+        // Keep each dropdown inside its modal for visibility and keyboard focus.
+        $('.modal .searchable-dropdown').each(function () {
+            $(this).select2({
+                dropdownParent: $(this).closest('.modal'),
+                width: '100%'
+            });
+        });
         $('#institusiDropdown').select2({ width: '100%' });
     });
 </script>
@@ -387,7 +388,6 @@
 </script>
 
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 <script>
 	@if(session('success'))
 		Swal.fire({
@@ -407,7 +407,8 @@
 	@endif
 </script>
 
-<!--end::Javascript--> 
+<!--end::Javascript-->
+@endpush
 
   
 
