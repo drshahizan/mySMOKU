@@ -3455,6 +3455,8 @@ class PenyelarasController extends Controller
                     'institusi' => $item->infoipt->nama_institusi ?? '-',
                     'id_institusi' => $item->infoipt->id_institusi ?? null,
                     'jawatan' => $item->jawatan,
+                    'tel_pejabat' => $item->tel_pejabat,
+                    'tel_bimbit' => $item->tel_bimbit,
                     'created_at' => $item->created_at,
                     'status' => $item->status
                 ];
@@ -3469,18 +3471,29 @@ class PenyelarasController extends Controller
     {
         $redirectRoute = (string) Auth::user()->tahap === '3' ? 'sekretariat.senarai.penyelaras' : 'senarai.penyelaras';
 
-        $request->validate([
+        $validated = $request->validate([
             'nama' => ['required', 'string'],
             'email' => ['required', 'email'],
             'no_kp' => ['required', 'string'],
             'tahap' => ['required'],
             'jawatan' => ['required', 'string'],
+            'tel_pejabat' => ['nullable', 'string', 'max:30', 'regex:/\A[0-9]+\z/'],
+            'tel_bimbit' => ['nullable', 'string', 'max:30', 'regex:/\A[0-9]+\z/'],
             'id_institusi' => ['required_without_all:edit_institusi_ipt,edit_institusi_ppk'],
             'edit_institusi_ipt' => ['required_without_all:id_institusi,edit_institusi_ppk'],
             'edit_institusi_ppk' => ['required_without_all:id_institusi,edit_institusi_ipt'],
+        ], [
+            'tel_pejabat.regex' => 'No. Telefon Pejabat hanya boleh mengandungi digit 0-9.',
+            'tel_bimbit.regex' => 'No. Telefon Bimbit hanya boleh mengandungi digit 0-9.',
         ]);
 
         $user = User::where('no_kp', $request->no_kp)->first();
+        $telefonPejabat = $request->has('tel_pejabat')
+            ? (filled($validated['tel_pejabat'] ?? null) ? $validated['tel_pejabat'] : null)
+            : $user?->tel_pejabat;
+        $telefonBimbit = $request->has('tel_bimbit')
+            ? (filled($validated['tel_bimbit'] ?? null) ? $validated['tel_bimbit'] : null)
+            : $user?->tel_bimbit;
         $status = $request->input('status');
         if ($status === null) {
             $status = $user ? $user->status : 1;
@@ -3506,6 +3519,8 @@ class PenyelarasController extends Controller
                 'email' => $request->email,
                 'tahap' => $request->tahap,
                 'jawatan' => strtoupper($request->jawatan),
+                'tel_pejabat' => $telefonPejabat,
+                'tel_bimbit' => $telefonBimbit,
                 'password' => Hash::make($password),
                 'status' => $status,
                 'id_institusi' => $institutionId,
@@ -3523,6 +3538,8 @@ class PenyelarasController extends Controller
                 'email' => $request->email,
                 'tahap' => $request->tahap,
                 'jawatan' => strtoupper($request->jawatan),
+                'tel_pejabat' => $telefonPejabat,
+                'tel_bimbit' => $telefonBimbit,
                 'status' => $status,
                 'id_institusi' => $institutionId,
             ]);
@@ -3540,6 +3557,8 @@ class PenyelarasController extends Controller
             'email' => $request->email,
             'tahap' => $request->tahap,
             'jawatan' => strtoupper($request->jawatan),
+            'tel_pejabat' => $telefonPejabat,
+            'tel_bimbit' => $telefonBimbit,
             'id_institusi' => $institutionId,
         ]);
 

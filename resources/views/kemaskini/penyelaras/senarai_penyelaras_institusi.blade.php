@@ -202,6 +202,14 @@
                                 <label class="fs-6 fw-semibold mb-2">Jawatan</label>
                                 <input type="text" name="jawatan" id="edit_jawatan_add" class="form-control form-control-solid" oninput="this.setCustomValidity('')" oninvalid="this.setCustomValidity('Sila isi')" required>
                             </div>
+                            <div class="fv-row mb-7">
+                                <label for="add_tel_pejabat" class="fs-6 fw-semibold mb-2">No. Telefon Pejabat</label>
+                                <input type="tel" name="tel_pejabat" id="add_tel_pejabat" inputmode="numeric" pattern="[0-9]*" maxlength="30" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="form-control form-control-solid">
+                            </div>
+                            <div class="fv-row mb-7">
+                                <label for="add_tel_bimbit" class="fs-6 fw-semibold mb-2">No. Telefon Bimbit</label>
+                                <input type="tel" name="tel_bimbit" id="add_tel_bimbit" inputmode="numeric" pattern="[0-9]*" maxlength="30" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="form-control form-control-solid">
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer flex-center">
@@ -280,6 +288,14 @@
                         <div id="div_jawatan" class="fv-row mb-7" style="display: none;">
                             <label class="fs-6 fw-semibold mb-2">Jawatan</label>
                             <input type="text" name="jawatan" id="edit_jawatan" class="form-control form-control-solid">
+                        </div>
+                        <div class="fv-row mb-7">
+                            <label for="edit_tel_pejabat" class="fs-6 fw-semibold mb-2">No. Telefon Pejabat</label>
+                            <input type="tel" name="tel_pejabat" id="edit_tel_pejabat" inputmode="numeric" pattern="[0-9]*" maxlength="30" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="form-control form-control-solid">
+                        </div>
+                        <div class="fv-row mb-7">
+                            <label for="edit_tel_bimbit" class="fs-6 fw-semibold mb-2">No. Telefon Bimbit</label>
+                            <input type="tel" name="tel_bimbit" id="edit_tel_bimbit" inputmode="numeric" pattern="[0-9]*" maxlength="30" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="form-control form-control-solid">
                         </div>
 
                         <div class="fv-row mb-7">
@@ -449,6 +465,8 @@
             document.getElementById('id_institusi').value = user.id_institusi;
             document.getElementById('edit_status').value = user.status;
             document.getElementById('edit_jawatan').value = user.jawatan ?? '';
+            document.getElementById('edit_tel_pejabat').value = user.tel_pejabat ?? '';
+            document.getElementById('edit_tel_bimbit').value = user.tel_bimbit ?? '';
 
             $('#edit_institusi_ipt').val('').trigger('change');
             $('#edit_institusi_ppk').val('').trigger('change');
