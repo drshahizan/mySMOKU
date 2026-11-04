@@ -145,6 +145,16 @@
 											<label class="fs-6 fw-semibold mb-2">Jawatan</label>
 											<input type="text" name="jawatan" id="edit_jawatan" class="form-control form-control-solid">
 										</div>
+										<div id="edit_telefon" class="fv-row mb-7" style="display: none;">
+										    <div class="mb-7">
+										        <label for="edit_tel_pejabat" class="fs-6 fw-semibold mb-2">No. Telefon Pejabat (Pilihan)</label>
+										        <input type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="tel_pejabat" id="edit_tel_pejabat" maxlength="30" class="form-control form-control-solid" disabled>
+										    </div>
+										    <div>
+										        <label for="edit_tel_bimbit" class="fs-6 fw-semibold mb-2">No. Telefon Bimbit (Pilihan)</label>
+										        <input type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="tel_bimbit" id="edit_tel_bimbit" maxlength="30" class="form-control form-control-solid" disabled>
+										    </div>
+										</div>
 
 										<div class="fv-row mb-7">
 											<label class="fs-6 fw-semibold mb-2">Status</label>
@@ -269,6 +279,16 @@
 												<label class="fs-6 fw-semibold mb-2">Jawatan</label>
 												<input type="text" name="jawatan" id="edit_jawatan" class="form-control form-control-solid">
 											</div>
+										<div id="add_telefon" class="fv-row mb-7" style="display: none;">
+										    <div class="mb-7">
+										        <label for="add_tel_pejabat" class="fs-6 fw-semibold mb-2">No. Telefon Pejabat (Pilihan)</label>
+										        <input type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="tel_pejabat" id="add_tel_pejabat" maxlength="30" class="form-control form-control-solid" disabled>
+										    </div>
+										    <div>
+										        <label for="add_tel_bimbit" class="fs-6 fw-semibold mb-2">No. Telefon Bimbit (Pilihan)</label>
+										        <input type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="tel_bimbit" id="add_tel_bimbit" maxlength="30" class="form-control form-control-solid" disabled>
+										    </div>
+										</div>
 											
 										</div>
 										<!--end::Scroll-->
@@ -454,6 +474,8 @@
 			document.getElementById('id_institusi').value = user.institusi;
 			document.getElementById('edit_status').value = user.status;
 			document.getElementById('edit_jawatan').value = user.jawatan ?? '';
+            document.getElementById('edit_tel_pejabat').value = user.tel_pejabat ?? '';
+            document.getElementById('edit_tel_bimbit').value = user.tel_bimbit ?? '';
 
 			// Reset selects
 			$('#edit_institusi_ipt').val('').trigger('change');
@@ -477,7 +499,17 @@
 			modal.show();
 		}
 
+        function updateTelefonFields(prefix, tahap) {
+            const section = document.getElementById(prefix + '_telefon');
+            const visible = ['2', '6'].includes(String(tahap));
+            section.style.display = visible ? 'block' : 'none';
+            section.querySelectorAll('input').forEach(function (input) {
+                input.disabled = !visible;
+            });
+        }
+
 		function updateVisibility(tahap) {
+            updateTelefonFields('edit', tahap);
 			const divInstitusi = document.getElementById('div_institusi');
 			const divInstitusiPPK = document.getElementById('div_id_institusippk');
 			const divJawatan = document.getElementById('div_jawatan');
@@ -511,8 +543,10 @@
 
 	<script>
 		$(document).ready(function () {
+            updateTelefonFields('add', $('#pilihtahap').val());
 			$('#pilihtahap').on('change', function () {
 				let selectedValue = $(this).val();
+                updateTelefonFields('add', selectedValue);
 				console.log("User tahap:", selectedValue);
 
 				// Always show jawatan for 2, 3, or 6

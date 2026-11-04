@@ -33,8 +33,8 @@ class PentadbirController extends Controller
     {
 
         $tahap = Role::all()->sortBy('id');
-        $infoipt = InfoIpt::where('jenis_institusi','!=', 'IPTS')->orderBy('nama_institusi')->get(); 
-        $infoppk = InfoIpt::whereIn('id_institusi', ['01055','00938','01127','00933','00031','00331'])->orderBy('nama_institusi')->get(); 
+        $infoipt = InfoIpt::whereIn('jenis_institusi', ['UA', 'P', 'KK'])->orderBy('nama_institusi')->get();
+        $infoppk = $infoipt;
                
         return view('kemaskini.pentadbir.daftar_pengguna', compact('tahap', 'infoipt','infoppk'));
     }
@@ -57,6 +57,8 @@ class PentadbirController extends Controller
                     'institusi' => $item->infoipt->id_institusi ?? null,
                     // 'nama_institusi' => $item->infoipt->nama_institusi ?? '-',
                     'jawatan' => $item->jawatan,
+                    'tel_pejabat' => $item->tel_pejabat,
+                    'tel_bimbit' => $item->tel_bimbit,
                     'created_at' => $item->created_at,
                     'status' => $item->status
                 ];
@@ -69,6 +71,20 @@ class PentadbirController extends Controller
     public function store(Request $request)
     {
         $user = User::where('no_kp', $request->no_kp)->first();
+
+        $isPenyelaras = in_array((string) $request->tahap, ['2', '6'], true);
+        $telefon = $isPenyelaras ? $request->validate([
+            'tel_pejabat' => 'nullable|string|max:30|regex:/\A[0-9]+\z/',
+            'tel_bimbit' => 'nullable|string|max:30|regex:/\A[0-9]+\z/',
+        ], [
+            'tel_pejabat.regex' => ':attribute hanya boleh mengandungi digit 0?9.',
+            'tel_bimbit.regex' => ':attribute hanya boleh mengandungi digit 0?9.',
+        ], [
+            'tel_pejabat' => 'No. Telefon Pejabat',
+            'tel_bimbit' => 'No. Telefon Bimbit',
+        ]) : [];
+        $telefonPejabat = $isPenyelaras ? (filled($telefon['tel_pejabat'] ?? null) ? $telefon['tel_pejabat'] : null) : $user?->tel_pejabat;
+        $telefonBimbit = $isPenyelaras ? (filled($telefon['tel_bimbit'] ?? null) ? $telefon['tel_bimbit'] : null) : $user?->tel_bimbit;
 
         // Generate a random password
         $characters = 'abcdef12345!@#$%^&';
@@ -90,6 +106,8 @@ class PentadbirController extends Controller
                 'email' => $request->email,
                 'tahap' => $request->tahap,
                 'jawatan' => strtoupper($request->jawatan),
+                'tel_pejabat' => $telefonPejabat,
+                'tel_bimbit' => $telefonBimbit,
                 'password' => Hash::make($password),
                 'status' => $request->status ?? 1,
                 'id_institusi' => $institutionId,
@@ -107,6 +125,8 @@ class PentadbirController extends Controller
                 'email' => $request->email,
                 'tahap' => $request->tahap,
                 'jawatan' => strtoupper($request->jawatan),
+                'tel_pejabat' => $telefonPejabat,
+                'tel_bimbit' => $telefonBimbit,
                 'status' => $request->status,
                 'id_institusi' => $institutionId,
             ]);
@@ -124,6 +144,8 @@ class PentadbirController extends Controller
             'email' => $request->email,
             'tahap' => $request->tahap,
             'jawatan' => strtoupper($request->jawatan),
+            'tel_pejabat' => $telefonPejabat,
+            'tel_bimbit' => $telefonBimbit,
             'id_institusi' => $institutionId,
         ]);
 

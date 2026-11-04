@@ -27,6 +27,8 @@ class User extends Authenticatable
         'password',
         'tahap',
         'jawatan',
+        'tel_pejabat',
+        'tel_bimbit',
         'id_institusi',
         'status',
         'data_migrate',
