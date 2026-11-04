@@ -1168,11 +1168,42 @@ class PenyelarasController extends Controller
         }
     }
 
+    private function dokumenUploadRules(): array
+    {
+        return ['bail', 'nullable', 'file', 'max:2048', function ($attribute, $file, $fail) {
+            $extension = strtolower($file->getClientOriginalExtension());
+            $allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+            $validType = in_array($extension, $allowedExtensions, true)
+                && Validator::make(['dokumen' => $file], ['dokumen' => 'mimes:pdf,jpg,jpeg,png'])->passes();
+
+            // Some PDFs have leading whitespace and are detected as generic binary files.
+            if ($extension === 'pdf' && in_array($file->getMimeType(), ['application/pdf', 'application/octet-stream'], true)) {
+                $validType = false;
+                $handle = fopen($file->getRealPath(), 'rb');
+                if ($handle !== false) {
+                    $header = fread($handle, 1024);
+                    fseek($handle, max(0, $file->getSize() - 1024));
+                    $trailer = stream_get_contents($handle);
+                    fclose($handle);
+
+                    $validType = preg_match('/\A(?:\xEF\xBB\xBF)?[\x00\t\n\f\r ]*%PDF-[12]\.\d\b/', $header) === 1
+                        && preg_match('/%%EOF\s*\z/', $trailer) === 1;
+                }
+            }
+
+            if (!$validType) {
+                $fail('Fail :attribute mesti dalam format PDF, JPG, JPEG atau PNG yang sah.');
+            }
+        }];
+    }
+
     public function hantarKeputusanPeperiksaan(Request $request, $id)
     {
-        $request->validate([
-            'kepPeperiksaan' => 'nullable|file|mimes:pdf,jpg,jpeg,png',
-        ]);
+        $request->validate(
+            ['kepPeperiksaan' => $this->dokumenUploadRules()],
+            ['kepPeperiksaan.max' => 'Saiz fail :attribute tidak boleh melebihi 2 MB.'],
+            ['kepPeperiksaan' => 'Salinan Keputusan Peperiksaan']
+        );
 
         $permohonan = Permohonan::where('smoku_id', '=', $id)->orderBy('id', 'desc')->first();
         $smoku_id = Smoku::where('id',$id)->first();
@@ -2887,31 +2918,7 @@ class PenyelarasController extends Controller
         }
 
         $senaraiDokumen = BkDokumen::where('status', 1)->get();
-        $docRules = ['bail', 'nullable', 'file', 'max:2048', function ($attribute, $file, $fail) {
-            $extension = strtolower($file->getClientOriginalExtension());
-            $allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
-            $validType = in_array($extension, $allowedExtensions, true)
-                && Validator::make(['dokumen' => $file], ['dokumen' => 'mimes:pdf,jpg,jpeg,png'])->passes();
-
-            // Some PDFs have leading whitespace and are detected as generic binary files.
-            if ($extension === 'pdf' && in_array($file->getMimeType(), ['application/pdf', 'application/octet-stream'], true)) {
-                $validType = false;
-                $handle = fopen($file->getRealPath(), 'rb');
-                if ($handle !== false) {
-                    $header = fread($handle, 1024);
-                    fseek($handle, max(0, $file->getSize() - 1024));
-                    $trailer = stream_get_contents($handle);
-                    fclose($handle);
-
-                    $validType = preg_match('/\A(?:\xEF\xBB\xBF)?[\x00\t\n\f\r ]*%PDF-[12]\.\d\b/', $header) === 1
-                        && preg_match('/%%EOF\s*\z/', $trailer) === 1;
-                }
-            }
-
-            if (!$validType) {
-                $fail('Fail :attribute mesti dalam format PDF, JPG, JPEG atau PNG yang sah.');
-            }
-        }];
+        $docRules = $this->dokumenUploadRules();
         $request->validate(
             $senaraiDokumen
                 ->mapWithKeys(fn ($dokumen) => ["upload_{$dokumen->input_name}" => $docRules])

@@ -325,6 +325,14 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 <script>
+    @if ($errors->any())
+        Swal.fire({
+            icon: 'error',
+            title: 'Dokumen gagal dimuat naik',
+            text: @json($errors->all()).join('\n'),
+            confirmButtonText: 'OK'
+        });
+    @endif
 	@if(session('success'))
 		Swal.fire({
 			icon: 'success',
