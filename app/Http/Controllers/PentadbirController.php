@@ -55,7 +55,7 @@ class PentadbirController extends Controller
                     'tahap' => $item->role->id ?? null,
                     'peranan' => $item->role->name ?? '-',
                     'institusi' => $item->infoipt->id_institusi ?? null,
-                    // 'nama_institusi' => $item->infoipt->nama_institusi ?? '-',
+                    'nama_institusi' => $item->infoipt->nama_institusi ?? '-',
                     'jawatan' => $item->jawatan,
                     'tel_pejabat' => $item->tel_pejabat,
                     'tel_bimbit' => $item->tel_bimbit,

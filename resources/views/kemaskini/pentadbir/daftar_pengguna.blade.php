@@ -59,6 +59,12 @@
 					<!--end::Card header-->
 					<!--begin::Card body-->
 					<div class="card-body pt-0">
+                        <div class="mb-5" style="width: 100%; max-width: 450px;">
+                            <label for="filterInstitusi" class="form-label">Nama Institusi</label>
+                            <select id="filterInstitusi" class="form-select" aria-label="Tapis nama institusi" disabled>
+                                <option value="">Semua Institusi</option>
+                            </select>
+                        </div>
 						<!--begin::Table-->
 						<div class="table-responsive">
 							<table id="sortTable1" class="table table-bordered table-striped">
@@ -68,6 +74,7 @@
                                             <th><b>No. Kad Pengenalan</b></th>
                                             <th><b>E-mel</b></th>
                                             <th><b>Peranan</b></th>
+                                            <th><b>Institusi</b></th>
                                             <th><b>Tarikh Daftar</b></th>
                                             <th><b>Status</b></th>
                                             <th><b>Tindakan</b></th>
@@ -371,6 +378,25 @@
 				language: {
 					url: "/assets/lang/Malay.json"
 				},
+                initComplete: function () {
+                    const table = this.api();
+                    const filter = $('#filterInstitusi');
+                    const names = table.rows().data().toArray()
+                        .map(function (row) { return row.nama_institusi; })
+                        .filter(function (name) { return name && name !== '-'; });
+
+                    Array.from(new Set(names)).sort(function (a, b) {
+                        return a.localeCompare(b);
+                    }).forEach(function (name) {
+                        filter.append(new Option(name, name));
+                    });
+                    filter.prop('disabled', false).select2({ width: '100%' });
+                    filter.on('change', function () {
+                        const name = $(this).val() || '';
+                        const pattern = name ? '^' + $.fn.dataTable.util.escapeRegex(name) + '$' : '';
+                        table.column('institusi:name').search(pattern, true, false).draw();
+                    });
+                },
 				columns: [ 
 				{
 					data: 'nama',
@@ -406,6 +432,15 @@
 				
 				{ data: 'email' }, 
 				{ data: 'peranan' },
+                {
+                    data: 'nama_institusi',
+                    name: 'institusi',
+                    defaultContent: '-',
+                    render: function (data, type) {
+                        const nama = data || '-';
+                        return type === 'display' ? $('<div>').text(nama).html() : nama;
+                    }
+                },
 				{ 
 					data: 'created_at',
 					render: function(data, type, row) {
