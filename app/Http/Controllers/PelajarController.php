@@ -335,6 +335,12 @@ class PelajarController extends Controller
         $tamatPengajian->institusi = $request->id_institusi;
         $tamatPengajian->peringkat = $request->peringkat_pengajian;
         $tamatPengajian->kursus = $request->nama_kursus;
+
+        if ($tamatPengajian->peringkat_baharu === 'TIDAK LULUS'
+            && $tamatPengajian->isDirty(['institusi', 'peringkat', 'kursus', 'tawaran'])) {
+            $tamatPengajian->peringkat_baharu = null;
+        }
+
         $tamatPengajian->institusi_lama = $akademik->id_institusi; //simpan maklumat lama
         $tamatPengajian->peringkat_lama = $akademik->peringkat_pengajian;
         $tamatPengajian->kursus_lama = $akademik->nama_kursus;
