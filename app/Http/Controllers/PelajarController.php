@@ -534,8 +534,37 @@ class PelajarController extends Controller
         return redirect()->route('lanjut.pengajian')->with('success', 'Dokumen pelanjutan pengajian telah dihantar.');
     }
 
+    public static function rekodProfilPelajar(): ?array
+    {
+        $user = Auth::user();
+        if (!$user || (int) $user->tahap !== 1) {
+            return null;
+        }
+
+        $akademik = Akademik::whereIn('smoku_id', Smoku::select('id')->where('no_kp', $user->no_kp))
+            ->where('status', 1)->first();
+
+        if (!$akademik || blank($akademik->peringkat_pengajian)
+            || ($akademik->tarikh_tamat && Carbon::parse($akademik->tarikh_tamat)->isPast())) {
+            return null;
+        }
+
+        // Semak status selepas memilih permohonan terkini supaya draf tidak dilangkau.
+        $permohonan = Permohonan::where('smoku_id', $akademik->smoku_id)
+            ->whereRaw("SUBSTRING_INDEX(SUBSTRING_INDEX(no_rujukan_permohonan, '/', 2), '/', -1) = ?", [
+                $akademik->peringkat_pengajian,
+            ])
+            ->latest('id')->first();
+
+        return $permohonan && $permohonan->status >= 2 ? [$akademik, $permohonan] : null;
+    }
+
     public function profilPelajar()
     {   
+        $rekod = self::rekodProfilPelajar();
+        abort_unless($rekod, 403);
+        [$akademik, $permohonan] = $rekod;
+
         $smoku = Smoku::leftJoin('bk_jenis_oku','bk_jenis_oku.kod_oku','=','smoku.kategori')
             ->leftJoin('bk_jantina','bk_jantina.kod_jantina','=','smoku.jantina')
             ->leftJoin('bk_keturunan', 'bk_keturunan.kod_keturunan', '=', 'smoku.keturunan')
@@ -554,7 +583,6 @@ class PelajarController extends Controller
         $waris = Waris::where('smoku_id', $smoku->smoku_id)->first();
         $hubungan = Hubungan::all()->sortBy('kod_hubungan');
 
-        $akademik = Akademik::where('smoku_id', $smoku->smoku_id)->where('status', 1)->first();
         $institusi = InfoIpt::orderby("nama_institusi","asc")->select('id_institusi','nama_institusi')->get();
 
         $peringkat = PeringkatPengajian::all()->sortBy('kod_peringkat');
@@ -564,7 +592,6 @@ class PelajarController extends Controller
         $penaja = Penaja::orderby("penaja","asc")->get();
         $penajaArray = $penaja->toArray();
 
-        $permohonan = Permohonan::orderBy('id', 'desc')->where('smoku_id', $smoku->smoku_id)->first();
         $dokumen = Dokumen::where('permohonan_id', $permohonan->id)->get();
         $senaraiDokumen = BkDokumen::where('status', 1)->orderBy('susunan')->orderBy('kod_dokumen')->get();
         $bolehKemaskiniProfil = !$this->profilDikunciSemasaTajaan($akademik, $permohonan);
@@ -602,12 +629,13 @@ class PelajarController extends Controller
 
     public function simpanProfilPelajar(Request $request)
     {  
-        $smoku = Smoku::where('no_kp', Auth::user()->no_kp)->first();
+        $rekod = self::rekodProfilPelajar();
+        abort_unless($rekod, 403);
+        [$akademik, $permohonan] = $rekod;
+
+        $smoku = Smoku::findOrFail($akademik->smoku_id);
         $butiran_pelajar = ButiranPelajar::where('smoku_id',$smoku->id)->first();
         $waris = Waris::where('smoku_id',$smoku->id)->first();
-        $akademik = Akademik::where('smoku_id',$smoku->id)->where('status', 1)->first();
-
-        $permohonan = Permohonan::orderBy('id', 'desc')->where('smoku_id', $smoku->id)->first();
 
         if ($this->profilDikunciSemasaTajaan($akademik, $permohonan)) {
             return back()->with('failed', 'Maklumat peribadi dan peringkat pengajian hanya boleh dikemaskini ketika tempoh pembukaan sistem.');
@@ -733,7 +761,7 @@ class PelajarController extends Controller
         }
 
         if($akademik != null) {
-            Akademik::where('smoku_id' ,$smoku->id)->where('status', 1)
+            Akademik::whereKey($akademik->id)->where('smoku_id' ,$smoku->id)->where('status', 1)
                 ->update([
                     'id_institusi' => $request->id_institusi,
                     'no_pendaftaran_pelajar' => $request->no_pendaftaran_pelajar,
@@ -886,12 +914,12 @@ class PelajarController extends Controller
                     
                     $program = substr($permohonan->program, 0, 1);
                     // dd($program);
-                    Akademik::where('smoku_id' ,$smoku->id)->where('status', 1)
+                    Akademik::whereKey($akademik->id)->where('smoku_id' ,$smoku->id)->where('status', 1)
                     ->update([
                         'peringkat_pengajian' => $request->peringkat_pengajian
                     ]);
 
-                    Permohonan::where('smoku_id' ,$smoku->id)
+                    Permohonan::whereKey($permohonan->id)
                     ->update([
                         'no_rujukan_permohonan' => $program.'/'.$request->peringkat_pengajian.'/'.Auth::user()->no_kp,
                         
@@ -902,7 +930,7 @@ class PelajarController extends Controller
                 }
             }
             else{
-                Akademik::where('smoku_id' ,$smoku->id)->where('status', 1)
+                Akademik::whereKey($akademik->id)->where('smoku_id' ,$smoku->id)->where('status', 1)
                     ->update([
                         'nama_kursus' => $request->nama_kursus,
                     ]);

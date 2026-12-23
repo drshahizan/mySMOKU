@@ -32,19 +32,8 @@
         </div>
     </div>
     <!--end::Menu item-->
-    @php
-        $user = DB::table('users')->where('no_kp',Auth::user()->no_kp)->first();
-        if($user->tahap == 1 ){
-            $smoku = DB::table('smoku')->where('no_kp',Auth::user()->no_kp)->first();
-            $permohonan = DB::table('permohonan')->where('smoku_id',$smoku->id)->first();
-            $akademik = DB::table('smoku_akademik')
-			->where('smoku_id', $smoku->id)
-			->where('status', 1)
-			->first();
-        }
-    @endphp
     <!--begin::Menu item-->
-    @if($user->tahap == 1 && ($permohonan != null && $permohonan->status >= 2) && (!$akademik || $akademik->tarikh_tamat == null || $akademik->tarikh_tamat >= now()))
+    @if(\App\Http\Controllers\PelajarController::rekodProfilPelajar())
         <div class="menu-item px-5">
             <a href="{{ route('profil.pelajar') }}" class="menu-link px-5">Profil Pelajar</a>
         </div>
