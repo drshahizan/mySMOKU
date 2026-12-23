@@ -568,9 +568,6 @@ var KTCreateAccount = function () {
 					
 					'akuanPendapatan': {
 						validators: {
-							notEmpty: {
-								message: 'Akuan Pendapatan diperlukan'
-							},
 							file: {
 								extension: 'jpeg,jpg,png,pdf',
 								type: 'image/jpeg,image/png,application/pdf,application/octet-stream',
