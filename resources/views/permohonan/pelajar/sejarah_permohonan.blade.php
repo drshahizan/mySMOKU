@@ -15,11 +15,69 @@
         <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
     </head>
 
-    <style>
-        .nav{
-            margin-left: 10px!important;
-        }
-    </style>
+<style>
+    .application-history {
+        margin-top: 1.5rem;
+        padding: clamp(1rem, 2vw, 2rem);
+        background: white;
+        border: 1px solid #e7e3ee;
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(56, 19, 86, .05);
+    }
+    .application-history .payment-notice {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin: 1.25rem 0;
+        padding: 1.2rem;
+        border-radius: 10px;
+        background: #f6f2fb;
+        color: #514361;
+    }
+    .application-history .notice-copy { flex: 1 1 24rem; }
+    .application-history .statement-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .65rem;
+        padding: .7rem 1rem;
+        border: 1px solid #d6c5e8;
+        border-radius: 8px;
+        background: white;
+        color: #501780;
+        font-weight: 600;
+    }
+    .application-history .statement-link:hover { background: #ede3f9; }
+    .application-history .table-responsive { border-radius: 9px; }
+    .application-history #sortTable2 { width: 100% !important; margin: 0 !important; }
+    .application-history #sortTable2 th,
+    .application-history #sortTable2 td {
+        padding: 1rem .8rem;
+        vertical-align: middle;
+        border-color: #e7e3ee;
+    }
+    .application-history #sortTable2 th {
+        background-color: #461574;
+        color: white;
+        padding-right: 1.65rem;
+        min-width: 7rem;
+    }
+    .application-history .amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .application-history #sortTable2 .btn:not(.btn-icon) {
+        border-radius: 8px;
+        padding: .55rem .95rem !important;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .application-history .dataTables_wrapper > .row { align-items: center; row-gap: .75rem; }
+    .application-history .dataTables_wrapper > .row:first-child { margin-bottom: 1rem; }
+    .application-history .dataTables_wrapper > .row:last-child { margin-top: 1rem; }
+    .application-history .page-item.active .page-link { background: #511c80; color: white; }
+    @media (max-width: 576px) {
+        .application-history .statement-link { width: 100%; justify-content: center; }
+        .application-history .dataTables_filter input { max-width: 52vw; }
+    }
+</style>
 
     <!--begin::Page title-->
     <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
@@ -43,28 +101,23 @@
         <!--end::Breadcrumb-->
     </div>
     <!--end::Page title-->
-    <br>
-    <body>
-    <!-- Main body part  -->
-    <div id="main-content">
-        <div class="container-fluid">
-            <!-- Page header section  -->
-            <div class="row clearfix">
-                <div class="col-lg-12">
-                    <div class="card-sejarah">
-                        <div>
-                            <small>
-                                Sejarah pembayaran hanya disediakan bagi peringkat pengajian terkini sahaja. 
-                                <br> Jika ingin mendapatkan sejarah pembayaran bagi peringkat pengajian terdahulu, sila buat semakan di pautan: 
-                                <a href="https://biasiswa.mohe.gov.my/ledger/home.php" target="_blank">Sistem Semakan Penyata</a> 
-                            </small>
-                        </div>
-
-                        <div class="tab-content" id="myTabContent">
-                            <div class="tab-pane fade show active" id="ppk" role="tabpanel" aria-labelledby="ppk-tab">
-                                <div class="body">
-                                    <div class="table-responsive">
-                                        <table id="sortTable2" class="table table-striped table-hover dataTable js-exportable">
+<section class="application-history" aria-labelledby="history-title">
+    <h2 id="history-title" class="fs-2 fw-bold mb-0">Sejarah Permohonan</h2>
+    <aside class="payment-notice" aria-labelledby="payment-heading">
+        <div class="notice-copy">
+            <h3 id="payment-heading" class="fs-6 fw-bold mb-1" style="color: #461574">
+                <i class="fa fa-info-circle me-1" aria-hidden="true" style="color: inherit"></i>
+                Makluman Sejarah Pembayaran
+            </h3>
+            <p class="mb-0">Untuk menyemak sejarah pembayaran bagi peringkat pengajian terdahulu, sila layari Sistem Semakan Penyata.</p>
+        </div>
+        <a class="statement-link" href="https://biasiswa.mohe.gov.my/ledger/home.php" target="_blank" rel="noopener noreferrer">
+            Semak Penyata
+            <i class="fa fa-external-link-alt" aria-hidden="true" style="color: inherit"></i>
+            <span class="visually-hidden">(dibuka dalam tab baharu)</span>
+        </a>
+    </aside>
+    <table id="sortTable2" aria-labelledby="history-title" class="table table-striped table-hover dataTable js-exportable">
                                             <thead>
                                             <tr>
                                                 <th><b>ID Permohonan</b></th>
@@ -112,12 +165,12 @@
                                                         <td class="text-center">{{$formattedDate}}</td>
                                                         <td class="text-center">{{ucwords(strtolower($peringkat))}}</td>
                                                         @if ($program->program == 'BKOKU')
-                                                        <td class="text-center">
-                                                            {{ !empty($item['yuran_dibayar']) ? 'RM '.$item['yuran_dibayar'] : '-' }}
+                                                        <td class="text-center amount" data-order="{{ $item['yuran_dibayar'] ?? 0 }}">
+                                                            {{ !empty($item['yuran_dibayar']) ? 'RM '.number_format((float) $item['yuran_dibayar'], 2) : '-' }}
                                                         </td>
                                                         @endif
-                                                        <td class="text-center">
-                                                            {{ !empty($item['wang_saku_dibayar']) ? 'RM '.$item['wang_saku_dibayar'] : '-' }}
+                                                        <td class="text-center amount" data-order="{{ $item['wang_saku_dibayar'] ?? 0 }}">
+                                                            {{ !empty($item['wang_saku_dibayar']) ? 'RM '.number_format((float) $item['wang_saku_dibayar'], 2) : '-' }}
                                                         </td>
                                                         <td class="text-center">{{$tarikh_transaksi}}</td>
 
@@ -236,32 +289,16 @@
                                                 </div> 
                                             </div>
                                         </div> 
-                                        <!--modal -->
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+</section>
 
-    <script>
-        $('#sortTable2').DataTable({
-            ordering: true, // Enable manual sorting
-            order: [], // Disable initial sorting
-			language: {
-				url: "/assets/lang/Malay.json"
-			}
-        });
-    </script>
-
-    <style>
-        .custom-width-btn {
-            width: 130px; 
-            height: 30px;
+<script>
+    $('#sortTable2').DataTable({
+        dom: '<"row"<"col-sm-6"l><"col-sm-6"f>><"table-responsive"t><"row"<"col-sm-5"i><"col-sm-7"p>>',
+        ordering: true,
+        order: [],
+        language: {
+            url: "/assets/lang/Malay.json"
         }
-    </style>
-    </body>
+    });
+</script>
 </x-default-layout>
