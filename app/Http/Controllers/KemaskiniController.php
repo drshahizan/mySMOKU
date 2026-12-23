@@ -38,6 +38,7 @@ use Carbon\Carbon;
 use DateTime;
 use GuzzleHttp\Client;
 use Illuminate\Http\Request;
+use App\Models\AuditLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -1470,17 +1471,60 @@ class KemaskiniController extends Controller
 
     public function deletePelajar($id)
     {
-        $smoku = Smoku::where('id', $id)->first();
-        if (!$smoku) {
-            return redirect()->route('kemaskini.sekretariat.senarai.profil')
-                ->with('failed', 'Rekod pelajar tidak ditemui.');
+        $redirect = redirect()->route('kemaskini.sekretariat.senarai.profil');
+        try {
+            $error = DB::transaction(function () use ($id) {
+                $smoku = Smoku::lockForUpdate()->find($id);
+                if (!$smoku) {
+                    return 'Rekod pelajar tidak ditemui.';
+                }
+
+                if (blank($smoku->no_kp) || Smoku::where('no_kp', $smoku->no_kp)
+                    ->where('id', '!=', $smoku->id)->lockForUpdate()->first()) {
+                    return 'Sila semak nombor KP pelajar yang kosong atau bertindih.';
+                }
+
+                $accounts = DB::table('users')->where('no_kp', $smoku->no_kp)
+                    ->where('tahap', 1)->lockForUpdate()->pluck('id');
+                if ($accounts->count() > 1) {
+                    return 'Lebih daripada satu akaun pelajar ditemui. Sila semak akaun dahulu.';
+                }
+
+                // Elakkan cascade daripada users memadam rekod pelajar lain.
+                if ($accounts->isNotEmpty() && (
+                    DB::table('bk_sesi_salur')->where('dilaksanakan_oleh', $accounts->first())->exists()
+                    || DB::table('smoku_daftar')->where('pendaftar_id', $accounts->first())
+                        ->where('smoku_id', '!=', $smoku->id)->exists()
+                    || DB::table('smoku_penyelaras')->where('penyelaras_id', $accounts->first())
+                        ->where('smoku_id', '!=', $smoku->id)->exists()
+                )) {
+                    return 'Akaun pelajar masih digunakan oleh rekod lain.';
+                }
+
+                // Cascade profil membuang sejarah milik pelajar sebelum FK dilaksanakan_oleh disemak.
+                if (!$smoku->delete()) {
+                    throw new \RuntimeException('Pemadaman profil pelajar dibatalkan.');
+                }
+                DB::table('users')->whereIn('id', $accounts)->delete();
+
+                AuditLog::create([
+                    'user_id' => Auth::id(),
+                    'auditable_type' => Smoku::class,
+                    'auditable_id' => $smoku->id,
+                    'event' => 'deleted',
+                    'old_values' => ['user_id' => $accounts->first()],
+                    'ip_address' => request()->ip(),
+                    'user_agent' => request()->userAgent(),
+                    'url' => request()->url(),
+                ]);
+            });
+        } catch (\Throwable $e) {
+            report($e);
+            return $redirect->with('failed', 'Pemadaman gagal. Sila hubungi pentadbir untuk menyemak rekod berkaitan.');
         }
 
-        DB::table('users')->where('no_kp', $smoku->no_kp)->where('tahap', 1)->delete();
-        $smoku->delete();
-
-        return redirect()->route('kemaskini.sekretariat.senarai.profil')
-            ->with('success', 'Data pelajar telah di padam.');
+        return $error ? $redirect->with('failed', $error)
+            : $redirect->with('success', 'Data pelajar telah dipadam.');
     }
 
     //Sekretariat lapor tamat pengajian pelajar

@@ -333,7 +333,7 @@
                                 return '<a href="' + url + '" class="btn btn-icon btn-active-light-primary w-30px h-30px me-3" title="Kemaskini Profil">' +
                                         '<i class="ki-solid ki-pencil text-dark fs-2"></i>' +
                                     '</a>' +
-                                    '<a href="' + deleteUrl + '" class="btn btn-icon btn-active-light-danger w-30px h-30px me-3" title="Padam Pelajar" onclick="return confirm(\'Adakah anda pasti ingin padam data pelajar ini?\')">' +
+                                    '<a href="' + deleteUrl + '" class="btn btn-icon btn-active-light-danger w-30px h-30px me-3" title="Padam Pelajar" onclick="return confirm(\'Padam akaun pelajar, profil, semua permohonan dan tuntutan berkaitan secara kekal?\')">' +
                                         '<i class="fa fa-trash fa-sm text-dark"></i>' +
                                     '</a>';
                             },
