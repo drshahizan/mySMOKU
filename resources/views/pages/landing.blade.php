@@ -1110,22 +1110,24 @@
 					<div class="fs-4 fw-bold text-dark mb-3">E-mel Unit BKOKU :</div>
 					<!--end::Title-->
 					<!--begin::Emel-->
+					{{--
 					<div class="fw-semibold fs-6">
 						(i) E-mel berkaitan sistem ini
 						<br />
 						<i class="fa-regular fa-envelope"></i>&nbsp;&nbsp;
-						<a href="mailto:iptabkoku@mohe.gov.my">sispo@mohe.gov.my</a>
+						<a href="mailto:sispo@mohe.gov.my">sispo@mohe.gov.my</a>
 					</div>
 					<br>
+					--}}
 					<div class="fw-semibold fs-6">
-						(ii) Institusi Pengajian Tinggi Swasta, Politeknik & Kolej Komuniti
+						(i) Institusi Pengajian Tinggi Swasta, Politeknik & Kolej Komuniti
 						<br />
 						<i class="fa-regular fa-envelope"></i>&nbsp;&nbsp;
-						<a href="mailto:iptabkoku@mohe.gov.my">bkoku@mohe.gov.my</a>
+						<a href="mailto:bkoku@mohe.gov.my">bkoku@mohe.gov.my</a>
 					</div>
 					<br>
 					<div class="fw-semibold fs-6">
-						(iii) Universiti Awam
+						(ii) Universiti Awam
 						<br />
 						<i class="fa-regular fa-envelope"></i>&nbsp;&nbsp;
 						<a href="mailto:iptabkoku@mohe.gov.my">iptabkoku@mohe.gov.my</a>
