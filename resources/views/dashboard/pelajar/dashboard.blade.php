@@ -253,7 +253,7 @@
 				</div>
 			</div>
 		</div>
-	<div>
+	</div>
 </div>
 <style>
 	.dataTables_filter {
