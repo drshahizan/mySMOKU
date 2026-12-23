@@ -106,14 +106,14 @@
 			<div class="menu menu-column menu-rounded menu-sub-indention px-3 fw-semibold fs-6" id="#kt_app_sidebar_menu" data-kt-menu="true" data-kt-menu-expand="false">
 				<!--begin:Menu item-->
 				<div class="menu-item">
-					<a class="menu-link" href="{{ route('dashboard') }}">
+					<a class="menu-link {{ request()->routeIs('pelajar.dashboard', 'dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
 						<span class="menu-icon">{!! getIcon('element-11', 'fs-2') !!}</span>
 						<span class="menu-title">Laman Utama</span>
 					</a>
 				</div>
 				@if($permohonan != null && $permohonan->status >= 2 && (!$akademik || $akademik->tarikh_tamat == null || $akademik->tarikh_tamat >= now()))
 					<div class="menu-item">
-						<a class="menu-link" href="{{ route('profil.pelajar') }}">
+						<a class="menu-link {{ request()->routeIs('profil.pelajar') ? 'active' : '' }}" href="{{ route('profil.pelajar') }}">
 							<span class="menu-icon">{!! getIcon('user', 'fs-2') !!}</span>
 							<span class="menu-title">Profil Pelajar</span>
 						</a>
@@ -121,7 +121,7 @@
 				@endif
 				@if($permohonan && in_array($permohonan->status, [6, 8]))
 					<div class="menu-item">
-						<a class="menu-link" href="{{ route('pelajar.surat.tawaran') }}">
+						<a class="menu-link {{ request()->routeIs('pelajar.surat.tawaran') ? 'active' : '' }}" href="{{ route('pelajar.surat.tawaran') }}">
 							<span class="menu-icon">{!! getIcon('wallet', 'fs-2') !!}</span>
 							<span class="menu-title">Surat Tawaran Pelajar</span>
 						</a>
@@ -135,14 +135,14 @@
 					</div>
 					@if($akademik->tarikh_tamat > NOW())
 					<div class="menu-item">
-						<a class="menu-link" href="{{ route('kemaskini.keputusan') }}">
+						<a class="menu-link {{ request()->routeIs('kemaskini.keputusan') ? 'active' : '' }}" href="{{ route('kemaskini.keputusan') }}">
 							<span class="menu-icon">{!! getIcon('update-file', 'fs-2') !!}</span>
 							<span class="menu-title">Keputusan Peperiksaan</span>
 						</a>
 					</div>
 					@else
 						<div class="menu-item">
-							<a class="menu-link" href="{{ route('tamat.pengajian') }}">
+							<a class="menu-link {{ request()->routeIs('tamat.pengajian') ? 'active' : '' }}" href="{{ route('tamat.pengajian') }}">
 								<span class="menu-icon">{!! getIcon('document', 'fs-2') !!}</span>
 								<span class="menu-title">Lapor Tamat Pengajian</span>
 							</a>
@@ -161,7 +161,7 @@
 							@if($isWithinRange && ($bk_tarikh_iklan->permohonan == 1))
 								@if($institusi->jenis_institusi === 'IPTS')
 									<div class="menu-item">
-										<a class="menu-link" href="{{ route('permohonan') }}">
+										<a class="menu-link {{ request()->routeIs('permohonan') ? 'active' : '' }}" href="{{ route('permohonan') }}">
 											<span class="menu-icon">{!! getIcon('book', 'fs-2') !!}</span>
 											<span class="menu-title">Baharu</span>
 										</a>
@@ -177,7 +177,7 @@
 							@endif
 						
 						<div class="menu-item">
-							<a class="menu-link" href="{{ route('pelajar.sejarah.permohonan') }}">
+							<a class="menu-link {{ request()->routeIs('pelajar.sejarah.permohonan') ? 'active' : '' }}" href="{{ route('pelajar.sejarah.permohonan') }}">
 								<span class="menu-icon">{!! getIcon('search-list', 'fs-2') !!}</span>
 								<span class="menu-title">Sejarah</span>
 							</a>
@@ -206,7 +206,7 @@
 								@else
 									@if($akademik->tarikh_tamat >= today())
 										<div class="menu-item">
-											<a class="menu-link" href="{{ route('tuntutan.baharu') }}">
+											<a class="menu-link {{ request()->routeIs('tuntutan.baharu') ? 'active' : '' }}" href="{{ route('tuntutan.baharu') }}">
 												<span class="menu-icon">{!! getIcon('book', 'fs-2') !!}</span>
 												<span class="menu-title">Baharu</span>
 											</a>
@@ -223,7 +223,7 @@
 							@endif
 						@endif
 						<div class="menu-item">
-							<a class="menu-link" href="{{ route('pelajar.sejarah.tuntutan') }}">
+							<a class="menu-link {{ request()->routeIs('pelajar.sejarah.tuntutan') ? 'active' : '' }}" href="{{ route('pelajar.sejarah.tuntutan') }}">
 								<span class="menu-icon">{!! getIcon('search-list', 'fs-2') !!}</span>
 								<span class="menu-title">Sejarah</span>
 							</a>
