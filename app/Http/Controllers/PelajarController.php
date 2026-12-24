@@ -46,66 +46,47 @@ class PelajarController extends Controller
 {
     public function index()
     {
-        $user = User::all()->where('no_kp',Auth::user()->no_kp);
-        $smoku_id = Smoku::where('no_kp',Auth::user()->no_kp)->first();
-        $akademik = Akademik::join('bk_info_institusi','bk_info_institusi.id_institusi','=','smoku_akademik.id_institusi')
-        ->where('smoku_id',$smoku_id->id)
-        ->where('status',1)
-        ->first();
-
-        $permohonan_id = Permohonan::where('smoku_id', $smoku_id->id)
-            ->whereRaw("
-                    SUBSTRING_INDEX(
-                        SUBSTRING_INDEX(no_rujukan_permohonan, '/', 2),
-                        '/',
-                        -1
-                    ) = ?
-                ", [$akademik->peringkat_pengajian])
-            ->orderBy("id", "desc")
+        $user = Auth::user();
+        $smoku_id = Smoku::where('no_kp', $user->no_kp)->firstOrFail();
+        $akademik = Akademik::join('bk_info_institusi', 'bk_info_institusi.id_institusi', '=', 'smoku_akademik.id_institusi')
+            ->where('smoku_id', $smoku_id->id)
+            ->where('smoku_akademik.status', 1)
             ->first();
 
-        if ($permohonan_id) {
-            $permohonan = SejarahPermohonan::orderBy("sejarah_permohonan.created_at", "desc")
-                ->join('bk_status', 'bk_status.kod_status', '=', 'sejarah_permohonan.status')
-                ->where('sejarah_permohonan.smoku_id', $smoku_id->id)
-                ->where('sejarah_permohonan.permohonan_id', $permohonan_id->id)
-                ->where('bk_status.status', '!=', 'DISOKONG')
-                ->get([
-                    'sejarah_permohonan.*',
-                    'bk_status.status',
-                    'sejarah_permohonan.status as kod_status',
-                ]);
-        } else {
-            $permohonan = collect(); // empty collection, consistent with query results
-        }
+        // Nombor rujukan boleh berulang selepas pelajar memohon semula.
+        $rekod = Permohonan::where('smoku_id', $smoku_id->id)
+            ->whereRaw("SUBSTRING_INDEX(SUBSTRING_INDEX(no_rujukan_permohonan, '/', 2), '/', -1) = ?",
+                [$akademik?->peringkat_pengajian])
+            ->latest('id')
+            ->get(['id', 'status', 'no_rujukan_permohonan']);
+        $permohonan_id = $rekod->first();
 
+        $permohonan = SejarahPermohonan::join('bk_status', 'bk_status.kod_status', '=', 'sejarah_permohonan.status')
+            ->where('sejarah_permohonan.smoku_id', $smoku_id->id)
+            ->whereIn('permohonan_id', $rekod->modelKeys())
+            ->where('bk_status.status', '!=', 'DISOKONG')
+            ->orderByDesc('permohonan_id')
+            ->orderByDesc('sejarah_permohonan.created_at')
+            ->orderByDesc('sejarah_permohonan.id')
+            ->get(['permohonan_id', 'sejarah_permohonan.created_at', 'sejarah_permohonan.status as kod_status', 'bk_status.status'])
+            ->groupBy('permohonan_id');
 
-        if ($permohonan_id) {
-            $tuntutan_id = Tuntutan::where('smoku_id', $smoku_id->id)
-                ->where('permohonan_id', $permohonan_id->id)
-                ->orderBy("id", "desc")
-                ->first();
-        } else {
-            $tuntutan_id = null;
-        }
+        $tuntutan = Tuntutan::join('sejarah_tuntutan', 'sejarah_tuntutan.tuntutan_id', '=', 'tuntutan.id')
+            ->join('bk_status', 'bk_status.kod_status', '=', 'sejarah_tuntutan.status')
+            ->where('tuntutan.smoku_id', $smoku_id->id)
+            ->whereIn('tuntutan.permohonan_id', $rekod->modelKeys())
+            ->where('bk_status.status', '!=', 'DISOKONG')
+            ->orderByDesc('tuntutan.id')
+            ->orderByDesc('sejarah_tuntutan.created_at')
+            ->orderByDesc('sejarah_tuntutan.id')
+            ->get([
+                'tuntutan.id', 'tuntutan.permohonan_id', 'tuntutan.no_rujukan_tuntutan',
+                'tuntutan.sesi', 'tuntutan.semester', 'tuntutan.status as status_semasa',
+                'sejarah_tuntutan.created_at', 'sejarah_tuntutan.status as kod_status', 'bk_status.status',
+            ])
+            ->groupBy('id');
 
-        if ($tuntutan_id) {
-            $tuntutan = Tuntutan::orderBy("sejarah_tuntutan.created_at", "desc")
-                ->join('sejarah_tuntutan', 'sejarah_tuntutan.tuntutan_id', '=', 'tuntutan.id')
-                ->join('bk_status', 'bk_status.kod_status', '=', 'sejarah_tuntutan.status')
-                ->where('tuntutan.smoku_id', $smoku_id->id)
-                ->where('sejarah_tuntutan.tuntutan_id', $tuntutan_id->id)
-                ->where('bk_status.status', '!=', 'DISOKONG')
-                ->get([
-                    'sejarah_tuntutan.*',
-                    'tuntutan.*',
-                    'bk_status.status',
-                    'tuntutan.status as status_semasa',
-                    'sejarah_tuntutan.created_at as tarikh_status'
-                ]);
-        } else {
-            $tuntutan = collect(); // empty collection instead of []
-        }
+        $rekod = $rekod->keyBy('id');
 
         if($akademik)
         {
@@ -131,7 +112,7 @@ class PelajarController extends Controller
             }
         }
 
-        return view('dashboard.pelajar.dashboard', compact('user','permohonan','permohonan_id','akademik','tuntutan'));
+        return view('dashboard.pelajar.dashboard', compact('user', 'rekod', 'permohonan', 'akademik', 'tuntutan'));
     }
 
     public function tamatPengajian()

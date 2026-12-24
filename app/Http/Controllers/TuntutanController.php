@@ -8,6 +8,7 @@ use App\Mail\TuntutanHantar;
 use App\Models\Tuntutan;
 use App\Models\TuntutanItem;
 use App\Models\Permohonan;
+use App\Services\PermohonanSemula;
 use App\Models\Smoku;
 use App\Models\SejarahTuntutan;
 use App\Models\Akademik;
@@ -48,7 +49,7 @@ class TuntutanController extends Controller
             ->orderBy('id', 'desc')
             ->first();
 
-        if ($permohonan && $permohonan->status == 6 || $permohonan->status == 7 || $permohonan->status == 8) {
+        if (PermohonanSemula::dalamTajaan($akademik, $permohonan)) {
 
             $bilSem = ($akademik->bil_bulan_per_sem == 6) ? 2 : 3;
             $totalSemesters = $akademik->tempoh_pengajian * $bilSem;
@@ -168,12 +169,21 @@ class TuntutanController extends Controller
             // echo 'Semester Semasa: ' . $semSemasa . '<br>';
             // dd('sini');
 
-            $tuntutan = Tuntutan::where('smoku_id', $smoku_id->id)
+            $editId = request()->query('tuntutan_id');
+            $query = Tuntutan::where('smoku_id', $smoku_id->id)
                 ->where('permohonan_id', $permohonan->id)
-                ->whereNotIn('status', [6,8])
-                ->whereNull('data_migrate')
-                ->orderBy('tuntutan.id', 'desc')
-                ->first(['tuntutan.*']);
+                ->whereNull('data_migrate');
+
+            if ($editId !== null) {
+                abort_unless(is_string($editId) && ctype_digit($editId), 404);
+                $tuntutan = $query->whereIn('status', [1, 5])->findOrFail($editId);
+            } else {
+                $tuntutan = $query->latest('id')->first();
+            }
+
+            if ($tuntutan && !in_array((int) $tuntutan->status, [1, 2, 3, 4, 5], true)) {
+                $tuntutan = null;
+            }
 
             //semak keputusan    
             if ($currentDate <= $semesterEndDate ) {
@@ -202,7 +212,7 @@ class TuntutanController extends Controller
                 $amaun = DB::table('bk_jumlah_tuntutan')->where('program', 'BKOKU')->where('jenis', 'Wang Saku')->first();
             }
             
-            return view('tuntutan.pelajar.tuntutan_baharu', compact('permohonan', 'tuntutan','akademik','smoku_id','amaun'));
+            return view('tuntutan.pelajar.tuntutan_baharu', compact('permohonan', 'tuntutan','akademik','smoku_id','amaun', 'currentSesi', 'sesiSemasa'));
                 
         } else if ($permohonan && $permohonan->status !=6) {
 
@@ -223,75 +233,10 @@ class TuntutanController extends Controller
         ]);
 
         $smoku_id = Smoku::where('no_kp',Auth::user()->no_kp)->first();
-        $permohonan = Permohonan::orderBy('id', 'desc')->where('smoku_id',$smoku_id->id)->first();
-        $no_rujukan_permohonan = $permohonan->no_rujukan_permohonan;
-
-        $tuntutan = Tuntutan::orderBy('id', 'desc')
-            ->where('smoku_id', '=', $smoku_id->id)
-            ->where('permohonan_id', '=', $permohonan->id)
-            ->first();
-
-        if(!$tuntutan || $tuntutan->status == 6 || $tuntutan->status == 8 || $tuntutan->status == 9){
-            
-            $biltuntutan = Tuntutan::where('smoku_id', '=', $smoku_id->id)
-                ->where('permohonan_id', '=', $permohonan->id)
-                ->groupBy('no_rujukan_tuntutan')
-                ->selectRaw('no_rujukan_tuntutan, count(id) AS bilangan') 
-                ->get();
-            $bil = $biltuntutan->count();
-
-            $running_num =  $bil + 1; //sebab nak guna satu id je  
-            $no_rujukan_tuntutan =  $no_rujukan_permohonan.'/'.$running_num;   
-
-        } 
-        else {
-            $no_rujukan_tuntutan = $tuntutan->no_rujukan_tuntutan;
-        }
-
-        //simpan dalam table tuntutan
-        $tuntutan = Tuntutan::where('smoku_id', $smoku_id->id)
-            ->where('permohonan_id', $permohonan->id)
-            ->where('sesi', $request->sesi)
-            ->where('semester', $request->semester)
-            ->first();
-
-        if ($tuntutan) {
-            // Case: same sesi + semester found
-            if (in_array($tuntutan->status, [1, 2, 5])) {
-                // update existing
-                $updateData = [
-                   'no_rujukan_tuntutan' => $no_rujukan_tuntutan,
-                    'yuran' => '1',
-                ];
-
-                if ($tuntutan->status != '5') {
-                    $updateData['status'] = '1';
-                }
-
-                $tuntutan->update($updateData);
-            } else {
-                // status not in 1,2,5 → cannot update
-                return back()->with('sem', 'Tuntutan telah dituntut untuk semester ini.');
-            }
-        } else {
-            // Case: sesi + semester not found → create new
-            $tuntutan = Tuntutan::create([
-                'smoku_id' => $smoku_id->id,
-                'permohonan_id' => $permohonan->id,
-                'no_rujukan_tuntutan' => $no_rujukan_tuntutan,
-                'sesi' => $request->sesi,
-                'semester' => $request->semester,
-                'yuran' => '1',
-                'status' => '1',
-            ]);
-        }
-
-
-        //simpan dalam table tuntutan_item
-        $tuntutan = Tuntutan::orderBy('id', 'desc')
-            ->where('smoku_id', '=', $smoku_id->id)
-            ->where('permohonan_id', '=', $permohonan->id)
-            ->first();
+        $request->validate(['sesi' => 'required|string', 'semester' => 'required|integer', 'tuntutan_id' => 'sometimes|required|integer|min:1']);
+        $permohonan = PermohonanSemula::terkini($smoku_id->id);
+        abort_unless($permohonan, 403);
+        $tuntutan = PermohonanSemula::simpanTuntutan($permohonan, $request->sesi, $request->semester, ['yuran' => '1'], false, $request->input('tuntutan_id'));
 
         $resit = $request->resit;
 
@@ -347,94 +292,25 @@ class TuntutanController extends Controller
             ]
         );
             
-        return redirect()->route('tuntutan.baharu')->with('message', 'simpan.');
+        return redirect()->route('tuntutan.baharu', ['tuntutan_id' => $tuntutan->id])->with('message', 'simpan.');
     }
 
     public function hantarTuntutan(Request $request)
     {   
         $smoku_id = Smoku::where('no_kp',Auth::user()->no_kp)->first();
-        $akademik = Akademik::join('bk_info_institusi','bk_info_institusi.id_institusi','=','smoku_akademik.id_institusi')
-        ->where('smoku_id',$smoku_id->id)
-        ->where('status',1)
-        ->first();
-
-        $peringkat_pengajian = $akademik->peringkat_pengajian;
-        $permohonan = Permohonan::where('smoku_id', $smoku_id->id)
-            ->where(function ($q) use ($peringkat_pengajian) {
-                $q->whereRaw("
-                    CAST(NULLIF(SUBSTRING_INDEX(SUBSTRING_INDEX(no_rujukan_permohonan,'/',2),'/',-1), '') AS UNSIGNED) = ?
-                ", [$peringkat_pengajian])
-                ->orWhereRaw("
-                    NULLIF(SUBSTRING_INDEX(SUBSTRING_INDEX(no_rujukan_permohonan,'/',2),'/',-1), '') IS NULL
-                ");
-            })
-            ->orderBy('id', 'desc')
-            ->first();
-
-        if ($permohonan) {
-            
-            // Ambil no rujukan permohonan
-            $no_rujukan_permohonan = $permohonan->no_rujukan_permohonan;
-
-            // Semak tuntutan terakhir untuk permohonan semasa sahaja.
-            $tuntutan_akhir = Tuntutan::where('smoku_id', $smoku_id->id)
-                ->where('permohonan_id', $permohonan->id)
-                ->orderByDesc('id')
-                ->first();
-
-            if (!$tuntutan_akhir || ($tuntutan_akhir && in_array($tuntutan_akhir->status, [6, 8, 9]))) {
-                $biltuntutan = Tuntutan::where('smoku_id', $smoku_id->id)
-                    ->where('permohonan_id', $permohonan->id)
-                    ->groupBy('no_rujukan_tuntutan')
-                    ->selectRaw('no_rujukan_tuntutan, count(id) AS bilangan')
-                    ->get();
-
-                $bil = $biltuntutan->count();
-                $running_num = $bil + 1;
-                $no_rujukan_tuntutan = $no_rujukan_permohonan . '/' . $running_num;
-            } else {
-                $no_rujukan_tuntutan = $tuntutan_akhir->no_rujukan_tuntutan;
-            }
-
-            // --- Cari rekod sedia ada (kalau ada)
-            $tuntutan = [
-                'smoku_id' => $smoku_id->id,
-                'permohonan_id' => $permohonan->id,
-                'no_rujukan_tuntutan' => $no_rujukan_tuntutan,
-                'sesi' => $request->sesi,
-            ];
-
-            $existing = Tuntutan::where($tuntutan)->orderByDesc('id')->first();
-
-            // Semak sama ada sebelum ini status = 5 (dikembalikan)
-            $wasReturned = $existing && $existing->status === '5';
-
-            // --- Data untuk dikemas kini / cipta
-            $updateData = [
-                'semester' => $request->semester,
-                'wang_saku' => '1',
-                'amaun_wang_saku' => $request->amaun_wang_saku,
-                'jumlah' => $request->amaun_wang_saku,
-                'status' => '2',
-            ];
-
-            // Tambah tarikh_hantar hanya jika status sebelum ini bukan 5
-            if (! $wasReturned) {
-                $updateData['tarikh_hantar'] = now()->format('Y-m-d');
-            }
-
-            // --- Cipta atau kemas kini rekod
-            $tuntutan = Tuntutan::updateOrCreate($tuntutan, $updateData);
-
-        }
-
-        // Rekod sejarah tuntutan
-        SejarahTuntutan::create([
-            'tuntutan_id' => $tuntutan->id,
-            'smoku_id' => $smoku_id->id,
-            'status' => '2',
-            'dilaksanakan_oleh' => Auth::id(),
+        $request->validate([
+            'tuntutan_id' => 'sometimes|required|integer|min:1',
+            'sesi' => 'required|string',
+            'semester' => 'required|integer',
+            'amaun_wang_saku' => 'required|numeric|min:0',
         ]);
+        $permohonan = PermohonanSemula::terkini($smoku_id->id);
+        abort_unless($permohonan, 403);
+        PermohonanSemula::simpanTuntutan($permohonan, $request->sesi, $request->semester, [
+            'wang_saku' => '1',
+            'amaun_wang_saku' => $request->amaun_wang_saku,
+            'jumlah' => $request->amaun_wang_saku,
+        ], true, $request->input('tuntutan_id'));
 
         // === Emel Pemberitahuan ===
         $catatan = "Tuntutan";

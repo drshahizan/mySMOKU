@@ -204,7 +204,7 @@
 										</a>
 									</div>
 								@else
-									@if($akademik->tarikh_tamat >= today())
+									@if($akademik->tarikh_mula && $akademik->tarikh_mula <= today() && $akademik->tarikh_tamat >= today())
 										<div class="menu-item">
 											<a class="menu-link {{ request()->routeIs('tuntutan.baharu') ? 'active' : '' }}" href="{{ route('tuntutan.baharu') }}">
 												<span class="menu-icon">{!! getIcon('book', 'fs-2') !!}</span>

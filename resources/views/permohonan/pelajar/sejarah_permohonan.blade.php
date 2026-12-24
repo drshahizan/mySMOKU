@@ -63,12 +63,29 @@
         min-width: 7rem;
     }
     .application-history .amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .application-history #sortTable2 .btn:not(.btn-icon) {
+    .application-history .status-pill {
+        align-items: center;
         border-radius: 8px;
-        padding: .55rem .95rem !important;
-        font-weight: 600;
-        white-space: nowrap;
+        color: #fff;
+        display: inline-flex;
+        font-weight: 700;
+        justify-content: center;
+        min-height: 34px;
+        padding: 6px 12px;
+        text-decoration: none;
+        width: 156px;
     }
+    .application-history .status-info { background-color: #7239ea; }
+    .application-history .status-baharu { background-color: #1f73e8; }
+    .application-history .status-saringan { background-color: #ea4fb5; }
+    .application-history .status-disokong { background-color: #ffc107; }
+    .application-history .status-dikembalikan { background-color: #e65f4f; }
+    .application-history .status-layak { background-color: #50cd89; }
+    .application-history .status-tidak-layak { background-color: #f1416c; }
+    .application-history .status-dibayar { background-color: #12a8b3; }
+    .application-history .status-batal { background-color: #6c757d; }
+    .application-history .status-pill[role="button"] { cursor: pointer; }
+    .application-history a.status-pill { gap: .5rem; }
     .application-history .dataTables_wrapper > .row { align-items: center; row-gap: .75rem; }
     .application-history .dataTables_wrapper > .row:first-child { margin-bottom: 1rem; }
     .application-history .dataTables_wrapper > .row:last-child { margin-top: 1rem; }
@@ -175,34 +192,34 @@
                                                         <td class="text-center">{{$tarikh_transaksi}}</td>
 
                                                         @if ($item['status']=='1')
-                                                            <td class="text-center"><button class="btn bg-info text-white">{{ucwords(strtolower($status))}}</button></td>
+                                                            <td class="text-center"><span class="status-pill status-info">{{ucwords(strtolower($status))}}</span></td>
                                                         @elseif ($item['status']=='2')
-                                                            <td class="text-center"><button class="btn bg-baharu text-white">{{ucwords(strtolower($status))}}</button></td>
+                                                            <td class="text-center"><span class="status-pill status-baharu">{{ucwords(strtolower($status))}}</span></td>
                                                         @elseif ($item['status']=='3')
-                                                            <td class="text-center"><button class="btn bg-sedang-disaring text-white">{{ucwords(strtolower($status))}}</button></td>
+                                                            <td class="text-center"><span class="status-pill status-saringan">{{ucwords(strtolower($status))}}</span></td>
                                                         @elseif ($item['status']=='4')
-                                                            <td class="text-center"><button class="btn bg-warning text-white">{{ucwords(strtolower($status))}}</button></td>
+                                                            <td class="text-center"><span class="status-pill status-disokong">{{ucwords(strtolower($status))}}</span></td>
                                                         @elseif ($item['status']=='5')
-                                                            <td class="text-center"><button class="btn bg-dikembalikan text-white" data-bs-toggle="modal" data-bs-target="#dikembalikan">
+                                                            <td class="text-center"><span class="status-pill status-dikembalikan" role="button" tabindex="0" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }" data-bs-toggle="modal" data-bs-target="#dikembalikan">
                                                                 <span data-bs-toggle="tooltip" data-bs-trigger="hover" title="Papar sebab dikembalikan">
                                                                 {{ucwords(strtolower($status))}}</span>
-                                                            </button></td>
+                                                            </span></td>
                                                         @elseif ($item['status']=='6')
                                                             <td class="text-center">
-                                                                <a href="{{ route('generate-pdf', ['permohonanId' => $item['id']]) }}" class="btn btn-success btn-round btn-sm custom-width-btn">
+                                                                <a href="{{ route('generate-pdf', ['permohonanId' => $item['id']]) }}" class="status-pill status-layak">
                                                                     <i class="fa fa-download fa-sm custom-white-icon" style="color: white !important;"></i> Layak
                                                                 </a>
                                                             </td>
                                                         @elseif ($item['status']=='7')
-                                                            <td class="text-center"><button class="btn bg-danger text-white">{{ucwords(strtolower($status))}}</button></td>
+                                                            <td class="text-center"><span class="status-pill status-tidak-layak">{{ucwords(strtolower($status))}}</span></td>
                                                         @elseif ($item['status']=='8')
                                                         <td class="text-center">
-                                                            <a href="{{ route('generate-pdf', ['permohonanId' => $item['id']]) }}" class="btn bg-dibayar btn-round btn-sm custom-width-btn">
+                                                            <a href="{{ route('generate-pdf', ['permohonanId' => $item['id']]) }}" class="status-pill status-dibayar">
                                                                 <i class="fa fa-download fa-sm custom-white-icon" style="color: white !important;"></i> Dibayar
                                                             </a>
                                                         </td>
                                                         @elseif ($item['status']=='9')
-                                                            <td class="text-center"><button class="btn bg-batal text-white">{{ucwords(strtolower($status))}}</button></td>
+                                                            <td class="text-center"><span class="status-pill status-batal">{{ucwords(strtolower($status))}}</span></td>
                                                         @endif
                                                         
                                                         @if ($institusi->jenis_institusi == 'IPTS')

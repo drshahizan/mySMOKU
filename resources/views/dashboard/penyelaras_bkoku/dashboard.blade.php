@@ -177,6 +177,8 @@
                                                     <button class="btn bg-info text-white">Deraf</button>
                                                 @elseif ($smoku->status == 5)
                                                     <button class="btn bg-dikembalikan text-white">Dikembalikan</button>
+                                                @elseif ($smoku->status == 7)
+                                                    <button class="btn bg-primary text-white">Mohon Semula</button>
                                                 @elseif ($smoku->status == 9)
                                                     <button class="btn bg-batal text-white">Batal</button>
                                                 @else 
@@ -190,6 +192,8 @@
                                                 <button class="btn bg-info text-white" onclick="showAlert()">Deraf</button>
                                             @elseif ($smoku->status == 5)
                                                 <button class="btn bg-dikembalikan text-white" onclick="showAlert()">Dikembalikan</button>
+                                            @elseif ($smoku->status == 7)
+                                                <button class="btn bg-primary text-white" onclick="showAlert()">Mohon Semula</button>
                                             @elseif ($smoku->status == 9)
                                                 <button class="btn bg-batal text-white">Batal</button>
                                             @else 

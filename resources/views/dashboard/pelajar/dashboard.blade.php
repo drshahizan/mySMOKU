@@ -1,11 +1,59 @@
-<x-default-layout> 
-<head>
-   <!-- MAIN CSS -->
-   {{-- <link rel="stylesheet" href="/assets/css/saringan.css"> --}}
-   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-   <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-   <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
-</head>
+<x-default-layout>
+<style>
+    .student-history { min-width: 0; flex: 1; --accent: #542084; }
+    .student-history .nav-link { font-weight: 600; font-size: 1.1rem; color: #61596d; padding: .9rem 1.2rem; }
+    .student-history .nav-link.active { color: var(--accent); border-bottom: 3px solid var(--accent); }
+    .student-history .history-card {
+        border: 1px solid #e8e4ee; border-radius: 14px; padding: clamp(1rem, 2vw, 2rem);
+        box-shadow: 0 4px 16px #37145108; background: #fff;
+    }
+    .student-history details { border: 1px solid #e5e1ed; border-radius: 12px; }
+    .student-history details + details { margin-top: 1rem; }
+    .student-history details[open] { border-color: #d7c6eb; }
+    .student-history summary {
+        cursor: pointer; list-style: none; display: flex; align-items: center;
+        gap: .8rem; flex-wrap: wrap; padding: 1.2rem; border-radius: 12px;
+    }
+    .student-history summary::-webkit-details-marker { display: none; }
+    .student-history summary:hover, .student-history details[open] summary { background: #f8f5fc; }
+    .student-history details[open] summary { border-radius: 12px 12px 0 0; }
+    .student-history summary:focus-visible, .student-history .nav-link:focus-visible {
+        outline: 3px solid #9061bd; outline-offset: 2px;
+    }
+    .student-history .record-name { font-weight: 700; font-size: 1.1rem; color: #28193b; }
+    .student-history .record-id { color: #605970; overflow-wrap: anywhere; margin-top: .25rem; }
+    .student-history .latest { color: var(--accent); font-size: .9rem; margin-left: .5rem; }
+    .student-history .chevron { color: var(--accent); font-size: 1.1rem; }
+    .student-history details[open] .chevron { transform: rotate(180deg); }
+    .student-history .state { --ink: #495467; --tint: #edf0f5; }
+    .student-history .state-purple { --ink: #602193; --tint: #efe3fc; }
+    .student-history .state-blue { --ink: #155493; --tint: #e5f1ff; }
+    .student-history .state-amber { --ink: #8a4b08; --tint: #fff1d4; }
+    .student-history .state-green { --ink: #096448; --tint: #dcf6ea; }
+    .student-history .state-red { --ink: #a5263f; --tint: #ffe6ec; }
+    .student-history .status-pill {
+        padding: .4rem .85rem; font-size: .95rem; border-radius: 2rem; font-weight: 600;
+        color: var(--ink); background: var(--tint);
+    }
+    .student-history .events { list-style: none; padding: 1.5rem; margin: 0; }
+    .student-history .events li { position: relative; padding-left: 3.4rem; min-height: 2.5rem; }
+    .student-history .events li:not(:last-child) { padding-bottom: 1.6rem; }
+    .student-history .events li:not(:last-child)::before {
+        content: ""; position: absolute; left: 1.2rem; top: 2.4rem; bottom: 0; width: 2px; background: #e7e1ef;
+    }
+    .student-history .node {
+        position: absolute; left: 0; top: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+        display: grid; place-items: center; background: var(--tint); color: var(--ink); font-size: 1.15rem;
+    }
+    .student-history .events li:first-child .node { background: var(--ink); color: white; }
+    .student-history .events time { display: block; color: #625c70; font-size: .95rem; }
+    .student-history .resume { color: var(--accent); font-weight: 600; display: inline-block; margin-top: .4rem; }
+    @media (max-width: 575px) {
+        .student-history .record-info { width: 100%; }
+        .student-history .events { padding: 1rem; }
+        .student-history .chevron { margin-left: auto; }
+    }
+</style>
 	<!--begin::Page title-->
 	<div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
 		<!--begin::Title-->
@@ -32,10 +80,10 @@
 	<!--end::Page title-->
 	<br>
    <br>
-<div id="kt_app_content" class="app-content flex-column-fluid">
-	<div id="kt_app_content_container" class="app-container container-xxl">
+<div class="app-content flex-column-fluid">
+	<div class="app-container container-xxl">
 		<!--begin::Layout-->
-		<div class="d-flex flex-column flex-xl-row">
+		<div class="d-flex flex-column flex-xl-row gap-8">
 			<!--begin::Sidebar-->
 			<div class="flex-column flex-lg-row-auto w-100 w-xl-350px mb-10">
 				<!--begin::Card-->
@@ -44,15 +92,14 @@
 					<div class="card-body pt-15">
 						<!--begin::Profile Summary-->
 						<div class="d-flex flex-center flex-column mb-5">
-							@foreach($user as $user1)
 								<!--begin::Avatar-->
 								<div class="symbol symbol-150px symbol-circle mb-4">
-									<img 
-										class="image rounded-circle" 
-										src="{{ Auth::user()->profile_photo_path 
-											? asset('assets/profile_photo_path/' . $user1->profile_photo_path) 
-											: asset('assets/media/auth/default.png') }}" 
-										alt="profile_image" 
+									<img
+										class="image rounded-circle"
+										src="{{ $user->profile_photo_path
+											? asset('assets/profile_photo_path/' . $user->profile_photo_path)
+											: asset('assets/media/auth/default.png') }}"
+										alt="Gambar profil"
 										style="width: 100px; height: 100px; object-fit: cover;"
 									>
 								</div>
@@ -60,11 +107,10 @@
 
 								<!--begin::User Info-->
 								<div class="text-center">
-									<div class="fs-5 text-dark fw-bold mb-1">{{ $user1->nama }}</div>
-									<div class="fs-6 fw-semibold text-muted">{{ $user1->email }}</div>
+									<div class="fs-5 text-dark fw-bold mb-1">{{ $user->nama }}</div>
+									<div class="fs-6 fw-semibold text-muted">{{ $user->email }}</div>
 								</div>
 								<!--end::User Info-->
-							@endforeach
 						</div>
 						<!--end::Profile Summary-->
 
@@ -80,13 +126,11 @@
 							<!-- Email -->
 							<div class="mb-4">
 								<div class="fw-bold">Alamat Emel</div>
-								@foreach($user as $user1)
 									<div>
-										<a href="mailto:{{ $user1->email }}" class="text-gray-600 text-hover-primary">
-											{{ $user1->email }}
+										<a href="mailto:{{ $user->email }}" class="text-gray-600 text-hover-primary">
+											{{ $user->email }}
 										</a>
 									</div>
-								@endforeach
 							</div>
 
 							<!-- Course -->
@@ -113,191 +157,100 @@
 				<!--end::Card-->
 			</div>
 			<!--end::Sidebar-->
-			<!--begin::Content-->
-			<div class="flex-lg-row-fluid ms-lg-15">
-				<!--begin:::Tabs-->
-				<ul class="nav nav-custom nav-tabs nav-line-tabs nav-line-tabs-2x border-0 fs-4 fw-semibold mb-8">
-					<!--begin:::Tab item-->
-					<li class="nav-item">
-						<a class="nav-link text-active-primary pb-4 active" data-bs-toggle="tab" href="#kt_ecommerce_customer_overview">Permohonan</a>
-					</li>
-					<!--end:::Tab item-->
-					<!--begin:::Tab item-->
-					<li class="nav-item">
-						<a class="nav-link text-active-primary pb-4" data-bs-toggle="tab" href="#kt_ecommerce_customer_general">Tuntutan</a>
-					</li>
-				</ul>
-				<!--end:::Tabs-->
-				<!--begin:::Tab content-->
-				<div class="tab-content" id="myTabContent">
-					<!--begin:::Tab pane-->
-					<div class="tab-pane fade show active" id="kt_ecommerce_customer_overview" role="tabpanel">
-						<!--begin::Card-->
-						<div class="card pt-4 mb-6 mb-xl-9">
-							<!--begin::Card header-->
-							<div class="card-header border-0">
-								<!--begin::Card title-->
-								<div class="card-title">
-									<h2>Sejarah Permohonan</h2>
-								</div>
-								<!--end::Card title-->
-							</div>
-							<!--end::Card header-->
-							<!--begin::Card body-->
-							<div class="body">
-								<!--begin::Table-->
-								<div class="table-responsive">
-									
-									<table id="sortTable1" class="table text-center table-striped table-hover dataTable js-exportable">
-										<thead>
-											<tr>
-												<th class="text-center">ID Permohonan</th>
-												<th class="text-center">Tarikh Kemaskini</th>
-												<th class="text-center">Status</th>
-											</tr>
-										</thead>
-										<tbody>
-											@foreach($permohonan as $permohonan)
-											@php
-												// $jenis_institusi = DB::table('bk_info_institusi')->where('id_institusi', $akademik['id_institusi'])->value('jenis_institusi');
-												
-											@endphp
-											<tr> 
-												<td>{{$permohonan_id->no_rujukan_permohonan}}</td>
-												<td>{{ $permohonan->created_at ? $permohonan->created_at->format('d/m/Y') : '-' }}</td>
-												<td>
-													@if ($permohonan_id->status == 1)
-														<a href="{{ route('permohonan') }}">{{ ucwords(strtolower($permohonan->status)) }}</a>
-													{{-- @elseif (($permohonan_id->status == 5) && ($permohonan->kod_status === $permohonan_id->status) && ($jenis_institusi == 'IPTS'))														<a href="{{ route('pelajar.sejarah.permohonan') }}">{{ ucwords(strtolower($permohonan->status)) }}</a> --}}
-													@else
-													<?php //dd($permohonan->status); ?>
-														@if ($permohonan->status == 'LAYAK')
-															<?php $status = 'Berjaya'; ?>
-														@elseif ($permohonan->status == 'DIHANTAR')
-															<?php $status = 'Berjaya Dihantar'; ?>
-														@else
-															<?php $status = ucwords(strtolower($permohonan->status)); ?>
-														@endif
-														{{ $status }}
-													@endif
-													{{-- @else
-														{{ ucwords(strtolower($permohonan->status)) }}
-													@endif --}}
-												</td>												
-											</tr>
-											@endforeach
-										</tbody>
-									</table>
-								</div>
-								<!--end::Table-->
-							</div>
-							<!--end::Card body-->
-						</div>
-						<!--end::Card-->
-					</div>
-					<!--end:::Tab pane-->
-					<!--begin:::Tab pane-->
-					<div class="tab-pane fade" id="kt_ecommerce_customer_general" role="tabpanel">
-						<!--begin::Card-->
-						<div class="card pt-4 mb-6 mb-xl-9">
-							<!--begin::Card header-->
-							<div class="card-header border-0">
-								<!--begin::Card title-->
-								<div class="card-title">
-									<h2>Sejarah Tuntutan</h2>
-								</div>
-								<!--end::Card title-->
-							</div>
-							<div class="body">
-								<div class="table-responsive">
-									<table id="sortTable2" class="table text-center table-striped table-hover dataTable js-exportable">
-										<thead>
-											<tr>
-												<th class="text-center">ID Tuntutan</th>
-												<th class="text-center">Tarikh Kemaskini</th>
-												<th class="text-center">Status</th>
-											</tr>
-										</thead>
-										<tbody>
-											@foreach($tuntutan as $row)
-											<tr>
-												<td>{{ $row->no_rujukan_tuntutan }}</td>
-												<td>{{ \Carbon\Carbon::parse($row->tarikh_status)->format('d/m/Y') }}</td>
-												<td>
-													@if ($row->status_semasa == 1)
-														<a href="{{ route('tuntutan.baharu') }}">{{ ucwords(strtolower($row->status)) }}</a>
-													@else
-														@php
-															if ($row->status === 'LAYAK') {
-																$status = 'Berjaya';
-															} elseif ($row->status === 'TIDAK LAYAK') {
-																$status = 'Tidak Berjaya';
-															} elseif ($row->status === 'DIHANTAR') {
-																$status = 'Berjaya Dihantar';
-															} else {
-																$status = ucwords(strtolower($row->status));
-															}
-														@endphp
-														{{ $status }}
-													@endif
-												</td>
-											</tr>
-											@endforeach
-
-										</tbody>
-									</table>
-								</div>		
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
+        <div class="student-history">
+            <ul class="nav gap-2 mb-5 border-bottom" role="tablist" aria-label="Jenis sejarah">
+                @foreach (['permohonan' => 'Permohonan', 'tuntutan' => 'Tuntutan'] as $key => $label)
+                    <li class="nav-item" role="presentation">
+                        <button type="button" id="tab-{{ $key }}" role="tab" class="nav-link {{ $loop->first ? 'active' : '' }}"
+                                data-bs-toggle="tab" data-bs-target="#history-{{ $key }}" aria-controls="history-{{ $key }}"
+                                aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $label }}</button>
+                    </li>
+                @endforeach
+            </ul>
+            @php
+                $states = [
+                    1 => ['gray', 'pencil', 'Deraf'],
+                    2 => ['blue', 'check2', 'Berjaya Dihantar'],
+                    3 => ['purple', 'search', 'Saringan'],
+                    5 => ['amber', 'arrow-return-left', 'Dikembalikan'],
+                    6 => ['green', 'check-lg', 'Berjaya'],
+                    7 => ['red', 'x-lg', 'Tidak Layak'],
+                    8 => ['green', 'wallet2', 'Dibayar'],
+                    9 => ['gray', 'slash-circle', 'Batal'],
+                ];
+            @endphp
+            <div class="tab-content">
+                @foreach (['permohonan' => $permohonan, 'tuntutan' => $tuntutan] as $key => $groups)
+                    <section id="history-{{ $key }}" class="tab-pane fade history-card {{ $loop->first ? 'show active' : '' }}"
+                             role="tabpanel" aria-labelledby="tab-{{ $key }}">
+                        <h2 class="fs-3 mb-5">Sejarah {{ ucfirst($key) }}</h2>
+                        @forelse ($groups as $id => $events)
+                            @php
+                                $isClaim = $key === 'tuntutan';
+                                $latest = $events->first();
+                                $application = $rekod->get($latest->permohonan_id);
+                                $reference = $isClaim ? $latest->no_rujukan_tuntutan : $application->no_rujukan_permohonan;
+                                $currentCode = (int) ($isClaim ? $latest->status_semasa : $application->status);
+                                $resume = $loop->first && $application->id === $rekod->first()->id && $currentCode === 1;
+                                $fallback = ['gray', 'circle', ucwords(strtolower($latest->status))];
+                                [$tone, , $title] = $states[(int) $latest->kod_status] ?? $fallback;
+                            @endphp
+                            <details @if($loop->first) open @endif>
+                                <summary>
+                                    <div class="record-info flex-grow-1">
+                                        <div class="record-name">
+                                            {{ ucfirst($key) }} #{{ $loop->remaining + 1 }}
+                                            @if ($loop->first)<span class="latest">Terkini</span>@endif
+                                        </div>
+                                        <div class="record-id">
+                                            {{ $reference }}
+                                            @if ($isClaim && $latest->sesi)
+                                                · {{ $latest->sesi }} · Semester {{ $latest->semester }}
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <span class="status-pill state state-{{ $tone }}">{{ $title }}</span>
+                                    <i class="bi bi-chevron-down chevron" aria-hidden="true"></i>
+                                </summary>
+                                <ol class="events">
+                                    @foreach ($events as $event)
+                                        @php
+                                            [$color, $icon, $text] = $states[(int) $event->kod_status]
+                                                ?? ['gray', 'circle', ucwords(strtolower($event->status))];
+                                        @endphp
+                                        <li class="state state-{{ $color }}">
+                                            <i class="node bi bi-{{ $icon }}" aria-hidden="true"></i>
+                                            <strong>{{ $text }}</strong>
+                                            @if ($event->created_at)
+                                                <time datetime="{{ $event->created_at->toIso8601String() }}">
+                                                    {{ $event->created_at->locale('ms')->translatedFormat('d F Y') }} · {{ $event->created_at->format('H:i') }}
+                                                </time>
+                                            @endif
+                                            @if ($loop->first && $resume)
+                                                <a class="resume" href="{{ route($isClaim ? 'tuntutan.baharu' : 'permohonan') }}">Sambung deraf →</a>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ol>
+                            </details>
+                        @empty
+                            <p class="text-center py-8 mb-0">Belum ada rekod {{ $key }} bagi peringkat pengajian ini.</p>
+                        @endforelse
+                    </section>
+                @endforeach
+            </div>
+        </div>
+    </div>
 </div>
-<style>
-	.dataTables_filter {
-		width: 100%;
-	}
-
-	.dataTables_filter label {
-		width: 100%;
-		display: flex;
-		justify-content: flex-start; /* or center/right if you prefer */
-	}
-
-	.dataTables_filter input {
-		width: 100% !important;
-		max-width: 100% !important;
-		box-sizing: border-box;
-	}
-
-</style>
-<script>
-	$('#sortTable1').DataTable({
-            ordering: true, // Enable manual sorting
-            order: [], // Disable initial sorting
-			language: {
-				url: "/assets/lang/Malay.json"
-			}
-        });
-	$('#sortTable2').DataTable({
-            ordering: true, // Enable manual sorting
-            order: [], // Disable initial sorting
-			language: {
-				url: "/assets/lang/Malay.json"
-			}
-        });
-</script>
-
+</div>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 <script>
-	
+
 	@if(session('message'))
 		Swal.fire({
 			icon: 'success',
 			title: 'Berjaya!',
-			text: ' {!! session('message') !!}',
+			text: @json(session('message')),
 			confirmButtonText: 'OK'
 		});
 	@endif
@@ -305,7 +258,7 @@
 		Swal.fire({
 			icon: 'error',
 			title: 'Tiada Permohonan!',
-			text: ' {!! session('permohonan') !!}',
+			text: @json(session('permohonan')),
 			confirmButtonText: 'OK'
 		});
 	@endif
@@ -313,7 +266,7 @@
 		Swal.fire({
 			icon: 'error',
 			title: 'Tidak Berjaya!',
-			text: ' {!! session('sem') !!}',
+			text: @json(session('sem')),
 			confirmButtonText: 'OK'
 		});
 	@endif

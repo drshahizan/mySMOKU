@@ -28,6 +28,7 @@ use App\Models\ButiranPelajar;
 use App\Models\Waris;
 use App\Models\Akademik;
 use App\Models\Permohonan;
+use App\Services\PermohonanSemula;
 use App\Models\SejarahPermohonan;
 use App\Models\Dokumen;
 use App\Models\Dun;
@@ -84,16 +85,15 @@ class PenyelarasPPKController extends Controller
     public function index()
     {
         $smoku = Smoku::join('smoku_penyelaras', 'smoku_penyelaras.smoku_id', '=', 'smoku.id')
-            ->leftJoin('permohonan', 'permohonan.smoku_id', '=', 'smoku.id')
-            ->where('penyelaras_id', '=', Auth::user()->id)
-            ->where(function ($query) {
-                $query->where('permohonan.status', '<', '2')
-                    ->orWhereNull('permohonan.status');
+            ->leftJoin('permohonan', function ($join) {
+                $join->on('permohonan.smoku_id', '=', 'smoku.id')
+                    ->whereRaw('permohonan.id = (SELECT MAX(p.id) FROM permohonan p WHERE p.smoku_id = smoku.id)');
             })
-            ->orWhereRaw("(SELECT permohonan.status FROM permohonan 
-                JOIN smoku_penyelaras ON smoku_penyelaras.smoku_id = permohonan.smoku_id 
-                WHERE permohonan.smoku_id = smoku.id AND penyelaras_id = " . Auth::user()->id . " 
-                ORDER BY permohonan.id DESC LIMIT 1) = 9")
+            ->where('penyelaras_id', Auth::id())
+            ->where(function ($query) {
+                $query->where('permohonan.status', '<', 2)->orWhereNull('permohonan.status')
+                    ->orWhereIn('permohonan.status', [7, 9]);
+            })
             ->select('smoku.*', 'smoku_penyelaras.*', 'permohonan.status', 'permohonan.id as permohonan_id')
             ->get();
         
@@ -335,17 +335,23 @@ class PenyelarasPPKController extends Controller
         ->leftJoin('bk_hubungan','bk_hubungan.kod_hubungan','=','smoku.hubungan_waris')
         ->leftJoin('bk_jenis_oku','bk_jenis_oku.kod_oku','=','smoku.kategori')
         ->leftJoin('bk_parlimen','bk_parlimen.id','=','smoku_butiran_pelajar.parlimen')
+        ->where('smoku.id', $id)
+        ->where('smoku_akademik.status', 1)
+        ->where('permohonan.id', $permohonan?->id)
         ->get(['smoku_butiran_pelajar.*','smoku_butiran_pelajar.alamat_tetap as alamat_tetap_baru',
             'smoku_butiran_pelajar.alamat_surat_menyurat as alamat_surat_baru',
             'smoku_butiran_pelajar.tel_bimbit as tel_bimbit_baru',
             'smoku_butiran_pelajar.status_pekerjaan as status_pekerjaan_baru',
             'smoku_butiran_pelajar.pekerjaan as pekerjaan_baru',
             'smoku_butiran_pelajar.pendapatan as pendapatan_baru',
-            'smoku_butiran_pelajar.tel_rumah as tel_rumah_baru', 'smoku.*','smoku_waris.*','smoku_akademik.*','permohonan.*', 'bk_jantina.*', 'bk_keturunan.*', 'bk_hubungan.*', 'bk_jenis_oku.*','bk_peringkat_pengajian.*', 'bk_parlimen.*', 'bk_parlimen.id as id_parlimen'])
-        ->where('smoku_id', $id);
-        
+            'smoku_butiran_pelajar.tel_rumah as tel_rumah_baru', 'smoku.*','smoku_waris.*','smoku_akademik.*','permohonan.*', 'bk_jantina.*', 'bk_keturunan.*', 'bk_hubungan.*', 'bk_jenis_oku.*','bk_peringkat_pengajian.*', 'bk_parlimen.*', 'bk_parlimen.id as id_parlimen']);
 
-        if ($permohonan && $permohonan->status >= '1' && $permohonan->status != '9') {
+
+        if ((int) $permohonan?->status === 7) {
+            PermohonanSemula::semakIklan('permohonan');
+        }
+
+        if ($permohonan && $permohonan->status >= '1' && !in_array((int) $permohonan->status, [7, 9], true)) {
             $dokumen = Dokumen::all()->where('permohonan_id', $permohonan->id);
             return view('permohonan.penyelaras_ppk.permohonan_view', compact('butiranPelajar','hubungan','negeri','bandar','infoipt','peringkat','mod','biaya','penaja','penajaArray','dokumen','agama','parlimen','dun','keturunan','permohonan'));
         } else {
@@ -412,7 +418,12 @@ class PenyelarasPPKController extends Controller
 
     public function simpan(Request $request)
     {
-        $smoku = Smoku::where('no_kp', '=', $request->no_kp)->first();
+        return PermohonanSemula::simpanDeraf($request->no_kp,
+            fn (Smoku $smoku) => $this->simpanDeraf($request, $smoku));
+    }
+
+    private function simpanDeraf(Request $request, Smoku $smoku)
+    {
         $id = $smoku->id;
         $nokp_pelajar = $smoku->no_kp;
 
@@ -474,7 +485,7 @@ class PenyelarasPPKController extends Controller
 
         $waris->save();
 
-        $akademik = Akademik::firstOrNew(['smoku_id' => $id]);
+        $akademik = Akademik::firstOrNew(['smoku_id' => $id, 'status' => 1]);
 
         $akademik->id_institusi = $request->id_institusi;
         $akademik->nama_kursus = $request->nama_kursus;
@@ -528,7 +539,11 @@ class PenyelarasPPKController extends Controller
             ->where('smoku_id', $id)
             ->first();
 
-        if (!$permohonan || $permohonan->status == 9) {
+        if ((int) $permohonan?->status === 7) {
+            PermohonanSemula::semakIklan('permohonan');
+        }
+
+        if (!$permohonan || in_array((int) $permohonan->status, [7, 9], true)) {
             $permohonan = Permohonan::create(
                 [   'smoku_id' => $id,
                     'no_rujukan_permohonan' => 'P' . '/' . '3' . '/' . $nokp_pelajar,
@@ -625,7 +640,7 @@ class PenyelarasPPKController extends Controller
 
         ]);
 
-        Permohonan::where('smoku_id' ,$id)
+        Permohonan::whereKey(PermohonanSemula::terkini($id)?->id)->whereIn('status', [1, 5])
         ->update([
 
             'program' => 'PPK',
@@ -652,29 +667,7 @@ class PenyelarasPPKController extends Controller
 
         $smoku_id = Smoku::where('no_kp',$request->no_kp)->first();
 
-        $permohonan = Permohonan::orderBy('id', 'desc')
-            ->where('smoku_id', $smoku_id->id)
-            ->first();
-
-        if ($permohonan != null) {
-            Permohonan::where('smoku_id' ,$smoku_id->id)->where('id' ,$permohonan->id)
-            ->update([
-                'perakuan' => $request->perakuan,
-                'tarikh_hantar' => now()->format('Y-m-d'),
-                'status' => '2',
-            ]);
-            
-        }
-
-        $permohonan_id = Permohonan::orderBy('id', 'desc')->where('smoku_id',$smoku_id->id)->first();
-        $mohon = SejarahPermohonan::create([
-            'permohonan_id' => $permohonan_id->id,
-            'smoku_id' => $smoku_id->id,
-            'status' => '2',
-        ]);
-        $mohon->save();
-
-        $permohonan_id = Permohonan::orderBy('id', 'desc')->where('smoku_id',$smoku_id->id)->first();
+        $permohonan_id = PermohonanSemula::hantarPermohonan($smoku_id->id, $request->perakuan);
 
         // Generate a running number (you can use your logic here)
         $runningNumber = rand(1000, 9999);
@@ -861,7 +854,9 @@ class PenyelarasPPKController extends Controller
         })
         ->whereIn('smoku_akademik.id_institusi', $idInstitusiList)
         ->whereIn('permohonan.status', [6,8]) 
-        ->whereDate('smoku_akademik.tarikh_tamat', '>', today())
+            ->where('smoku_akademik.status', 1)
+            ->whereDate('smoku_akademik.tarikh_mula', '<=', today())
+            ->whereDate('smoku_akademik.tarikh_tamat', '>=', today())
         ->orderBy('permohonan.tarikh_hantar', 'DESC')
         ->select('smoku.*', 'permohonan.program', 'permohonan.id as permohonan_id', 'permohonan.no_rujukan_permohonan', 'permohonan.tarikh_hantar', 'permohonan_kelulusan.tarikh_mesyuarat', 'tuntutan.status as tuntutan_status','smoku_akademik.*', 'bk_info_institusi.nama_institusi')
         ->distinct()
@@ -1104,8 +1099,7 @@ class PenyelarasPPKController extends Controller
             'amaun_wang_saku' => 'required|numeric|min:0',
         ]);
 
-        $permohonan = Permohonan::orderBy('id', 'DESC')
-        ->where('smoku_id', '=', $id)->first();
+        $permohonan = PermohonanSemula::terkini($id);
 
         if (!$permohonan) {
             return redirect()->route('senarai.ppk.tuntutanBaharu')->with('permohonan', 'Sila hantar permohonan terlebih dahulu.');
@@ -1113,55 +1107,10 @@ class PenyelarasPPKController extends Controller
 
         $amaunWangSaku = $this->getPpkAmountForTuntutan($permohonan, $request->semester) ?? (float) $request->amaun_wang_saku;
 
-        $tuntutan = Tuntutan::where('smoku_id', $id)
-            ->where('permohonan_id', $permohonan->id)
-            ->where('sesi', $request->sesi)
-            ->where('semester', $request->semester)
-            ->whereNull('data_migrate')
-            ->orderByDesc('id')
-            ->first();
-
-        if ($tuntutan && !in_array($tuntutan->status, ['5', '9'])) {
-            return redirect()->route('senarai.ppk.tuntutanBaharu')->with('sem', 'Tuntutan pelajar telah dihantar untuk semester ini.');
-        }
-
-        $biltuntutan = Tuntutan::where('smoku_id', '=', $id)
-            ->where('permohonan_id', '=', $permohonan->id)
-            ->groupBy('no_rujukan_tuntutan')
-            ->selectRaw('no_rujukan_tuntutan, count(id) AS bilangan') 
-            ->get();
-
-        $bil = $biltuntutan->count();
-        $running_num =  $bil + 1; //sebab nak guna satu id je
-        $no_rujukan_tuntutan = $tuntutan?->no_rujukan_tuntutan ?? $permohonan->no_rujukan_permohonan.'/'.$running_num;
-
-        $data = [
-            'smoku_id' => $id,
-            'permohonan_id' => $permohonan->id,
-            'no_rujukan_tuntutan' => $no_rujukan_tuntutan,
-            'sesi' => $request->sesi,
-            'semester' => $request->semester,    
+        PermohonanSemula::simpanTuntutan($permohonan, $request->sesi, $request->semester, [
             'wang_saku' => $request->wang_saku,
             'amaun_wang_saku' => number_format($amaunWangSaku, 2, '.', ''),
-            'tarikh_hantar' => now()->format('Y-m-d'),
-            'status' => '2',
-        ];
-
-        if ($tuntutan) {
-            $tuntutan->update($data);
-        } else {
-            $tuntutan = Tuntutan::create($data);
-        }
-
-        $sejarah = SejarahTuntutan::create([
-            'tuntutan_id' => $tuntutan->id,
-            'smoku_id' => $id,
-            'status' => '2',
-            'dilaksanakan_oleh' =>  Auth::user()->id,
-    
-        ]);
-        $sejarah->save();
-        
+        ], true);
         return redirect()->route('senarai.ppk.tuntutanBaharu')->with('message', 'Tuntutan pelajar telah di hantar.');
     }
 
@@ -1238,53 +1187,15 @@ class PenyelarasPPKController extends Controller
 
     public function deletePermohonan($id)
     {        
-        $smoku_id = Smoku::where('id', $id)->first();
-        $permohonan = DB::table('permohonan')->orderBy('id', 'asc')
-            ->where('smoku_id', $smoku_id->id)->first();
+        PermohonanSemula::padamDeraf($id);
 
-        DB::table('smoku_butiran_pelajar')->where('smoku_id',$smoku_id->id)->delete();
-        DB::table('smoku_waris')->where('smoku_id',$smoku_id->id)->delete();
-        DB::table('smoku_akademik')->where('smoku_id',$smoku_id->id)->where('status',1)
-        ->update([
-
-            'no_pendaftaran_pelajar' => NULL,
-            'sesi' => NULL,
-            'tarikh_mula' => NULL,
-            'tarikh_tamat' => NULL,
-            'sem_semasa' => NULL,
-            'tempoh_pengajian' => NULL,
-            'bil_bulan_per_sem' => NULL,
-            'mod' => NULL,
-            'sumber_biaya' => NULL,
-            'sumber_lain' => NULL,
-            'nama_penaja' => NULL,
-            'penaja_lain' => NULL,
-
-        ]);
-
-        if ($permohonan) {
-
-            DB::table('permohonan')->where('id',$permohonan->id)->delete(); //delete permohonan
-            DB::table('permohonan_dokumen')->where('permohonan_id',$permohonan->id)->delete();
-            DB::table('sejarah_permohonan')->where('permohonan_id',$permohonan->id)->delete();
-        } 
-        
         return back();
     }
 
     public function batalPermohonan($id)
     {
-        DB::table('permohonan')->orderBy('id', 'asc')->where('smoku_id',$id)
-            ->update([
-                'status' => 9
-            ]);
-        $permohonan_id = Permohonan::orderBy('id', 'desc')->where('smoku_id',$id)->first();
-        SejarahPermohonan::create([
-            'smoku_id' => $id,
-            'permohonan_id' => $permohonan_id->id,
-            'status' => 9
-        ]);
-  
+        PermohonanSemula::batalPermohonan($id);
+
         return redirect()->route('ppk.sejarah.permohonan')->with('success', 'Permohonan telah dibatalkan.');      
     }
 

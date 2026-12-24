@@ -116,8 +116,7 @@
                                     @endphp
 
                                     @php
-                                        $permohonan = DB::table('permohonan')
-                                            ->orderBy('id', 'desc')->where('smoku_id',$layak->smoku_id)->first();
+                                        $permohonan = DB::table('permohonan')->find($layak->permohonan_id);
 
                                         $akademik = DB::table('smoku_akademik')
                                             ->where('smoku_id',$layak->smoku_id)
@@ -241,13 +240,14 @@
                                             }
                                         }
 
-                                        $tuntutan = DB::table('tuntutan')
+                                        $tuntutan_latest = DB::table('tuntutan')
                                             ->where('smoku_id', $layak->smoku_id)
                                             ->where('permohonan_id', $permohonan->id)
-                                            ->whereNotIn('status', [6,7,8,9])
                                             ->whereNull('data_migrate')
                                             ->orderBy('tuntutan.id', 'desc')
                                             ->first(['tuntutan.*']);
+                                        $tuntutan = in_array((int) $tuntutan_latest?->status, [1, 2, 3, 4, 5], true)
+                                            ? $tuntutan_latest : null;
 
                                         //semak keputusan    
                                         if ($currentDate <= $semesterEndDate ) {
@@ -267,13 +267,6 @@
                                     @endphp
 
                                     @php
-
-                                        $tuntutan_latest = DB::table('tuntutan')
-                                            ->where('smoku_id', $layak->smoku_id)
-                                            ->where('permohonan_id', $permohonan->id)
-                                            ->whereNull('data_migrate')
-                                            ->orderBy('tuntutan.id', 'desc')
-                                            ->first();
 
                                         // Retrieve data from bk_tarikh_iklan table
                                         $bk_tarikh_iklan = DB::table('bk_tarikh_iklan')->orderBy('created_at', 'desc')->first();
@@ -296,8 +289,7 @@
                                         $hasClaimInRange = false;
                                         if ($tuntutan_latest && $tuntutan_latest->tarikh_hantar) {
                                             $tarikhHantar = \Carbon\Carbon::parse($tuntutan_latest->tarikh_hantar);
-                                            // Only consider claims in the current range and not with status 2 or 5
-                                            if ($tarikhHantar->between($tarikhMula, $tarikhTamat) && !in_array($tuntutan_latest->status, [1, 2, 5])) {
+                                            if ($tarikhHantar->between($tarikhMula, $tarikhTamat) && !in_array($tuntutan_latest->status, [1, 2, 5, 7])) {
                                                 $hasClaimInRange = true;
                                             }
                                         }

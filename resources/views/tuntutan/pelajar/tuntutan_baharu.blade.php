@@ -23,6 +23,16 @@
 						<!--begin::Form-->
 						<form action="{{ route('hantar.tuntutan') }}" method="post" enctype="multipart/form-data">
 						@csrf
+                        @if ($tuntutan && in_array((int) $tuntutan->status, [1, 5], true))
+                            <input type="hidden" name="tuntutan_id" value="{{ $tuntutan->id }}">
+                            <div class="alert alert-info">
+                                Kemas kini tuntutan <strong>{{ $tuntutan->no_rujukan_tuntutan }}</strong>
+                                · Tahun asal {{ $tuntutan->sesi }} · Sesi {{ $tuntutan->semester }}
+                            </div>
+                        @endif
+                            @if ($errors->any())
+                                <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
+                            @endif
 							<!--begin::Item-->
 							<div class="d-flex flex-column align-items-start flex-xxl-row">
 								<div class="d-flex flex-center flex-equal fw-row text-nowrap order-1 order-xxl-2 me-4" data-bs-toggle="tooltip" data-bs-trigger="hover">
@@ -72,9 +82,12 @@
 									<label class="form-label fs-6 fw-bold text-gray-700 mb-3">Tahun Pengajian</label>
 									<div class="mb-5">
 										@php
-											$year = date('Y'); 
-											$nextYear = $year + 1; 
-											$sesiSemasa = $year . '/' . $nextYear; 
+											$year = (int) $currentSesi;
+											$years = [$year - 1, $year, $year + 1];
+											if ($tuntutan?->sesi) {
+												$years[] = (int) $tuntutan->sesi;
+											}
+											sort($years);
 										@endphp
 
 										<select id="sesi" name="sesi"  
@@ -87,16 +100,15 @@
 											oninput="setCustomValidity('')">
 
 											<option></option>
-											@for ($i = -1; $i <= 1; $i++) 
+											@foreach (array_unique($years) as $start)
 												@php 
-													$start = $year + $i; 
 													$end = $start + 1; 
 													$sesi = $start . '/' . $end; 
 												@endphp
-												<option value="{{ $sesi }}" {{ $tuntutan?->sesi == $sesi ? 'selected' : '' }}>
+												<option value="{{ $sesi }}" {{ (old('sesi', $tuntutan?->sesi ?? $currentSesi)) == $sesi ? 'selected' : '' }}>
 													{{ $sesi }}
 												</option>
-											@endfor
+											@endforeach
 										</select>
 
 									</div>
@@ -108,8 +120,8 @@
 									<div class="mb-5">
 										<select id="semester" name="semester"  class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih" required oninvalid="this.setCustomValidity('Sila pilih sesi.')" oninput="setCustomValidity('')">
 											<option></option>
-											<option value="1" {{ $tuntutan?->semester == 1 ? 'selected' : '' }}>Sesi 1 (Kemasukan Julai sehingga Disember)</option>
-											<option value="2" {{ $tuntutan?->semester == 2 ? 'selected' : '' }}>Sesi 2 (Kemasukan Januari sehingga Jun)</option>
+											<option value="1" {{ old('semester', $tuntutan?->semester ?? $sesiSemasa) == 1 ? 'selected' : '' }}>Sesi 1 (Kemasukan Julai sehingga Disember)</option>
+											<option value="2" {{ old('semester', $tuntutan?->semester ?? $sesiSemasa) == 2 ? 'selected' : '' }}>Sesi 2 (Kemasukan Januari sehingga Jun)</option>
 										</select>
 									</div>
 								</div>

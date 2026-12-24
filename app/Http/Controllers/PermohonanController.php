@@ -13,6 +13,7 @@ use App\Models\ButiranPelajar;
 use App\Models\Waris;
 use App\Models\Akademik;
 use App\Models\Permohonan;
+use App\Services\PermohonanSemula;
 use App\Models\User;
 use App\Models\Smoku;
 use App\Models\InfoIpt;
@@ -93,7 +94,11 @@ class PermohonanController extends Controller
             ->orderBy('id', 'desc')
             ->first();
         
-        if (!($permohonan && $permohonan->status >= '1' && $permohonan->status != '9')) {
+        if ((int) $permohonan?->status === 7) {
+            PermohonanSemula::semakIklan('permohonan');
+        }
+
+        if (!$permohonan || (int) $permohonan->status < 1 || in_array((int) $permohonan->status, [7, 9], true)) {
             return view('permohonan.pelajar.permohonan_baharu', $baharuViewData);
         }
 
@@ -483,7 +488,12 @@ class PermohonanController extends Controller
 
     public function simpanPermohonan(Request $request)
     {   
-        $smoku_id = Smoku::where('no_kp',Auth::user()->no_kp)->first();
+        return PermohonanSemula::simpanDeraf(Auth::user()->no_kp,
+            fn (Smoku $smoku_id) => $this->simpanDeraf($request, $smoku_id));
+    }
+
+    private function simpanDeraf(Request $request, Smoku $smoku_id)
+    {
 
         Smoku::updateOrCreate(
             ['id' => $smoku_id->id],
@@ -604,7 +614,11 @@ class PermohonanController extends Controller
 
         $isNewPermohonan = false; 
 
-        if (!$permohonan || $permohonan->status == 9 || $permohonan->status == 8) {
+        if ((int) $permohonan?->status === 7) {
+            PermohonanSemula::semakIklan('permohonan');
+        }
+
+        if (!$permohonan || in_array((int) $permohonan->status, [7, 9], true) || $permohonan->status == 8) {
             $permohonan = Permohonan::create(
                 [   'smoku_id' => $smoku_id->id,
                     'no_rujukan_permohonan' => 'B'.'/'.$request->peringkat_pengajian.'/'.Auth::user()->no_kp,
@@ -639,7 +653,6 @@ class PermohonanController extends Controller
             ]);
         }
 
-        $permohonan_id = Permohonan::where('smoku_id',$smoku_id->id)->first();
     }
 
     public function hantarPermohonan(Request $request)
@@ -655,30 +668,8 @@ class PermohonanController extends Controller
         ]);
 
         $smoku_id = Smoku::where('no_kp',Auth::user()->no_kp)->first();
+        $permohonan_id = PermohonanSemula::hantarPermohonan($smoku_id->id, $request->perakuan);
         $this->upsertButiranPelajar($request, $smoku_id->id);
-        $permohonan = Permohonan::orderBy('id', 'desc')->where('smoku_id', '=', $smoku_id->id)->first();
-        
-        if ($permohonan != null) {
-            Permohonan::where('smoku_id' ,$smoku_id->id)->where('id' ,$permohonan->id)
-            ->update([
-                'perakuan' => $request->perakuan,
-                'tarikh_hantar' => now()->format('Y-m-d'),
-                'status' => '2',
-
-            ]);
-        }
-
-        $permohonan_id = Permohonan::orderBy('id', 'desc')->where('smoku_id',$smoku_id->id)->first();
-        $mohon = SejarahPermohonan::create([
-            'permohonan_id' => $permohonan_id->id,
-            'smoku_id' => $smoku_id->id,
-            'status' => '2',
-    
-        ]);
-        $mohon->save();
-
-
-        $permohonan_id = Permohonan::orderBy('id', 'desc')->where('smoku_id',$smoku_id->id)->first();
 
         $runningNumber = rand(1000, 9999);
 
@@ -873,54 +864,16 @@ class PermohonanController extends Controller
 
     public function batalPermohonan($id)
     {
-        DB::table('permohonan')->orderBy('id', 'asc')->where('smoku_id',$id)
-            ->update([
-                'status' => 9
-            ]);
-        $permohonan_id = Permohonan::orderBy('id', 'desc')->where('smoku_id',$id)->first();
-        SejarahPermohonan::create([
-            'smoku_id' => $id,
-            'permohonan_id' => $permohonan_id->id,
-            'status' => 9
-        ]);
-  
+        PermohonanSemula::batalPermohonan($id);
+
         return redirect()->route('pelajar.dashboard')->with('permohonan', 'Permohonan telah dibatalkan.');      
     }
 
     public function deletePermohonan($id)
     {
         
-        $smoku_id = Smoku::where('id', $id)->first();
-        $permohonan = DB::table('permohonan')->orderBy('id', 'asc')
-            ->where('smoku_id', $smoku_id->id)->first();
+        PermohonanSemula::padamDeraf($id);
 
-        DB::table('smoku_butiran_pelajar')->where('smoku_id',$smoku_id->id)->delete();
-        DB::table('smoku_waris')->where('smoku_id',$smoku_id->id)->delete();
-        DB::table('smoku_akademik')->where('smoku_id',$smoku_id->id)->where('status',1)
-        ->update([
-
-            'no_pendaftaran_pelajar' => NULL,
-            'sesi' => NULL,
-            'tarikh_mula' => NULL,
-            'tarikh_tamat' => NULL,
-            'sem_semasa' => NULL,
-            'tempoh_pengajian' => NULL,
-            'bil_bulan_per_sem' => NULL,
-            'mod' => NULL,
-            'sumber_biaya' => NULL,
-            'sumber_lain' => NULL,
-            'nama_penaja' => NULL,
-            'penaja_lain' => NULL,
-
-        ]);
-
-        if ($permohonan) {
-
-            DB::table('permohonan')->where('id',$permohonan->id)->delete(); //delete permohonan
-            DB::table('permohonan_dokumen')->where('permohonan_id',$permohonan->id)->delete();
-            DB::table('sejarah_permohonan')->where('permohonan_id',$permohonan->id)->delete();
-        } 
-        
         return redirect()->route('pelajar.sejarah.permohonan');
         
     }
