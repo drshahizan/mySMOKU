@@ -119,6 +119,16 @@ class PermohonanSemula
                 Carbon::parse($akademik->tarikh_tamat)->endOfDay());
     }
 
+    // Pembukaan awal yang disahkan untuk pengambilan Disember 2026 sahaja.
+    public static function mulaTuntutanBkoku(int $tahun, int $semester): Carbon
+    {
+        if ($tahun === 2026 && $semester === 2) {
+            return Carbon::create(2026, 12, 1)->startOfDay();
+        }
+
+        return Carbon::create($tahun, 7, 1)->startOfDay()->addMonths(6 * ($semester - 1));
+    }
+
     public static function simpanTuntutan(Permohonan $permohonan, string $sesi, int $semester, array $data, bool $hantar, ?int $tuntutanId = null): Tuntutan
     {
         return DB::transaction(function () use ($permohonan, $sesi, $semester, $data, $hantar, $tuntutanId) {
@@ -181,7 +191,7 @@ class PermohonanSemula
                             throw ValidationException::withMessages(['semester' => 'Semester tuntutan belum bermula.']);
                         }
                     } else {
-                        $mula = Carbon::create($tahun, 7, 1)->addMonths(6 * ($semester - 1));
+                        $mula = self::mulaTuntutanBkoku($tahun, $semester);
                     }
                     if ($mula->isFuture() || $tahun > now()->year - (int) (now()->month < 7)) {
                         throw ValidationException::withMessages(['sesi' => 'Sesi tuntutan belum bermula.']);
