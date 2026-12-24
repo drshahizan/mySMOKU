@@ -6,15 +6,21 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\DefaultValueBinder;
 use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 
-class SenaraiPendekKK implements FromCollection, WithHeadings, WithMapping, WithEvents, ShouldAutoSize
+class SenaraiPendekKK extends DefaultValueBinder implements FromCollection, WithHeadings, WithMapping, WithEvents, ShouldAutoSize, WithCustomValueBinder
 {
+    private const CATATAN = 'AU';
+
     private $programCode;
     private $filters;
     private $bil = 1;
@@ -63,6 +69,7 @@ class SenaraiPendekKK implements FromCollection, WithHeadings, WithMapping, With
                 'a.program',
                 'a.tarikh_hantar',
                 'a.status',
+                'a.catatan_disokong',
                 'a.status_pemohon',
                 'd.nama',
                 'd.no_kp',
@@ -215,8 +222,18 @@ class SenaraiPendekKK implements FromCollection, WithHeadings, WithMapping, With
             $this->uppercase($row->status_pemohon ?: $this->statusLabel($row->status)),
             'SISPO',
             $this->formatCurrency($row->pendapatan_waris),
-            '',
+            $row->catatan_disokong ?? '',
         ];
+    }
+
+    public function bindValue(Cell $cell, $value): bool
+    {
+        if ($cell->getColumn() === self::CATATAN) {
+            $cell->setValueExplicit($value, DataType::TYPE_STRING);
+            return true;
+        }
+
+        return parent::bindValue($cell, $value);
     }
 
     public function registerEvents(): array
@@ -227,6 +244,7 @@ class SenaraiPendekKK implements FromCollection, WithHeadings, WithMapping, With
                 $highestRow = $event->sheet->getHighestRow();
 
                 $event->sheet->getDefaultRowDimension()->setRowHeight(45);
+                $event->sheet->getColumnDimension(self::CATATAN)->setAutoSize(false)->setWidth(55);
                 $event->sheet->getRowDimension(1)->setRowHeight(90);
 
                 $event->sheet->getStyle('A1:' . $highestColumn . '1')->applyFromArray([
@@ -253,6 +271,14 @@ class SenaraiPendekKK implements FromCollection, WithHeadings, WithMapping, With
                 ]);
 
                 if ($highestRow > 1) {
+                    for ($row = 2; $row <= $highestRow; $row++) {
+                        $note = (string) $event->sheet->getCell(self::CATATAN . $row)->getValue();
+                        $lines = substr_count(wordwrap($note, 45, "\n", true), "\n") + 1;
+                        if ($lines > 2) {
+                            $event->sheet->getRowDimension($row)->setRowHeight(min(409, 18 * $lines));
+                        }
+                    }
+
                     $event->sheet->getStyle('A2:' . $highestColumn . $highestRow)->applyFromArray([
                         'alignment' => [
                             'horizontal' => Alignment::HORIZONTAL_CENTER,
