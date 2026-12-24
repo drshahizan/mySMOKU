@@ -91,39 +91,25 @@ var KTCreateAccount = function () {
 
 	var handleForm = function() {
 		formSubmitButton.addEventListener('click', function (e) {
-			// Validate form before change stepper step
-			console.log('a1');
-			var validator = validations[6]; // get validator for last form
+			e.preventDefault();
+
+			var validator = validations[5]; // validator untuk langkah Perakuan (indeks 5)
+
+			if (!validator) {
+				return;
+			}
 
 			validator.validate().then(function (status) {
-				console.log('validated!');
-
 				if (status == 'Valid') {
-					// Prevent default button action
-					e.preventDefault();
-
-					// Disable button to avoid multiple click 
 					formSubmitButton.disabled = true;
-
-					// Show loading indication
 					formSubmitButton.setAttribute('data-kt-indicator', 'on');
-
-					// Simulate form submission
-					setTimeout(function() {
-						// Hide loading indication
-						formSubmitButton.removeAttribute('data-kt-indicator');
-
-						// Enable button
-						formSubmitButton.disabled = false;
-
-						stepperObj.goNext();
-					}, 2000);
+					form.submit();
 				} else {
 					Swal.fire({
-						text: "Sorry, looks like there are some errors detected, please try again.",
+						text: "Sila lengkapkan maklumat yang diperlukan.",
 						icon: "error",
 						buttonsStyling: false,
-						confirmButtonText: "Ok, got it!",
+						confirmButtonText: "Ok",
 						customClass: {
 							confirmButton: "btn btn-light"
 						}
