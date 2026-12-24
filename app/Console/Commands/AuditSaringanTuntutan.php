@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Exports\AuditSaringanTuntutanExport;
 use App\Models\Tuntutan;
-use App\Services\PermohonanSemula;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -21,7 +20,7 @@ class AuditSaringanTuntutan extends Command
         'ref' => 'Rujukan semasa berulang',
         'same' => 'Tahun dan sesi sama dengan Layak atau Dibayar',
         'repeat' => 'Tahun dan sesi semasa berulang',
-        'future' => 'Terlalu awal untuk tuntutan pada tarikh audit',
+        'future' => 'Tahun akademik belum bermula pada tarikh audit',
         'invalid' => 'Tahun atau sesi tidak sah',
         'resubmit' => 'ID semasa dihantar selepas Tidak Layak',
         'history' => 'Ada tahun dan sesi berulang dalam sejarah',
@@ -85,7 +84,7 @@ class AuditSaringanTuntutan extends Command
         $history = [];
         foreach ($groups as $claims) {
             $refs = $claims->filter(fn ($r) => filled($r->no_rujukan_tuntutan))->countBy('no_rujukan_tuntutan');
-            $terms = $claims->filter(fn ($r) => $r->sesi && $r->semester)
+            $terms = $claims->filter(fn ($r) => (int) $r->status !== 7 && $r->sesi && $r->semester)
                 ->countBy(fn ($r) => $r->sesi.'-'.(int) $r->semester);
             $hasReuse = $claims->contains(fn ($r) => $reused->get($r->id, false));
             foreach ($claims as $r) {
@@ -124,7 +123,7 @@ class AuditSaringanTuntutan extends Command
                     'ref' => $refs->get($r->no_rujukan_tuntutan, 0) > 1,
                     'same' => $term && $approved->contains(fn ($p) => (int) $p->semester === $term),
                     'repeat' => $terms->get($r->sesi.'-'.$term, 0) > 1,
-                    'future' => $valid && PermohonanSemula::mulaTuntutanBkoku($year, $term)->gt($date),
+                    'future' => $valid && $year > ($date->year - (int) ($date->month < 7)),
                     'invalid' => !$valid,
                     'resubmit' => $reused->get($r->id, false),
                     'history' => $terms->max() > 1,

@@ -119,16 +119,6 @@ class PermohonanSemula
                 Carbon::parse($akademik->tarikh_tamat)->endOfDay());
     }
 
-    // Pembukaan awal yang disahkan untuk pengambilan Disember 2026 sahaja.
-    public static function mulaTuntutanBkoku(int $tahun, int $semester): Carbon
-    {
-        if ($tahun === 2026 && $semester === 2) {
-            return Carbon::create(2026, 12, 1)->startOfDay();
-        }
-
-        return Carbon::create($tahun, 7, 1)->startOfDay()->addMonths(6 * ($semester - 1));
-    }
-
     public static function simpanTuntutan(Permohonan $permohonan, string $sesi, int $semester, array $data, bool $hantar, ?int $tuntutanId = null): Tuntutan
     {
         return DB::transaction(function () use ($permohonan, $sesi, $semester, $data, $hantar, $tuntutanId) {
@@ -154,7 +144,9 @@ class PermohonanSemula
                 throw ValidationException::withMessages(['sesi' => 'Sesi atau semester tidak sah.']);
             }
 
-            $padanan = $rekod->filter(fn ($t) => $t->sesi === $sesi && (int) $t->semester === $semester);
+            // Kekalkan sejarah Tidak Layak apabila pelajar BKOKU memilih sesi yang sama.
+            $padanan = $rekod->filter(fn ($t) => ($ppk || (int) $t->status !== 7)
+                && $t->sesi === $sesi && (int) $t->semester === $semester);
             if ($tuntutanId !== null) {
                 $sediaAda = $rekod->find($tuntutanId);
                 abort_unless($sediaAda && $sediaAda->data_migrate === null, 404);
@@ -178,22 +170,19 @@ class PermohonanSemula
                     throw ValidationException::withMessages(['semester' => 'Tuntutan terdahulu masih aktif.']);
                 }
                 $ditolak = $rekod->first(fn ($t) => (int) $t->status === 7);
-                if ($ditolak && [$tahun, $semester] <= [(int) $ditolak->sesi, (int) $ditolak->semester]) {
+                if ($ppk && $ditolak && [$tahun, $semester] <= [(int) $ditolak->sesi, (int) $ditolak->semester]) {
                     throw ValidationException::withMessages(['semester' => 'Sila pilih semester selepas tuntutan Tidak Layak.']);
                 }
                 if ((int) $akhir?->status === 7) {
                     self::semakIklan('tuntutan');
-                    // BKOKU menggunakan dua sesi setahun. PPK menggunakan semester sejak mula pengajian.
                     $mula = Carbon::parse($akademik->tarikh_mula)->startOfMonth();
                     if ($ppk) {
                         $bulan = (int) $akademik->bil_bulan_per_sem;
                         if ($bulan < 1 || $semester > 1 + intdiv((int) $mula->diffInMonths(today()), $bulan)) {
                             throw ValidationException::withMessages(['semester' => 'Semester tuntutan belum bermula.']);
                         }
-                    } else {
-                        $mula = self::mulaTuntutanBkoku($tahun, $semester);
                     }
-                    if ($mula->isFuture() || $tahun > now()->year - (int) (now()->month < 7)) {
+                    if (($ppk && $mula->isFuture()) || $tahun > now()->year - (int) (now()->month < 7)) {
                         throw ValidationException::withMessages(['sesi' => 'Sesi tuntutan belum bermula.']);
                     }
                 }
