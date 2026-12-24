@@ -205,7 +205,7 @@
                                         <div class="record-id">
                                             {{ $reference }}
                                             @if ($isClaim && $latest->sesi)
-                                                · {{ $latest->sesi }} · Semester {{ $latest->semester }}
+                                                · {{ $latest->sesi }} · Sesi {{ $latest->semester }}
                                             @endif
                                         </div>
                                     </div>
