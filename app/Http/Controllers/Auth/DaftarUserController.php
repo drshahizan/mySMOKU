@@ -13,6 +13,9 @@ use App\Models\User;
 use DateTime;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use JsonException;
@@ -25,6 +28,46 @@ class DaftarUserController extends Controller
         $catatan = $iklan->catatan ?? "";
 
         return view('pages.auth.register', compact('catatan'));
+    }
+
+    private function jkmClient(string $noKp): Client
+    {
+        if (!app()->environment('local') || config('services.jkm.mock') !== true) {
+            return new Client();
+        }
+
+        // Keep all local mock requests offline, including unknown ICs.
+        $suffix = substr($noKp, -1);
+        $response = match ($noKp) {
+            '111111111111', '111111111112', '111111111113', '111111111114', '111111111115' => new Response(200, [], json_encode(['data' => [
+                'NO_ID' => $noKp,
+                'NO_ID_TENTERA' => null,
+                'NAMA_PENUH' => 'PELAJAR UJIAN ' . $suffix,
+                'NO_DAFTAR_OKU' => 'PH111111111' . $suffix,
+                'KATEGORI' => 'FIZIKAL',
+                'JANTINA' => 'LELAKI',
+                'TARIKH_LAHIR' => '01/01/2003',
+                'UMUR' => now()->year - 2003,
+                'KETURUNAN' => 'MELAYU',
+                'TEL_RUMAH' => null,
+                'TEL_BIMBIT' => '0100000000',
+                'EMEL' => 'pelajar' . $suffix . '@example.com',
+                'PEKERJAAN' => 'PELAJAR',
+                'PENDAPATAN' => 0,
+                'STATUS_PEKERJAAN' => 'TIDAK BEKERJA',
+                'ALAMAT_TETAP' => '1 JALAN UJIAN',
+                'ALAMAT_SURAT_MENYURAT' => '1 JALAN UJIAN',
+                'NAMA_WARIS' => 'WARIS UJIAN',
+                'HUBUNGAN_WARIS' => 'IBU',
+                'TEL_BIMBIT_WARIS' => '0100000001',
+                'PEKERJAAN_WARIS' => 'GURU',
+            ]], JSON_THROW_ON_ERROR)),
+            '999999999999' => new Response(503),
+            // 000000000000 and other unknown ICs are unregistered.
+            default => new Response(200, [], '{"data":null}'),
+        };
+
+        return new Client(['handler' => HandlerStack::create(new MockHandler([$response]))]);
     }
 
     public function semak(Request $request)
@@ -44,7 +87,7 @@ class DaftarUserController extends Controller
                 'Content-Type' => 'application/json',
                 'Authorization' => 'Bearer knhnxYoATGLiN5WxErU6SVVw8c9xhw09vQ3KRPkOtcH3O0CYh21wDA4CsypX',
             ];
-            $client = new Client();
+            $client = $this->jkmClient($nokp_in);
             $url = 'https://oku.jkm.gov.my/api/oku/' . $request->no_kp;
             // $url = 'https://oku-staging.jkm.gov.my/api/oku/' . $request->no_kp;
             try {
