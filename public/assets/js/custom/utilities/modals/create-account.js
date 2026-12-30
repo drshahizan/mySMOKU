@@ -46,7 +46,10 @@ var KTCreateAccount = function () {
 		});
 
 		// Validation before going to next page
-		stepperObj.on('kt.stepper.next', function (stepper) {
+		stepperObj.on('kt.stepper.next', async function (stepper) {
+			if (stepper.getCurrentStepIndex() === 5 && form.simpanDokumen) {
+				if (!await form.simpanDokumen() || stepper.getCurrentStepIndex() !== 5) return;
+			}
 
 			// Validate form before change stepper step
 			var validator = validations[stepper.getCurrentStepIndex() - 1]; // get validator for currnt step
@@ -526,9 +529,12 @@ var KTCreateAccount = function () {
 				fields: {
 					'akaunBank': {
 						validators: {
-							notEmpty: {
-								message: 'Salinan Bank diperlukan'
-							},
+							...(form.simpanDokumen ? {
+								callback: {
+									message: 'Salinan Bank diperlukan',
+									callback: ({ element }) => element.dataset.tersimpan === '1' || element.files.length > 0
+								}
+							} : { notEmpty: { message: 'Salinan Bank diperlukan' } }),
 							file: {
 								extension: 'jpeg,jpg,png,pdf',
 								type: 'image/jpeg,image/png,application/pdf,application/octet-stream',
@@ -540,9 +546,12 @@ var KTCreateAccount = function () {
 				
 					'suratTawaran': {
 						validators: {
-							notEmpty: {
-								message: 'Salinan Surat Tawaran diperlukan'
-							},
+							...(form.simpanDokumen ? {
+								callback: {
+									message: 'Salinan Surat Tawaran diperlukan',
+									callback: ({ element }) => element.dataset.tersimpan === '1' || element.files.length > 0
+								}
+							} : { notEmpty: { message: 'Salinan Surat Tawaran diperlukan' } }),
 							file: {
 								extension: 'jpeg,jpg,png,pdf',
 								type: 'image/jpeg,image/png,application/pdf,application/octet-stream',

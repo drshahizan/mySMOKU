@@ -39,6 +39,7 @@ use Carbon\Carbon;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -550,34 +551,33 @@ class PelajarController extends Controller
             ->leftJoin('bk_jantina','bk_jantina.kod_jantina','=','smoku.jantina')
             ->leftJoin('bk_keturunan', 'bk_keturunan.kod_keturunan', '=', 'smoku.keturunan')
             ->where('no_kp', Auth::user()->no_kp)
-            ->get(['smoku.*','smoku.id as smoku_id','bk_jenis_oku.*','bk_jantina.*','bk_keturunan.*'])
-            ->first();
+            ->first(['smoku.*','smoku.id as smoku_id','bk_jenis_oku.*','bk_jantina.*','bk_keturunan.*']);
         $butiranPelajar = ButiranPelajar::where('smoku_id', $smoku->smoku_id)->first();
         
         $negeri = Negeri::all()->sortBy('id');
-        $bandar = Bandar::all()->sortBy('id');
+        $bandar = Bandar::orderBy('id')->get(['id', 'bandar']);
         $keturunan = Keturunan::all()->sortBy('id');
         $agama = Agama::all()->sortBy('id');
-        $parlimen = Parlimen::all()->sortBy('id');
-        $dun = Dun::all()->sortBy('id');
+        $dun = Dun::orderBy('id')->get(['id', 'kod_dun', 'dun']);
 
         $waris = Waris::where('smoku_id', $smoku->smoku_id)->first();
         $hubungan = Hubungan::all()->sortBy('kod_hubungan');
 
-        $institusi = InfoIpt::orderby("nama_institusi","asc")->select('id_institusi','nama_institusi')->get();
+        $institusi = InfoIpt::orderby("nama_institusi","asc")->select('id_institusi','nama_institusi','jenis_institusi')->get();
+        $jenisInstitusi = $institusi->firstWhere('id_institusi', $akademik->id_institusi)?->jenis_institusi;
 
         $peringkat = PeringkatPengajian::all()->sortBy('kod_peringkat');
-        $kursus = Kursus::all()->sortBy('nama_kursus');
         $mod = Mod::all()->sortBy('kod_mod');
         $biaya = SumberBiaya::all()->sortBy('id');
         $penaja = Penaja::orderby("penaja","asc")->get();
-        $penajaArray = $penaja->toArray();
 
         $dokumen = Dokumen::where('permohonan_id', $permohonan->id)->get();
         $senaraiDokumen = BkDokumen::where('status', 1)->orderBy('susunan')->orderBy('kod_dokumen')->get();
         $bolehKemaskiniProfil = !$this->profilDikunciSemasaTajaan($akademik, $permohonan);
 
-        return view('kemaskini.pelajar.profil_pelajar',compact('smoku','butiranPelajar','negeri','keturunan','agama','bandar','parlimen','dun','waris','hubungan','akademik','institusi','peringkat','kursus','mod','biaya','penaja','penajaArray','dokumen','permohonan','bolehKemaskiniProfil','senaraiDokumen'));
+        $bolehSimpan = $bolehKemaskiniProfil && in_array($permohonan->status, [1, 2, 5, 6, 7, 8]);
+
+        return view('kemaskini.pelajar.profil_pelajar',compact('smoku','butiranPelajar','negeri','keturunan','agama','bandar','dun','waris','hubungan','akademik','institusi','peringkat','mod','biaya','penaja','jenisInstitusi','bolehSimpan','dokumen','permohonan','bolehKemaskiniProfil','senaraiDokumen'));
     }
 
     public function peringkatProfil($ipt=0)
@@ -620,6 +620,11 @@ class PelajarController extends Controller
 
         if ($this->profilDikunciSemasaTajaan($akademik, $permohonan)) {
             return back()->with('failed', 'Maklumat peribadi dan peringkat pengajian hanya boleh dikemaskini ketika tempoh pembukaan sistem.');
+        }
+
+        $tukarPeringkat = $request->peringkat_pengajian != $akademik->peringkat_pengajian;
+        if ($tukarPeringkat && $permohonan->status >= 6) {
+            return back()->with('failed', 'Maklumat peringkat pengajian tidak boleh dikemaskini.');
         }
 
         $dokumen1 = Dokumen::where('permohonan_id', $permohonan->id)->where('id_dokumen', 1)->first();
@@ -740,28 +745,6 @@ class PelajarController extends Controller
     
                 ]);
         }
-
-        if($akademik != null) {
-            Akademik::whereKey($akademik->id)->where('smoku_id' ,$smoku->id)->where('status', 1)
-                ->update([
-                    'id_institusi' => $request->id_institusi,
-                    'no_pendaftaran_pelajar' => $request->no_pendaftaran_pelajar,
-                    // 'peringkat_pengajian' => $request->peringkat_pengajian,
-                    // 'nama_kursus' => $request->nama_kursus,
-                    'tempoh_pengajian' => $request->tempoh_pengajian,
-                    'bil_bulan_per_sem' => $request->bil_bulan_per_sem,
-                    'sesi' => $request->sesi,
-                    'mod' => $request->mod,
-                    'tarikh_mula' => $request->tarikh_mula,
-                    'tarikh_tamat' => $request->tarikh_tamat,
-                    'sumber_biaya' => $request->sumber_biaya,
-                    'sumber_lain' => $request->sumber_lain,
-                    'nama_penaja' => $request->nama_penaja,
-                    'penaja_lain' => $request->penaja_lain,
-                ]);
-        }
-
-        
 
         $runningNumber = rand(1000, 9999);
         $uploadPath = 'assets/dokumen/permohonan';
@@ -888,42 +871,45 @@ class PelajarController extends Controller
         ];
 
         
-        if ($currentValues != $updatedValues) {    
-            //update peringkat if permohonan belum lulus lagi
-            if($request->peringkat_pengajian != $akademik->peringkat_pengajian) {
-                if($permohonan != null && $permohonan->status < 6){
-                    
-                    $program = substr($permohonan->program, 0, 1);
-                    // dd($program);
-                    Akademik::whereKey($akademik->id)->where('smoku_id' ,$smoku->id)->where('status', 1)
-                    ->update([
-                        'peringkat_pengajian' => $request->peringkat_pengajian
-                    ]);
-
-                    Permohonan::whereKey($permohonan->id)
-                    ->update([
-                        'no_rujukan_permohonan' => $program.'/'.$request->peringkat_pengajian.'/'.Auth::user()->no_kp,
-                        
-                    ]);
-
-                } else {
-                    return back()->with('failed', 'Maklumat peringkat pengajian tidak boleh dikemaskini.');
-                }
-            }
-            else{
-                Akademik::whereKey($akademik->id)->where('smoku_id' ,$smoku->id)->where('status', 1)
-                    ->update([
-                        'nama_kursus' => $request->nama_kursus,
-                    ]);
-            }
+        if ($currentValues != $updatedValues) {
+            $this->simpanAkademikProfil($request, $akademik, $permohonan, $tukarPeringkat);
 
             return back()->with('success', 'Maklumat profil berjaya dikemaskini.');
-
-            
         }
 
-        // No updates were made
         return back();
+    }
+
+    private function simpanAkademikProfil(Request $request, Akademik $akademik, Permohonan $permohonan, bool $tukarPeringkat): void
+    {
+        DB::transaction(function () use ($request, $akademik, $permohonan, $tukarPeringkat) {
+            $data = [
+                'id_institusi' => $request->id_institusi,
+                'no_pendaftaran_pelajar' => $request->no_pendaftaran_pelajar,
+                'nama_kursus' => $request->nama_kursus,
+                'tempoh_pengajian' => $request->tempoh_pengajian,
+                'bil_bulan_per_sem' => $request->bil_bulan_per_sem,
+                'sesi' => $request->sesi,
+                'mod' => $request->mod,
+                'tarikh_mula' => $request->tarikh_mula,
+                'tarikh_tamat' => $request->tarikh_tamat,
+                'sumber_biaya' => $request->sumber_biaya,
+                'sumber_lain' => $request->sumber_lain,
+                'nama_penaja' => $request->nama_penaja,
+                'penaja_lain' => $request->penaja_lain,
+            ];
+
+            if ($tukarPeringkat) {
+                $data['peringkat_pengajian'] = $request->peringkat_pengajian;
+                $program = substr($permohonan->program, 0, 1);
+                Permohonan::whereKey($permohonan->id)->update([
+                    'no_rujukan_permohonan' => $program.'/'.$request->peringkat_pengajian.'/'.Auth::user()->no_kp,
+                ]);
+            }
+
+            Akademik::whereKey($akademik->id)->where('smoku_id', $akademik->smoku_id)
+                ->where('status', 1)->update($data);
+        });
     }
 
     private function profilDikunciSemasaTajaan(?Akademik $akademik, ?Permohonan $permohonan): bool

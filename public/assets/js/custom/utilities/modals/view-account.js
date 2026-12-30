@@ -4,6 +4,25 @@ document.addEventListener("DOMContentLoaded", function () {
     var formSubmitButton = document.querySelector('[data-kt-stepper-action="submit"]');
     var formContinueButton = document.querySelector('[data-kt-stepper-action="next"]');
 
+    // Submitted student applications are for review only.
+    if (form?.dataset.reviewOnly === 'true') {
+        const review = new KTStepper(element);
+        const lastStep = element.querySelectorAll('[data-kt-stepper-element="nav"]').length;
+        const next = form.querySelector('[data-kt-stepper-action="next"]');
+        const updateNavigation = () => {
+            next.classList.toggle('d-none', review.getCurrentStepIndex() === lastStep);
+        };
+
+        review.on('kt.stepper.click', () => review.goTo(review.getClickedStepIndex()));
+        review.on('kt.stepper.next', () => review.goNext());
+        review.on('kt.stepper.previous', () => review.goPrevious());
+        review.on('kt.stepper.changed', updateNavigation);
+        updateNavigation();
+        return;
+    }
+
+    const isProfile = form?.hasAttribute("data-student-profile");
+
     // Validation function
     var initValidation = function () {
         // ... your validation rules for different steps
@@ -370,6 +389,9 @@ document.addEventListener("DOMContentLoaded", function () {
 			}
 		));	
 
+        // The fourth profile step only contains optional document replacements.
+        if (isProfile) return validations;
+
 		// Step 4
 		validations.push(FormValidation.formValidation(
 			form,
@@ -410,9 +432,12 @@ document.addEventListener("DOMContentLoaded", function () {
 				fields: {
 					'akaunBank': {
 						validators: {
-							notEmpty: {
-								message: 'Salinan Bank diperlukan'
-							},
+							...(form.simpanDokumen ? {
+								callback: {
+									message: 'Salinan Bank diperlukan',
+									callback: ({ element }) => element.dataset.tersimpan === '1' || element.files.length > 0
+								}
+							} : { notEmpty: { message: 'Salinan Bank diperlukan' } }),
 							file: {
 								extension: 'jpeg,jpg,png,pdf',
 								type: 'image/jpeg,image/png,application/pdf,application/octet-stream',
@@ -424,9 +449,12 @@ document.addEventListener("DOMContentLoaded", function () {
 				
 					'suratTawaran': {
 						validators: {
-							notEmpty: {
-								message: 'Salinan Surat Tawaran diperlukan'
-							},
+							...(form.simpanDokumen ? {
+								callback: {
+									message: 'Salinan Surat Tawaran diperlukan',
+									callback: ({ element }) => element.dataset.tersimpan === '1' || element.files.length > 0
+								}
+							} : { notEmpty: { message: 'Salinan Surat Tawaran diperlukan' } }),
 							file: {
 								extension: 'jpeg,jpg,png,pdf',
 								type: 'image/jpeg,image/png,application/pdf,application/octet-stream',
@@ -582,7 +610,10 @@ document.addEventListener("DOMContentLoaded", function () {
 		});
 		
         // Next event
-        stepper.on("kt.stepper.next", function (stepper) {
+        stepper.on("kt.stepper.next", async function (stepper) {
+            if (stepper.getCurrentStepIndex() === 5 && form.simpanDokumen) {
+                if (!await form.simpanDokumen() || stepper.getCurrentStepIndex() !== 5) return;
+            }
             // Validate form before change stepper step
             var currentStepIndex = stepper.getCurrentStepIndex();
             var validator = validations[currentStepIndex - 1];
@@ -657,6 +688,36 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     };
+
+    if (isProfile) {
+        const profile = new KTStepper(element);
+        const checks = formSubmitButton ? initValidation() : [];
+        let navigating = false;
+
+        async function navigate(target) {
+            if (navigating) return;
+            navigating = true;
+            try {
+                const current = profile.getCurrentStepIndex();
+                for (let step = current; step < target && step <= checks.length; step++) {
+                    if (await checks[step - 1].validate() !== 'Valid') {
+                        profile.goTo(step);
+                        Swal.fire({ icon: 'error', text: 'Sila lengkapkan maklumat langkah ' + step + '.' });
+                        return;
+                    }
+                }
+                profile.goTo(target);
+                KTUtil.scrollTop();
+            } finally {
+                navigating = false;
+            }
+        }
+
+        profile.on('kt.stepper.click', () => navigate(profile.getClickedStepIndex()));
+        profile.on('kt.stepper.next', () => navigate(profile.getNextStepIndex()));
+        profile.on('kt.stepper.previous', () => navigate(profile.getPreviousStepIndex()));
+        return;
+    }
 
     // Move this line after the initValidation function definition
     var validations = initValidation();

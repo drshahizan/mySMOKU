@@ -172,6 +172,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/getPeringkatPermohonan/{id}', [PermohonanController::class, 'peringkat']);
         Route::get('/kursusPermohonan/{kodperingkat}/{id}', [PermohonanController::class, 'kursus']);
         Route::post('permohonan/baharu', [PermohonanController::class, 'simpanPermohonan'])->name('permohonan.simpan');
+        Route::post('permohonan/deraf/dokumen', [PermohonanController::class, 'simpanDokumenDeraf'])->name('permohonan.dokumen.simpan');
+        Route::get('permohonan/deraf/dokumen/{jenis}', [PermohonanController::class, 'muatTurunDeraf'])->whereNumber('jenis')->name('permohonan.dokumen.deraf');
         Route::post('permohonan/hantar', [PermohonanController::class, 'hantarPermohonan'])->name('permohonan.hantar');
         Route::get('/download/{file}',[PermohonanController::class,'download']);
         Route::post('/permohonan', [PermohonanController::class, 'kemaskiniPermohonan'])->name('kemaskini.post');
