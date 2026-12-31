@@ -13,14 +13,14 @@
         Maklumat untuk mendaftar masuk ke dalam Sistem Penajaan OKU (SisPO) adalah seperti berikut:</p>
     
     <br>
-    <p>Nombor Kad Pengenalan : {{$no_kp}}
+    <p>No. Kad Pengenalan : ********{{ substr($no_kp, -4) }}
     <p>Alamat E-mel : {{$email}}
     <br>
     <p>Sila klik <a href="{{$verificationUrl}}">disini</a> untuk mengaktifkan akaun anda</p>
     <br>
-    <p>Jika mempunyai sebarang pertanyaan, sila hubungi <i>hotline</i> BKOKU di talian 03-8888 1616 atau e-mel ke bkoku@mohe.gov.my. </p>
+    <p>Jika mempunyai sebarang pertanyaan, sila hubungi <i>hotline</i> BKOKU di talian 03-8888 1616 atau e-mel ke <a href="mailto:bkoku@mohe.gov.my">bkoku@mohe.gov.my</a>. </p>
    
-    <p>Untuk maklumat lanjut, sila layari https://biasiswa.mohe.gov.my/ </p>
+    <p>Untuk maklumat lanjut, sila layari <a href="https://biasiswa.mohe.gov.my/">https://biasiswa.mohe.gov.my/</a> </p>
     <br>
     <p>Sekian, terima kasih.</p>
     <br>
