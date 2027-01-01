@@ -8,15 +8,6 @@
 
         <!-- MAIN CSS -->
         <link rel="stylesheet" href="/assets/css/sekretariat.css">
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-        <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
-        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-        <script src="https://cdn.datatables.net/datetime/1.5.1/js/dataTables.dateTime.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
     </head>
 
     <!--begin::Page title-->
@@ -60,14 +51,14 @@
                                         <thead>
                                             <tr style="color: white; background-color:rgb(35, 58, 108);">
                                                 <th style="width: 4%" class="text-center no-sort"><b>No.</b></th>
-                                                <th style="width: 16%"><b>Nama</b></th>
+                                                <th><b>Nama</b></th>
                                                 <th style="width: 16%" class="text-center"><b>Peringkat Pengajian Lama</b></th>
                                                 <th style="width: 16%" class="text-center"><b>Peringkat Pengajian Dimohon</b></th>
                                                 <th style="width: 9%" class="text-center"><b>Sijil Tamat Pengajian</b></th>
                                                 <th style="width: 9%" class="text-center"><b>Salinan Transkrip</b></th>
                                                 <th style="width: 9%" class="text-center"><b>Surat Tawaran Baharu</b></th>
                                                 <th style="width: 9%" class="text-center"><b>Jenis</b></th>
-                                                <th style="width: 12%" class="text-center">Permohonan Peringkat Pengajian Baharu</th>
+                                                <th style="width: 13rem" class="text-center">Permohonan Peringkat Pengajian Baharu</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -217,7 +208,9 @@
                                                         <form id="kemaskiniForm_{{ $items->smoku_id }}" action="{{ route('kemaskini.peringkat.pengajian', $items->smoku_id) }}" method="post">
                                                             @csrf
                                                             @if ($items->tawaran)
-                                                                <select name="peringkat_baharu" style="padding: 6px;" onchange="submitForm(this, {{ $items->smoku_id }})" {{ in_array($items->peringkat_baharu, ['LULUS', 'TIDAK LULUS'], true) ? 'disabled' : '' }}>
+                                                                <select name="peringkat_baharu" class="form-select form-select-sm sispo-choice"
+                                                                        data-control="select2" data-hide-search="true" data-dropdown-css-class="sispo-options"
+                                                                        onchange="submitForm(this, {{ $items->smoku_id }})" {{ in_array($items->peringkat_baharu, ['LULUS', 'TIDAK LULUS'], true) ? 'disabled' : '' }}>
                                                                     <option {{ $items->peringkat_baharu == null ? 'selected' : '' }}>Pilih</option>
                                                                     <option value="LULUS" {{ $items->peringkat_baharu == 'LULUS' ? 'selected' : '' }}>Lulus</option>
                                                                     <option value="TIDAK LULUS" {{ $items->peringkat_baharu == 'TIDAK LULUS' ? 'selected' : '' }}>Tidak Lulus</option>
@@ -267,7 +260,7 @@
         </script>
         
         <script>
-            $(document).ready(function() {
+            document.addEventListener('DOMContentLoaded', function () {
                 var table = $('#sortTable1').DataTable({
                     autoWidth: false,
                     "columnDefs": [

@@ -43,7 +43,7 @@
 				<div class="row clearfix">
 					<div class="card sispo-urus p-5">
 						<div class="header">
-							<h2 class="tajuk-urus"><i class="fas fa-folder-open me-3" aria-hidden="true"></i>Borang Salur Peruntukan Bantuan BKOKU<br><small>Sila klik pada ikon "Papar" untuk semak dokumen yang dimuat naik oleh penyelaras universiti awam.</small></h2>
+							<h2 class="tajuk-urus"><i class="fas fa-folder-open me-3" aria-hidden="true"></i>Borang Salur Peruntukan Bantuan BKOKU<br><small>Klik "Papar" untuk menyemak dokumen institusi dalam tab baharu.</small></h2>
 						</div>
 
 						<div class="body">
@@ -74,8 +74,10 @@
 													<td>{{ $nama_institusi }}</td>
 													<td class="text-center">{{ $doc->updated_at ? date('d/m/Y', strtotime($doc->updated_at)) : '-' }}</td>
 													<td class="text-center">
-														<a href="{{ url('penyaluran/sekretariat/lihat/salinan-dokumen/SPBB/'.$id) }}" class="btn btn-info btn-sm" style="width: 60%; margin: 0 auto;">
-															Papar <i class='fas fa-eye' style='color:white; padding-left:20px;'></i>
+														<a href="{{ route('dokumen.SPBB.id', $id) }}" target="_blank" rel="noopener"
+														   class="btn btn-info btn-sm d-inline-flex align-items-center justify-content-center gap-2 w-100px mw-100"
+														   aria-label="Papar dokumen {{ $nama_institusi }} dalam tab baharu">
+															<i class="fas fa-eye text-white p-0" aria-hidden="true"></i> Papar
 														</a>
 													</td>
 												</tr>

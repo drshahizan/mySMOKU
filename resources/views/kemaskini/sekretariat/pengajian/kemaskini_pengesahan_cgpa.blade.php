@@ -1,16 +1,7 @@
 <x-default-layout>
     @include('kemaskini.sekretariat._paparan')
     <head>
-        <!-- Include your CSS and JS dependencies -->
         <link rel="stylesheet" href="/assets/css/saringan.css">
-        <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
-        <script src="/assets/lang/Malay.json"></script>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css">
-
     </head>
 <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
     <!--begin::Title-->
@@ -52,12 +43,12 @@
                     <table id="sortTable2" class="table jadual-urus table-striped table-hover dataTable js-exportable">
                         <thead>
                             <tr>
-                                <th style="width: 30%" class="text-center"><b>Nama</b></th>
+                                <th class="text-center"><b>Nama</b></th>
 								<th style="width: 20%" class="text-center"><b>No. Kad Pengenalan</b></th>
 								<th style="width: 12%" class="text-center"><b>Semester</b></th>
                                 <th style="width: 10%" class="text-center"><b>GPA</b></th>
                                 <th style="width: 14%" class="text-center"><b>Status</b></th>
-                                <th style="width: 14%" class="text-center"><b>Pengesahan</b></th>
+                                <th style="width: 13rem" class="text-center"><b>Pengesahan</b></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -113,7 +104,9 @@
                                     <!--begin::Edit-->
                                     <form action="{{ route('kemaskini.pengesahan.cgpa', $pelajar->id_result) }}" method="post">
                                         @csrf
-                                        <select name="status" style="padding: 6px;" class="form-select" onchange="submitForm(this)">
+                                        <select name="status" class="form-select form-select-sm sispo-choice"
+                                                data-control="select2" data-hide-search="true" data-dropdown-css-class="sispo-options"
+                                                onchange="submitForm(this)">
                                             <option>Pilih</option>
                                             <option value="2" {{ $pelajar->pengesahan_rendah == '2' ? 'selected' : '' }}>Disokong</option>
                                             <option value="0" {{ $pelajar->pengesahan_rendah == '0' ? 'selected' : '' }}>Tidak Disokong</option>
@@ -164,7 +157,8 @@
 
 </script>
 <script>
-	$('#sortTable2').DataTable({
+    document.addEventListener('DOMContentLoaded', function () {
+        $('#sortTable2').DataTable({
             autoWidth: false,
             ordering: true, // Enable manual sorting
             order: [], // Disable initial sorting
@@ -172,6 +166,7 @@
                 "url": "/assets/lang/Malay.json"
             }
         });
+    });
 </script>
 
 
