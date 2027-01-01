@@ -5,102 +5,10 @@
         <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
 
-        <!-- MAIN CSS -->
-        <link rel="stylesheet" href="/assets/css/saringan.css">
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
 
-        <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
-        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-        <script src="https://cdn.datatables.net/datetime/1.5.1/js/dataTables.dateTime.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
-
-        <style>
-            /* .nav{
-                margin-left: 20px!important;
-            } */
-
-            .custom-width-select {
-                width: 400px !important; 
-            }
-            .form-select {
-                    margin-left: 10px !important; 
-            }
-            .keputusan-status-pill {
-                align-items: center;
-                display: inline-flex;
-                gap: 6px;
-                justify-content: center;
-                min-width: 150px;
-                border-radius: 7px;
-                color: #fff !important;
-                font-weight: 700;
-                line-height: 1;
-                padding: 12px 18px;
-                text-align: center;
-                text-decoration: none;
-            }
-            .keputusan-status-pill:hover {
-                color: #fff !important;
-                text-decoration: none;
-            }
-            .status-dikembalikan {
-                background-color: #ea5b4f;
-            }
-            .status-layak {
-                background-color: #50cd89;
-            }
-            .status-tidak-layak {
-                background-color: #f1416c;
-            }
-
-            @media (max-width: 768px) {
-                .nav-tabs {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 10px; /* Add space between the buttons */
-                    width: 100%; /* Ensure it takes full width */
-                }
-
-                .nav-tabs .nav-item {
-                    flex: 1; /* Make each item take equal width */
-                }
-
-                .nav-tabs .nav-link {
-                    display: block;
-                    text-align: center;
-                    width: 100%; 
-                    padding: 10px;
-                    font-size: 16px;
-                    font-weight: bold;
-                    border: none; /* Remove default borders */
-                    border-radius: 5px; /* Add rounded corners */
-                }
-
-                .nav-tabs .nav-link.active {
-                    background-color: #003366; /* Change active tab background color */
-                    color: white; /* Active tab text color */
-                }
-
-                .nav-tabs .nav-link {
-                    background-color: #f8f9fa; /* Inactive tab background color */
-                    color: black; /* Inactive tab text color */
-                }
-
-                .custom-width-select {
-                    width: 100% !important; /* override desktop */
-                }
-
-                .form-select {
-                    margin-left: 0 !important; /* remove left margin */
-                }
-                
-            }
-        </style>
-    </head>
+        <link rel="stylesheet" href="/css/senarai-sekretariat.css">
+    <script defer src="/js/senarai-sekretariat.js"></script>
+</head>
 
     <!--begin::Page title-->
 	<div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
@@ -132,29 +40,30 @@
             <div class="container-fluid">
                 <div class="block-header">
                     <div class="row clearfix">
-                        <div class="card">
-                            <div class="header">
-                                <h2>Senarai Keputusan Tuntutan<br><small>Sila gunakan fungsi filter untuk menapis data yang ingin dipaparkan sahaja.</small></h2>
+                        <div class="card senarai-sekretariat">
+                            <div class="tajuk-senarai">
+                                <h2 class="fw-bold mb-2"><i class="fas fa-file-alt fs-2 me-2" aria-hidden="true"></i> Senarai Keputusan Tuntutan</h2>
+                                <p class="text-gray-700 mb-0">Tapis keputusan mengikut tarikh, status atau institusi pengajian.</p>
                             </div>
                             {{-- Javascript Nav Bar --}}
                             <ul class="nav nav-tabs" id="myTab" role="tablist">
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link active" id="keseluruhan-tab" data-toggle="tab" data-target="#keseluruhan" type="button" role="tab" aria-controls="keseluruhan" aria-selected="true">KESELURUHAN</button>
+                                    <button class="nav-link active" id="keseluruhan-tab" data-bs-toggle="tab" data-bs-target="#keseluruhan" type="button" role="tab" aria-controls="keseluruhan" aria-selected="true">KESELURUHAN</button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="bkokuUA-tab" data-toggle="tab" data-target="#bkokuUA" type="button" role="tab" aria-controls="bkokuUA" aria-selected="false">BKOKU UA</button>
+                                    <button class="nav-link" id="bkokuUA-tab" data-bs-toggle="tab" data-bs-target="#bkokuUA" type="button" role="tab" aria-controls="bkokuUA" aria-selected="false">BKOKU UA</button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="bkokuPOLI-tab" data-toggle="tab" data-target="#bkokuPOLI" type="button" role="tab" aria-controls="bkokuPOLI" aria-selected="true">BKOKU POLI</button>
+                                    <button class="nav-link" id="bkokuPOLI-tab" data-bs-toggle="tab" data-bs-target="#bkokuPOLI" type="button" role="tab" aria-controls="bkokuPOLI" aria-selected="false">BKOKU POLI</button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="bkokuKK-tab" data-toggle="tab" data-target="#bkokuKK" type="button" role="tab" aria-controls="bkokuKK" aria-selected="true">BKOKU KK</button>
+                                    <button class="nav-link" id="bkokuKK-tab" data-bs-toggle="tab" data-bs-target="#bkokuKK" type="button" role="tab" aria-controls="bkokuKK" aria-selected="false">BKOKU KK</button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="bkokuIPTS-tab" data-toggle="tab" data-target="#bkokuIPTS" type="button" role="tab" aria-controls="bkokuIPTS" aria-selected="true">BKOKU IPTS</button>
+                                    <button class="nav-link" id="bkokuIPTS-tab" data-bs-toggle="tab" data-bs-target="#bkokuIPTS" type="button" role="tab" aria-controls="bkokuIPTS" aria-selected="false">BKOKU IPTS</button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="ppk-tab" data-toggle="tab" data-target="#ppk" type="button" role="tab" aria-controls="ppk" aria-selected="false">PPK</button>
+                                    <button class="nav-link" id="ppk-tab" data-bs-toggle="tab" data-bs-target="#ppk" type="button" role="tab" aria-controls="ppk" aria-selected="false">PPK</button>
                                 </li>
                             </ul>
 
@@ -175,42 +84,34 @@
                                     <!--begin::Filter-->
                                     <div class="col-md-12" data-kt-subscription-table-filter="form">
                                         <!--begin::Input group-->
-                                        <div class="row g-3 align-items-center">
+                                        <div class="bar-tapis">
                                             <!-- Row 1: Date range -->
                                             <div class="col-md-8 d-flex align-items-center" style="margin-left:1%;">
-                                                <input type="date" name="start_date" id="start_date" class="form-control me-2" />
+                                                <input type="date" name="start_date" aria-label="Tarikh mula" id="start_date" class="form-control me-2" />
                                                 <span class="mx-2">-</span>
-                                                <input type="date" name="end_date" id="end_date" class="form-control" />
+                                                <input type="date" name="end_date" aria-label="Tarikh tamat" id="end_date" class="form-control" />
                                             </div>
 
                                             <!-- Row 2: Keputusan + Institusi + Filter button -->
                                             <div class="col-md-4">
-                                                <select id="status" name="status" class="form-select js-example-basic-single">
+                                                <select id="status" aria-label="Status keputusan" name="status" class="form-select js-example-basic-single">
                                                     <option value="">Pilih Keputusan</option>
                                                     <option value="6">Layak</option>
                                                     <option value="7">Tidak Layak</option>
                                                 </select>
-                                            </div> 
+                                            </div>
 
                                             <div class="col-md-4">
-                                                <select id="institusiDropdown" name="institusi" class="form-select js-example-basic-single">
+                                                <select aria-label="Institusi pengajian" id="institusiDropdown" name="institusi" class="form-select js-example-basic-single">
                                                     <option value="">Pilih Institusi Pengajian</option>
                                                 </select>
                                             </div>
                                             <div class="col-md-1">
-                                                
+
                                             </div>
 
                                             <div class="col-md-1 d-flex">
-                                                <button type="submit" class="btn btn-primary fw-semibold"
-                                                        data-kt-menu-dismiss="true"
-                                                        data-kt-subscription-table-filter="filter"
-                                                        onclick="applyFilter()">
-                                                    <i class="ki-duotone ki-filter fs-2">
-                                                        <span class="path1"></span>
-                                                        <span class="path2"></span>
-                                                    </i>
-                                                </button>
+                                                <button type="button" class="btn btn-primary" title="Tapis" aria-label="Tapis" onclick="applyFilter()"><i class="fas fa-filter pe-0" aria-hidden="true"></i></button>
                                             </div>
                                         </div>
                                         <!--end::Input group-->
@@ -227,20 +128,20 @@
                                 <div class="tab-pane fade show active" id="keseluruhan" role="tabpanel" aria-labelledby="keseluruhan-tab">
                                     <div class="body">
                                         <div class="table-responsive" id="table-responsive">
-                                            <table id="sortTable6" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                            <table id="sortTable6" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th style="width: 10% !important;"><b>ID Tuntutan</b></th>
-                                                        <th style="width: 10% !important;"><b>Program</b></th>
-                                                        <th style="width: 25% !important;"><b>Nama</b></th>
-                                                        <th class="text-center" style="width: 20% !important;"><b>Institusi Pengajian</b></th>
-                                                        <th class="text-center" style="width: 15%"><b>ID Institusi</b></th>
-                                                        <th class="text-center" style="width: 10%"><b>Status</b></th>
-                                                        <th class="text-center" style="width: 10% !important;"><b>Peringkat Pengajian</b></th>
-                                                        <th class="text-center" style="width: 10% !important;"><b>Yuran Disokong (RM)</b></th>
-                                                        <th class="text-center" style="width: 10% !important;"><b>Wang Saku Disokong (RM)</b></th>
-                                                        <th class="text-center" style="width: 10% !important;"><b>Tarikh Kemaskini Keputusan</b></th>
-                                                        <th class="text-center" style="width: 10% !important;"><b>Status Tuntutan</b></th>
+                                                        <th data-lajur="id"><b>ID Tuntutan</b></th>
+                                                        <th data-lajur="program"><b>Program</b></th>
+                                                        <th data-lajur="nama"><b>Nama</b></th>
+                                                        <th class="text-center" data-lajur="ipt"><b>Institusi Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="lain"><b>ID Institusi</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status</b></th>
+                                                        <th class="text-center" data-lajur="peringkat"><b>Peringkat Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Yuran Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Wang Saku Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="tarikh"><b>Tarikh Kemaskini Keputusan</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status Tuntutan</b></th>
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -252,19 +153,19 @@
                                 <div class="tab-pane fade" id="bkokuUA" role="tabpanel" aria-labelledby="bkokuUA-tab">
                                     <div class="body">
                                         <div class="table-responsive" id="table-responsive">
-                                            <table id="sortTable4" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                            <table id="sortTable4" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th style="width: 10% !important;"><b>ID Tuntutan</b></th>                                        
-                                                        <th style="width: 25% !important;"><b>Nama</b></th>
-                                                        <th class="text-center" style="width: 20% !important;"><b>Institusi Pengajian</b></th> 
-                                                        <th class="text-center" style="width: 15%"><b>ID Institusi</b></th> 
-                                                        <th class="text-center" style="width: 10%"><b>Status</b></th>
-                                                        <th class="text-center" style="width: 10% !important;"><b>Peringkat Pengajian</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Yuran Disokong (RM)</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Wang Saku Disokong (RM)</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Tarikh Kemaskini Keputusan</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Status Tuntutan</b></th>
+                                                        <th data-lajur="id"><b>ID Tuntutan</b></th>
+                                                        <th data-lajur="nama"><b>Nama</b></th>
+                                                        <th class="text-center" data-lajur="ipt"><b>Institusi Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="lain"><b>ID Institusi</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status</b></th>
+                                                        <th class="text-center" data-lajur="peringkat"><b>Peringkat Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Yuran Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Wang Saku Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="tarikh"><b>Tarikh Kemaskini Keputusan</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status Tuntutan</b></th>
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -276,19 +177,19 @@
                                 <div class="tab-pane fade" id="bkokuPOLI" role="tabpanel" aria-labelledby="bkokuPOLI-tab">
                                     <div class="body">
                                         <div class="table-responsive" id="table-responsive">
-                                            <table id="sortTable2" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                            <table id="sortTable2" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th style="width: 10% !important;"><b>ID Tuntutan</b></th>                                        
-                                                        <th style="width: 25% !important;"><b>Nama</b></th>
-                                                        <th class="text-center" style="width: 20% !important;"><b>Institusi Pengajian</b></th> 
-                                                        <th class="text-center" style="width: 15%"><b>ID Institusi</b></th> 
-                                                        <th class="text-center" style="width: 10%"><b>Status</b></th>
-                                                        <th class="text-center" style="width: 10% !important;"><b>Peringkat Pengajian</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Yuran Disokong (RM)</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Wang Saku Disokong (RM)</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Tarikh Kemaskini Keputusan</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Status Tuntutan</b></th>
+                                                        <th data-lajur="id"><b>ID Tuntutan</b></th>
+                                                        <th data-lajur="nama"><b>Nama</b></th>
+                                                        <th class="text-center" data-lajur="ipt"><b>Institusi Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="lain"><b>ID Institusi</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status</b></th>
+                                                        <th class="text-center" data-lajur="peringkat"><b>Peringkat Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Yuran Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Wang Saku Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="tarikh"><b>Tarikh Kemaskini Keputusan</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status Tuntutan</b></th>
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -300,19 +201,19 @@
                                 <div class="tab-pane fade" id="bkokuKK" role="tabpanel" aria-labelledby="bkokuKK-tab">
                                     <div class="body">
                                         <div class="table-responsive" id="table-responsive">
-                                            <table id="sortTable3" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                            <table id="sortTable3" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th style="width: 10% !important;"><b>ID Tuntutan</b></th>                                        
-                                                        <th style="width: 25% !important;"><b>Nama</b></th>
-                                                        <th class="text-center" style="width: 20% !important;"><b>Institusi Pengajian</b></th> 
-                                                        <th class="text-center" style="width: 15%"><b>ID Institusi</b></th> 
-                                                        <th class="text-center" style="width: 10%"><b>Status</b></th>
-                                                        <th class="text-center" style="width: 10% !important;"><b>Peringkat Pengajian</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Yuran Disokong (RM)</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Wang Saku Disokong (RM)</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Tarikh Kemaskini Keputusan</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Status Tuntutan</b></th>
+                                                        <th data-lajur="id"><b>ID Tuntutan</b></th>
+                                                        <th data-lajur="nama"><b>Nama</b></th>
+                                                        <th class="text-center" data-lajur="ipt"><b>Institusi Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="lain"><b>ID Institusi</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status</b></th>
+                                                        <th class="text-center" data-lajur="peringkat"><b>Peringkat Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Yuran Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Wang Saku Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="tarikh"><b>Tarikh Kemaskini Keputusan</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status Tuntutan</b></th>
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -324,19 +225,19 @@
                                 <div class="tab-pane fade" id="bkokuIPTS" role="tabpanel" aria-labelledby="bkokuIPTS-tab">
                                     <div class="body">
                                         <div class="table-responsive" id="table-responsive">
-                                            <table id="sortTable1" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                            <table id="sortTable1" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th style="width: 10% !important;"><b>ID Tuntutan</b></th>                                        
-                                                        <th style="width: 25% !important;"><b>Nama</b></th>
-                                                        <th class="text-center" style="width: 20% !important;"><b>Institusi Pengajian</b></th> 
-                                                        <th class="text-center" style="width: 15%"><b>ID Institusi</b></th> 
-                                                        <th class="text-center" style="width: 10%"><b>Status</b></th>
-                                                        <th class="text-center" style="width: 10% !important;"><b>Peringkat Pengajian</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Yuran Disokong (RM)</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Wang Saku Disokong (RM)</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Tarikh Kemaskini Keputusan</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Status Tuntutan</b></th>
+                                                        <th data-lajur="id"><b>ID Tuntutan</b></th>
+                                                        <th data-lajur="nama"><b>Nama</b></th>
+                                                        <th class="text-center" data-lajur="ipt"><b>Institusi Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="lain"><b>ID Institusi</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status</b></th>
+                                                        <th class="text-center" data-lajur="peringkat"><b>Peringkat Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Yuran Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Wang Saku Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="tarikh"><b>Tarikh Kemaskini Keputusan</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status Tuntutan</b></th>
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -348,18 +249,18 @@
                                 <div class="tab-pane fade" id="ppk" role="tabpanel" aria-labelledby="ppk-tab">
                                     <div class="body">
                                         <div class="table-responsive">
-                                            <table id="sortTable5" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                            <table id="sortTable5" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th style="width: 10% !important;"><b>ID Tuntutan</b></th>                                        
-                                                        <th style="width: 25% !important;"><b>Nama</b></th>
-                                                        <th class="text-center" style="width: 20% !important;"><b>Institusi Pengajian</b></th> 
-                                                        <th class="text-center" style="width: 15%"><b>ID Institusi</b></th> 
-                                                        <th class="text-center" style="width: 10%"><b>Status</b></th>
-                                                        <th class="text-center" style="width: 10% !important;"><b>Peringkat Pengajian</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Wang Saku Disokong (RM)</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Tarikh Kemaskini Keputusan</b></th> 
-                                                        <th class="text-center" style="width: 10% !important;"><b>Status Tuntutan</b></th>
+                                                        <th data-lajur="id"><b>ID Tuntutan</b></th>
+                                                        <th data-lajur="nama"><b>Nama</b></th>
+                                                        <th class="text-center" data-lajur="ipt"><b>Institusi Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="lain"><b>ID Institusi</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status</b></th>
+                                                        <th class="text-center" data-lajur="peringkat"><b>Peringkat Pengajian</b></th>
+                                                        <th class="text-center" data-lajur="amaun"><b>Wang Saku Disokong (RM)</b></th>
+                                                        <th class="text-center" data-lajur="tarikh"><b>Tarikh Kemaskini Keputusan</b></th>
+                                                        <th class="text-center" data-lajur="status"><b>Status Tuntutan</b></th>
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -374,23 +275,22 @@
         </div>
 
         <!-- Javascript -->
-        <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-        
-        <script> 
-            $(document).ready(function() {
-                $('.js-example-basic-single').select2();
-            });
-        </script>   
 
         <script>
-            $(document).ready(function() {
+            document.addEventListener('DOMContentLoaded', function() {
+                $('.js-example-basic-single').select2({ width: '100%', minimumResultsForSearch: 0 });
+            });
+        </script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
                 // Initialize JavaScript variables with data from Blade
-                var bkokuIPTSList = @json($institusiPengajianIPTS);
-                var bkokuPOLIList = @json($institusiPengajianPOLI);
-                var bkokuKKList = @json($institusiPengajianKK);
-                var bkokuUAList = @json($institusiPengajianUA);
-                var ppkList = @json($institusiPengajianPPK);
-                var keseluruhanList = @json($institusiPengajianALL);
+                var bkokuIPTSList = @json($institusiPengajianIPTS->map->only(['nama_institusi'])->values());
+                var bkokuPOLIList = @json($institusiPengajianPOLI->map->only(['nama_institusi'])->values());
+                var bkokuKKList = @json($institusiPengajianKK->map->only(['nama_institusi'])->values());
+                var bkokuUAList = @json($institusiPengajianUA->map->only(['nama_institusi'])->values());
+                var ppkList = @json($institusiPengajianPPK->map->only(['nama_institusi'])->values());
+                var keseluruhanList = @json($institusiPengajianALL->map->only(['nama_institusi'])->values());
 
                 function formatAmount(data) {
                     if (data === null || data === '') {
@@ -434,7 +334,7 @@
                             var route = "{{ route('generate-pdf', ['permohonanId' => ':permohonanId']) }}";
                             var url = route.replace(':permohonanId', row.permohonan_id);
                             return '<a href="' + url + '" class="keputusan-status-pill status-layak">' +
-                                        '<i class="fa fa-download fa-sm custom-white-icon" style="color: white !important;"></i> Layak' +
+                                        '<i class="fa fa-download fa-sm" aria-hidden="true"></i> Layak' +
                                     '</a>';
                         case '7':
                             return '<span class="keputusan-status-pill status-tidak-layak">Tidak Layak</span>';
@@ -445,7 +345,7 @@
 
                 // DataTable initialization functions
                 function initializeDataTable6() {
-                    $('#sortTable6').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable6', {
                         ordering: true,
                         order: [],
                         columnDefs: [
@@ -521,7 +421,7 @@
                 }
 
                 function initializeDataTable1() {
-                    $('#sortTable1').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable1', {
                         ordering: true, // Enable manual sorting
                             order: [], // Disable initial sorting
                             columnDefs: [
@@ -532,22 +432,22 @@
                         ajax: {
                             url: '{{ route("senarai.keputusan.tuntutan.IPTS") }}', // URL to fetch data from
                             dataSrc: '' // Property in the response object containing the data array
-                            
+
                         },
                         language: {
                             url: "/assets/lang/Malay.json"
                         },
                         columns: [
-                            { 
+                            {
                                 data: 'no_rujukan_tuntutan',
-                            }, 
-                            { 
-                                data: 'smoku.nama', 
+                            },
+                            {
+                                data: 'smoku.nama',
                                 render: function(data, type, row) {
                                     return formatStudentName(data);
                                 }
                             },
-                            { data: 'akademik.infoipt.nama_institusi' }, 
+                            { data: 'akademik.infoipt.nama_institusi' },
                             { data: 'akademik.infoipt.id_institusi' },
                             { data: 'status' },
                             {
@@ -612,13 +512,13 @@
                                 }
                             }
                         ]
-                        
+
 
                     });
                 }
 
                 function initializeDataTable2() {
-                    $('#sortTable2').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable2', {
                         ordering: true, // Enable manual sorting
                             order: [], // Disable initial sorting
                             columnDefs: [
@@ -629,22 +529,22 @@
                         ajax: {
                             url: '{{ route("senarai.keputusan.tuntutan.POLI") }}', // URL to fetch data from
                             dataSrc: '' // Property in the response object containing the data array
-                            
+
                         },
                         language: {
                             url: "/assets/lang/Malay.json"
                         },
                         columns: [
-                            { 
+                            {
                                 data: 'no_rujukan_tuntutan',
-                            }, 
-                            { 
-                                data: 'smoku.nama', 
+                            },
+                            {
+                                data: 'smoku.nama',
                                 render: function(data, type, row) {
                                     return formatStudentName(data);
                                 }
                             },
-                            { data: 'akademik.infoipt.nama_institusi' }, 
+                            { data: 'akademik.infoipt.nama_institusi' },
                             { data: 'akademik.infoipt.id_institusi' },
                             { data: 'status' },
                             {
@@ -713,7 +613,7 @@
                 }
 
                 function initializeDataTable3() {
-                    $('#sortTable3').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable3', {
                         ordering: true, // Enable manual sorting
                             order: [], // Disable initial sorting
                             columnDefs: [
@@ -724,22 +624,22 @@
                         ajax: {
                             url: '{{ route("senarai.keputusan.tuntutan.KK") }}', // URL to fetch data from
                             dataSrc: '' // Property in the response object containing the data array
-                            
+
                         },
                         language: {
                             url: "/assets/lang/Malay.json"
                         },
                         columns: [
-                            { 
+                            {
                                 data: 'no_rujukan_tuntutan',
-                            }, 
-                            { 
-                                data: 'smoku.nama', 
+                            },
+                            {
+                                data: 'smoku.nama',
                                 render: function(data, type, row) {
                                     return formatStudentName(data);
                                 }
                             },
-                            { data: 'akademik.infoipt.nama_institusi' }, 
+                            { data: 'akademik.infoipt.nama_institusi' },
                             { data: 'akademik.infoipt.id_institusi' },
                             { data: 'status' },
                             {
@@ -808,7 +708,7 @@
                 }
 
                 function initializeDataTable4() {
-                    $('#sortTable4').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable4', {
                         ordering: true, // Enable manual sorting
                             order: [], // Disable initial sorting
                             columnDefs: [
@@ -819,22 +719,22 @@
                         ajax: {
                             url: '{{ route("senarai.keputusan.tuntutan.BKOKUUA") }}', // URL to fetch data from
                             dataSrc: '' // Property in the response object containing the data array
-                            
+
                         },
                         language: {
                             url: "/assets/lang/Malay.json"
                         },
                         columns: [
-                            { 
+                            {
                                 data: 'no_rujukan_tuntutan',
-                            }, 
-                            { 
-                                data: 'smoku.nama', 
+                            },
+                            {
+                                data: 'smoku.nama',
                                 render: function(data, type, row) {
                                     return formatStudentName(data);
                                 }
                             },
-                            { data: 'akademik.infoipt.nama_institusi' }, 
+                            { data: 'akademik.infoipt.nama_institusi' },
                             { data: 'akademik.infoipt.id_institusi' },
                             { data: 'status' },
                             {
@@ -899,13 +799,13 @@
                                 }
                             }
                         ]
-                        
+
 
                     });
                 }
 
                 function initializeDataTable5() {
-                    $('#sortTable5').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable5', {
                         ordering: true, // Enable manual sorting
                             order: [], // Disable initial sorting
                             columnDefs: [
@@ -916,22 +816,22 @@
                         ajax: {
                             url: '{{ route("senarai.keputusan.tuntutan.PPK") }}', // URL to fetch data from
                             dataSrc: '' // Property in the response object containing the data array
-                            
+
                         },
                         language: {
                             url: "/assets/lang/Malay.json"
                         },
                         columns: [
-                            { 
+                            {
                                 data: 'no_rujukan_tuntutan',
-                            }, 
-                            { 
-                                data: 'smoku.nama', 
+                            },
+                            {
+                                data: 'smoku.nama',
                                 render: function(data, type, row) {
                                     return formatStudentName(data);
                                 }
                             },
-                            { data: 'akademik.infoipt.nama_institusi' }, 
+                            { data: 'akademik.infoipt.nama_institusi' },
                             { data: 'akademik.infoipt.id_institusi' },
                             { data: 'status' },
                             {
@@ -989,48 +889,16 @@
                                 }
                             }
                         ]
-                        
+
 
                     });
                 }
 
-                // Function to clear filters for all tables
-                function clearFilters() {
-                    if ($.fn.DataTable.isDataTable('#sortTable1')) {
-                        $('#sortTable1').DataTable().destroy();
-                    }
-                    if ($.fn.DataTable.isDataTable('#sortTable2')) {
-                        $('#sortTable2').DataTable().destroy();
-                    }
-                    if ($.fn.DataTable.isDataTable('#sortTable3')) {
-                        $('#sortTable3').DataTable().destroy();
-                    }
-                    if ($.fn.DataTable.isDataTable('#sortTable4')) {
-                        $('#sortTable4').DataTable().destroy();
-                    }
-                    if ($.fn.DataTable.isDataTable('#sortTable5')) {
-                        $('#sortTable5').DataTable().destroy();
-                    }
-                    if ($.fn.DataTable.isDataTable('#sortTable6')) {
-                        $('#sortTable6').DataTable().destroy();
-                    }
-                }
-
                 // Function to update the institution dropdown
                 function updateInstitusiDropdown(institusiList) {
-                    // Clear existing options
-                    $('#institusiDropdown').empty();
-
-                    // Add default option
-                    $('#institusiDropdown').append('<option value="">Pilih Institusi Pengajian</option>');
-
-                    // Add options based on the selected tab
-                    for (var i = 0; i < institusiList.length; i++) {
-                        $('#institusiDropdown').append('<option value="' + institusiList[i].nama_institusi + '">' + institusiList[i].nama_institusi + '</option>');
+                        SenaraiSekretariat.institusi(institusiList);
                     }
 
-                    $('#institusiDropdown').val('').trigger('change');
-                }
 
                 function clearDecisionFilters() {
                     $('#start_date').val('');
@@ -1042,14 +910,11 @@
 
 
                 // Add an event listener for tab clicks
-                $('#myTab .nav-link').on('click', function() {
+                $('#myTab .nav-link').on('shown.bs.tab', function() {
                     // Get the ID of the active tab
                     var activeTabId = $(this).attr('id');
 
                     clearDecisionFilters();
-
-                    // Clear filters when changing tabs
-                    clearFilters();
 
                     // Update the institution dropdown based on the active tab
                     switch (activeTabId) {
@@ -1085,10 +950,10 @@
                 initializeDataTable6();
             });
         </script>
-            
+
         <script>
 
-            function applyFilter() 
+            function applyFilter()
             {
                 var selectedInstitusi = $('[name="institusi"]').val();
                 var startDate = $('#start_date').val();

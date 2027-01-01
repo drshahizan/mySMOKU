@@ -457,24 +457,22 @@
 @elseif(Auth::user()->tahap=='3')
 	@php
 
-		$withAkademik = function($table) {
-			return DB::table($table)
-				->join('smoku_akademik', $table.'.smoku_id', '=', 'smoku_akademik.smoku_id')
-				->join('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-				->where('smoku_akademik.status', 1)
-				->whereIn('bk_info_institusi.jenis_institusi', ['IPTS', 'UA', 'KK', 'P']);
+		$kiraanMenu = function (string $table) {
+			return DB::table($table.' as rekod')
+				->join('smoku_akademik as a', 'rekod.smoku_id', '=', 'a.smoku_id')
+				->join('bk_info_institusi as i', 'a.id_institusi', '=', 'i.id_institusi')
+				->where('a.status', 1)
+				->whereIn('i.jenis_institusi', ['IPTS', 'UA', 'KK', 'P'])
+				->selectRaw('COUNT(*) as jumlah,
+					COUNT(CASE WHEN rekod.status = 2 THEN 1 END) as baharu,
+					COUNT(CASE WHEN rekod.status = 4 THEN 1 END) as sokong,
+					COUNT(CASE WHEN rekod.status = 6 AND rekod.data_migrate IS NULL THEN 1 END) as layak,
+					COUNT(CASE WHEN rekod.status = 8 THEN 1 END) as bayar')
+				->first();
 		};
 
-		$baharu   = $withAkademik('permohonan')->where('permohonan.status', 2)->count();
-		$sokong   = $withAkademik('permohonan')->where('permohonan.status', 4)->count();
-		$layak    = $withAkademik('permohonan')->where('permohonan.status', 6)->whereNull('data_migrate')->count();
-		$bayar    = $withAkademik('permohonan')->where('permohonan.status', 8)->count();
-		$total    = $withAkademik('permohonan')->count();
-
-		$baharuT  = $withAkademik('tuntutan')->where('tuntutan.status', 2)->count();
-		$layakT   = $withAkademik('tuntutan')->where('tuntutan.status', 6)->whereNull('data_migrate')->count();
-		$bayarT   = $withAkademik('tuntutan')->where('tuntutan.status', 8)->count();
-		$totalT   = $withAkademik('tuntutan')->count();
+		$menuPermohonan = $kiraanMenu('permohonan');
+		$menuTuntutan = $kiraanMenu('tuntutan');
 
 		//peringkat
 		$peringkat = DB::table('tamat_pengajian')->whereNULL('peringkat_baharu')->where('tawaran', '!=', NULL)->count();
@@ -510,13 +508,13 @@
 				<div class="menu-item">
 					<a class="menu-link {{ $menuActive('permohonan/sekretariat/saringan/*') }}" href="{{url('permohonan/sekretariat/saringan/senarai-permohonan')}}">
 							<span class="menu-icon">{!! getIcon('notepad-edit', 'fs-2') !!}</span>
-							<span class="menu-title">Saringan ({{$baharu}})</span>
+							<span class="menu-title">Saringan ({{$menuPermohonan->baharu}})</span>
 					</a>
 				</div>
 				<div class="menu-item">
 					<a class="menu-link {{ $menuActive('permohonan/sekretariat/kelulusan*') }}" href="{{url('permohonan/sekretariat/kelulusan')}}">
 							<span class="menu-icon">{!! getIcon('loading', 'fs-2') !!}</span>
-							<span class="menu-title">Kelulusan ({{$sokong}})</span>
+							<span class="menu-title">Kelulusan ({{$menuPermohonan->sokong}})</span>
 					</a>
 				</div>
 
@@ -529,19 +527,19 @@
 				<div class="menu-item">
 					<a class="menu-link {{ $menuActive('permohonanESP*') }}" href="{{ route('permohonan.esp')}}">
 							<span class="menu-icon">{!! getIcon('square-brackets', 'fs-2') !!}</span>
-							<span class="menu-title">Maklumat ESP ({{$layak}})</span>
+							<span class="menu-title">Maklumat ESP ({{$menuPermohonan->layak}})</span>
 					</a>
 				</div>
 				<div class="menu-item">
 					<a class="menu-link {{ $menuActive('permohonan/sekretariat/pembayaran/*') }}" href="{{url('permohonan/sekretariat/pembayaran/senarai')}}">
 						<span class="menu-icon">{!! getIcon('dollar', 'fs-2') !!}</span>
-						<span class="menu-title">Pembayaran ({{$bayar}})</span>
+						<span class="menu-title">Pembayaran ({{$menuPermohonan->bayar}})</span>
 					</a>
 				</div>
 				<div class="menu-item">
 					<a class="menu-link {{ $menuActive('permohonan/sekretariat/sejarah/*') }}" href="{{url('permohonan/sekretariat/sejarah/sejarah-permohonan')}}">
 						<span class="menu-icon">{!! getIcon('watch', 'fs-2') !!}</span>
-						<span class="menu-title">Sejarah ({{$total}})</span>
+						<span class="menu-title">Sejarah ({{$menuPermohonan->jumlah}})</span>
 					</a>
 				</div>
 
@@ -553,7 +551,7 @@
 				<div class="menu-item">
 					<a class="menu-link {{ $menuActive('tuntutan/sekretariat/saringan/*') }}" href="{{ url('tuntutan/sekretariat/saringan/senarai-tuntutan') }}">
 							<span class="menu-icon">{!! getIcon('notepad-edit', 'fs-2') !!}</span>
-							<span class="menu-title">Saringan ({{$baharuT}})</span>
+							<span class="menu-title">Saringan ({{$menuTuntutan->baharu}})</span>
 					</a>
 				</div>
 				<div class="menu-item">
@@ -565,19 +563,19 @@
 				<div class="menu-item">
 					<a class="menu-link {{ $menuActive('tuntutanESP*') }}" href="{{ route('tuntutan.esp')}}">
 							<span class="menu-icon">{!! getIcon('square-brackets', 'fs-2') !!}</span>
-							<span class="menu-title">Maklumat ESP ({{$layakT}})</span>
+							<span class="menu-title">Maklumat ESP ({{$menuTuntutan->layak}})</span>
 					</a>
 				</div>
 				<div class="menu-item">
 					<a class="menu-link {{ $menuActive('tuntutan/sekretariat/pembayaran/*') }}" href="{{url('tuntutan/sekretariat/pembayaran/senarai')}}">
 						<span class="menu-icon">{!! getIcon('dollar', 'fs-2') !!}</span>
-						<span class="menu-title">Pembayaran ({{$bayarT}})</span>
+						<span class="menu-title">Pembayaran ({{$menuTuntutan->bayar}})</span>
 					</a>
 				</div>
 				<div class="menu-item">
 					<a class="menu-link {{ $menuActive('tuntutan/sekretariat/sejarah/*') }}" href="{{ route('senarai.tuntutan') }}">
 						<span class="menu-icon">{!! getIcon('watch', 'fs-2') !!}</span>
-						<span class="menu-title">Sejarah ({{$totalT}})</span>
+						<span class="menu-title">Sejarah ({{$menuTuntutan->jumlah}})</span>
 					</a>
 				</div>
 
