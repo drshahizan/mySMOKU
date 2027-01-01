@@ -172,6 +172,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/getPeringkatPermohonan/{id}', [PermohonanController::class, 'peringkat']);
         Route::get('/kursusPermohonan/{kodperingkat}/{id}', [PermohonanController::class, 'kursus']);
         Route::post('permohonan/baharu', [PermohonanController::class, 'simpanPermohonan'])->name('permohonan.simpan');
+        Route::post('permohonan/deraf/dokumen', [PermohonanController::class, 'simpanDokumenDeraf'])->name('permohonan.dokumen.simpan');
+        Route::get('permohonan/deraf/dokumen/{jenis}', [PermohonanController::class, 'muatTurunDeraf'])->whereNumber('jenis')->name('permohonan.dokumen.deraf');
         Route::post('permohonan/hantar', [PermohonanController::class, 'hantarPermohonan'])->name('permohonan.hantar');
         Route::get('/download/{file}',[PermohonanController::class,'download']);
         Route::post('/permohonan', [PermohonanController::class, 'kemaskiniPermohonan'])->name('kemaskini.post');
@@ -334,6 +336,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('dashboard/sekretariat/getTuntutanPOLI', [SekretariatController::class, 'getTuntutanPOLI'])->name('dashboard.getTuntutanPOLI');
         Route::get('dashboard/sekretariat/getPermohonanKK', [SekretariatController::class, 'getPermohonanKK'])->name('dashboard.getPermohonanKK');
         Route::get('dashboard/sekretariat/getTuntutanKK', [SekretariatController::class, 'getTuntutanKK'])->name('dashboard.getTuntutanKK');
+        Route::get('dashboard/sekretariat/statistik', [SekretariatController::class, 'statistikDashboard'])->name('sekretariat.statistik');
         Route::get('dashboard/sekretariat/getPermohonanUA', [SekretariatController::class, 'getPermohonanUA'])->name('dashboard.getPermohonanUA');
         Route::get('dashboard/sekretariat/getTuntutanUA', [SekretariatController::class, 'getTuntutanUA'])->name('dashboard.getTuntutanUA');
         Route::get('dashboard/sekretariat/getPermohonanP', [SekretariatController::class, 'getPermohonanP'])->name('dashboard.getPermohonanP');

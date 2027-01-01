@@ -1,0 +1,160 @@
+.senarai-sekretariat {
+    --ungu: #4b167b;
+    --biru: #3699ff;
+    padding: clamp(1rem, 2vw, 2rem);
+    min-width: 0;
+}
+.senarai-sekretariat .tajuk-senarai {
+    border-bottom: 1px solid #ebe5f1;
+    padding-bottom: 1.1rem;
+}
+.senarai-sekretariat .tajuk-senarai i { color: var(--ungu); }
+.senarai-sekretariat #myTab {
+    display: flex;
+    flex-flow: row wrap;
+    gap: .4rem;
+    border: none;
+    padding: 1.25rem 0;
+    margin: 0;
+}
+.senarai-sekretariat #myTab .nav-item { flex: 0 0 auto; margin: 0; }
+.senarai-sekretariat #myTab .nav-link {
+    display: flex;
+    gap: .45rem;
+    align-items: center;
+    border: 0;
+    border-radius: .55rem;
+    padding: .65rem .8rem;
+    background: transparent;
+    font-size: 1rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--biru);
+}
+.senarai-sekretariat #myTab .nav-link:hover { background: #edf6ff; }
+.senarai-sekretariat #myTab .nav-link.active {
+    background: white;
+    color: #181c32;
+    box-shadow: inset 0 0 0 1px #e4e6ef;
+}
+.senarai-sekretariat #myTab .badge { background: #f1416c; color: white; border-radius: 1rem; }
+.senarai-sekretariat .card-toolbar [data-kt-subscription-table-toolbar="base"],
+.senarai-sekretariat [data-kt-subscription-table-filter="form"] {
+    margin: 0 !important;
+    width: 100%;
+    min-width: 0;
+}
+.senarai-sekretariat .bar-tapis {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .8rem;
+    margin: 0 0 1rem;
+}
+.senarai-sekretariat .bar-tapis > div {
+    margin: 0 !important;
+    padding: 0;
+    width: auto;
+    min-width: 0 !important;
+    max-width: 100%;
+}
+.senarai-sekretariat .bar-tapis > div:has(#institusiDropdown) { flex: 1 1 22rem; max-width: 38rem; }
+.senarai-sekretariat .bar-tapis > div:has(#status) { flex: 0 1 15rem; }
+.senarai-sekretariat .bar-tapis > div:has(#start_date) { flex: 0 1 27rem; }
+.senarai-sekretariat .bar-tapis input[type=date] { min-width: 0; }
+.senarai-sekretariat .bar-tapis .select2-container { width: 100% !important; }
+.senarai-sekretariat .bar-tapis > div:has(a) { margin-left: auto !important; }
+.senarai-sekretariat .bar-tapis > .none-container { display: none !important; }
+.senarai-sekretariat .bar-tapis .btn { white-space: nowrap; width: auto !important; }
+.senarai-sekretariat .bar-tapis .btn-primary { background-color: var(--biru); }
+.senarai-sekretariat .bar-tapis .excel { background: #e6f6ee; color: #12613c; }
+.senarai-sekretariat .bar-tapis .excel:hover { background: #d2efdf !important; color: #12613c !important; }
+.senarai-sekretariat .bar-tapis .excel i { color: inherit; }
+.senarai-sekretariat #myTabContent .body { padding: 0; }
+.senarai-sekretariat #myTabContent .table-responsive { overflow-x: auto; }
+.senarai-sekretariat #myTabContent table[id^=sortTable] { width: 100% !important; border-spacing: 0; }
+.senarai-sekretariat #myTabContent table[id^=sortTable] thead th {
+    background-color: var(--ungu);
+    color: white;
+    font-weight: 600;
+    vertical-align: middle;
+}
+.senarai-sekretariat #myTabContent table[id^=sortTable] :is(th,td) { padding: .95rem .85rem; }
+.senarai-sekretariat #myTabContent table[id^=sortTable] thead th:first-child { border-radius: .6rem 0 0; }
+.senarai-sekretariat #myTabContent table[id^=sortTable] thead th:last-child { border-radius: 0 .6rem 0 0; }
+.senarai-sekretariat #myTabContent table[id^=sortTable] td {
+    border-bottom: 1px solid #eeeaf3;
+    vertical-align: middle;
+}
+.senarai-sekretariat #myTabContent tr:hover td { background-color: #f9f6fd; }
+.senarai-sekretariat #myTabContent tbody a:not(.btn, [class*="status"]) {
+    color: var(--biru);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.senarai-sekretariat #myTabContent table [class*="status-pill"] {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    border: 0;
+    border-radius: 1rem;
+    font-weight: 600;
+    padding: .35rem .75rem;
+    font-size: .93rem;
+    min-height: auto;
+    white-space: nowrap;
+    width: auto;
+}
+/* Warna status mengikut dashboard sekretariat. */
+:is(.senarai-sekretariat, .saringan) table [class*="status-pill"] {
+    background: #787878;
+    color: #fff;
+}
+:is(.senarai-sekretariat, .saringan) table :is(.status-info, .status-deraf, .history-status-info) {
+    background: var(--bs-info, #7239ea);
+}
+:is(.senarai-sekretariat, .saringan) table :is(.status-baharu, .history-status-baharu) {
+    background: #186ee6;
+}
+:is(.senarai-sekretariat, .saringan) table :is(.status-saringan, .history-status-saringan, .status-sedang-disaring) {
+    background: #ea40acdc;
+}
+:is(.senarai-sekretariat, .saringan) table :is(.status-disokong, .history-status-disokong) {
+    background: var(--bs-warning, #ffc700);
+    color: #362900;
+}
+:is(.senarai-sekretariat, .saringan) table :is(.status-dikembalikan, .history-status-dikembalikan) {
+    background: #d75b50;
+}
+:is(.senarai-sekretariat, .saringan) table :is(.status-dibayar, .history-status-dibayar) {
+    background: #0ca1ab;
+}
+:is(.senarai-sekretariat, .saringan) table :is(.status-layak, .history-status-layak, .keputusan-status-layak, .esp-status-success) {
+    background: var(--bs-success, #50cd89);
+}
+:is(.senarai-sekretariat, .saringan) table :is(.status-tidak-layak, .history-status-tidak-layak, .keputusan-status-tidak-layak, .esp-status-error) {
+    background: var(--bs-danger, #f1416c);
+}
+.senarai-sekretariat #myTabContent .page-item.active .page-link { background: var(--ungu); }
+.senarai-sekretariat #myTabContent th.lajur-nama { width: 20%; min-width: 13rem; }
+.senarai-sekretariat #myTabContent th.lajur-ipt { width: 20%; min-width: 12rem; }
+.senarai-sekretariat #myTabContent th.lajur-peringkat { width: 10%; min-width: 8rem; }
+.senarai-sekretariat #myTabContent th:is(.lajur-pegawai,.lajur-kursus) { min-width: 10rem; }
+.senarai-sekretariat #myTabContent th:is(.lajur-id,.lajur-program,.lajur-status,.lajur-amaun) { width: 1%; }
+.senarai-sekretariat #myTabContent th.lajur-tarikh { width: 9%; min-width: 7.8rem; }
+.senarai-sekretariat #myTabContent td:is(.lajur-id,.lajur-program,.lajur-tarikh,.lajur-amaun) { white-space: nowrap; }
+.senarai-sekretariat #myTabContent :is(.lajur-nama,.lajur-ipt,.lajur-kursus) { overflow-wrap: anywhere; }
+.senarai-sekretariat #myTabContent td.lajur-amaun { text-align: right; font-variant-numeric: tabular-nums; }
+.senarai-sekretariat #myTabContent .lajur-status { text-align: center; }
+.senarai-sekretariat #myTabContent .fa-download::before { color: inherit; }
+.senarai-sekretariat #myTabContent table [class*="status-pill"] i { color: inherit !important; }
+.senarai-sekretariat #myTabContent table a[class*="status-pill"]:hover { text-decoration: underline; }
+.senarai-sekretariat #myTabContent button.status-pill-button { cursor: pointer; }
+.senarai-sekretariat #myTabContent .status-wrap { display: inline-flex; align-items: center; gap: .5rem; }
+.senarai-sekretariat #myTabContent .tab-pane { min-width: 0; }
+.senarai-sekretariat .bar-tapis > div:empty { display: none; }
+@media (max-width: 576px) {
+    .senarai-sekretariat .bar-tapis > div:has(#status) { flex-basis: 100%; }
+    .senarai-sekretariat #myTab .nav-link { font-size: .9rem; padding: .55rem; }
+}

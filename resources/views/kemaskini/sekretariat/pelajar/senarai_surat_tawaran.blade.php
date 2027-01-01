@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -47,10 +48,10 @@
                 <!--begin::Content container-->
                 <div class="row clearfix">
                     <!--begin::Card-->
-                    <div class="card">
+                    <div class="card sispo-urus">
                         <!--begin::Header-->
                         <div class="header">
-                            <h2>Senarai Surat Tawaran<br><small>Sila klik pada ikon Muat Turun di kolum "Tindakan" untuk muat turun surat tawaran bagi pelajar tersebut.</small></h2>
+                            <h2 class="tajuk-urus"><i class="fas fa-envelope me-3" aria-hidden="true"></i>Senarai Surat Tawaran<br><small>Sila klik pada ikon Muat Turun di kolum "Tindakan" untuk muat turun surat tawaran bagi pelajar tersebut.</small></h2>
                         </div>
                         <!--end::Header-->
                         <!--begin::Card title-->
@@ -82,7 +83,7 @@
 
                                         <div class="col-md-2 fv-row">
                                             <!--begin::Actions-->
-                                            <button type="submit" class="btn btn-primary fw-semibold" data-kt-menu-dismiss="true" data-kt-subscription-table-filter="filter" onclick="applyFilter()">
+                                            <button aria-label="Tapis" title="Tapis" type="submit" class="btn btn-primary fw-semibold" data-kt-menu-dismiss="true" data-kt-subscription-table-filter="filter" onclick="applyFilter()">
                                                 <i class="ki-duotone ki-filter fs-2">
                                                     <span class="path1"></span>
                                                     <span class="path2"></span>
@@ -112,18 +113,18 @@
                         <div class="card-body pt-0">
                             <!--begin::Table-->
                             <div class="table-responsive">
-                                <table id="sortTable1" class="table table-bordered table-striped">
+                                <table id="sortTable1" class="table jadual-urus jadual-lebar table-bordered table-striped">
                                     <thead>
                                         <tr>
-                                            <th><b>Program</b></th>
-                                            <th><b>Nama</b></th>
-                                            <th><b>No. Kad Pengenalan</b></th>
-                                            <th><b>Nama Institusi</b></th>
-                                            <th><b>Peringkat Pengajian</b></th>
-                                            <th><b>Tarikh Mula</b></th>
-                                            <th><b>Tarikh Tamat</b></th>
-                                            <th><b>Status</b></th>
-                                            <th><b>Tindakan</b></th>
+                                            <th style="width: 8%"><b>Program</b></th>
+                                            <th style="width: 18%"><b>Nama</b></th>
+                                            <th style="width: 12%"><b>No. Kad Pengenalan</b></th>
+                                            <th style="width: 19%"><b>Nama Institusi</b></th>
+                                            <th style="width: 11%"><b>Peringkat Pengajian</b></th>
+                                            <th style="width: 9%"><b>Tarikh Mula</b></th>
+                                            <th style="width: 9%"><b>Tarikh Tamat</b></th>
+                                            <th style="width: 7%"><b>Status</b></th>
+                                            <th style="width: 7%"><b>Tindakan</b></th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -171,8 +172,7 @@
                       order: [], // Disable initial sorting
                       autoWidth: false,
                       columnDefs: [
-                          { orderable: false, targets: [8] },
-                          { width: '220px', targets: [1] }
+                          { orderable: false, targets: [8] }
                       ],
                   ajax: {
                       url: '{{ route("kemaskini.getSenaraiLayak") }}', // URL to fetch data from
@@ -359,8 +359,7 @@
                 order: [], // Disable initial sorting
                       autoWidth: false,
                       columnDefs: [
-                    { orderable: false, targets: [8] },
-                          { width: '220px', targets: [1] }
+                    { orderable: false, targets: [8] }
                 ]
             });
         }
@@ -390,8 +389,7 @@
                     },
                     autoWidth: false,
                     columnDefs: [
-                        { orderable: false, targets: [8] },
-                          { width: '220px', targets: [1] }
+                        { orderable: false, targets: [8] }
                     ]
                 });
             }

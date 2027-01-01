@@ -33,337 +33,106 @@ class SaringanController extends Controller
 {
     public function senaraiPermohonan(Request $request)
     {
-        $status_kod=0;
-        $status = null;
-
-        $permohonan = Permohonan::whereIn('status', ['2','3','4','5'])->orderBy('tarikh_hantar', 'desc')->get();
-
-        $institusiPengajianIPTS = InfoIpt::where('jenis_institusi', 'IPTS')->orderBy('nama_institusi')->get();
-        $institusiPengajianPOLI = InfoIpt::where('jenis_institusi','P')->orderBy('nama_institusi')->get();
-        $institusiPengajianKK = InfoIpt::where('jenis_institusi','KK')->orderBy('nama_institusi')->get();
-        $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get();
-        $institusiPengajianPPK = InfoIpt::where('id_institusi', '01055')->orWhere('jenis_permohonan', 'PPK')->orderBy('nama_institusi')->get();
-        $institusiPengajianALL = InfoIpt::where('jenis_institusi', '!=', 'KI')->orderBy('nama_institusi')->get();
-
-        // Extract ID values from the collections
-        $idsIPTS = $institusiPengajianIPTS->pluck('id_institusi')->toArray();
-        $idsPOLI = $institusiPengajianPOLI->pluck('id_institusi')->toArray();
-        $idsKK = $institusiPengajianKK->pluck('id_institusi')->toArray();
-        $idsUA = $institusiPengajianUA->pluck('id_institusi')->toArray();
-        $idsPPK = $institusiPengajianPPK->pluck('id_institusi')->toArray();
-        $idsALL = $institusiPengajianALL->pluck('id_institusi')->toArray();
-
-        // Count the number of applications for each institution type with smoku_akademik join
-        $countUA = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            ->where('permohonan.program', 'BKOKU')
-                            ->whereIn('smoku_akademik.id_institusi', $idsUA)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();               
-
-        $countPOLI = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            ->where('permohonan.program', 'BKOKU')
-                            ->whereIn('smoku_akademik.id_institusi', $idsPOLI)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();
-
-        $countKK = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            ->where('permohonan.program', 'BKOKU')
-                            ->whereIn('smoku_akademik.id_institusi', $idsKK)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();
-
-        $countIPTS = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            ->where('permohonan.program', 'BKOKU')
-                            ->whereIn('smoku_akademik.id_institusi', $idsIPTS)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();
-
-        $countPPK = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            ->where('permohonan.program', 'PPK')
-                            ->whereIn('smoku_akademik.id_institusi', $idsPPK)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();
-        $countALL = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            // ->where('permohonan.program', 'PPK')
-                            ->whereIn('smoku_akademik.id_institusi', $idsALL)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();   
-
-        return view('permohonan.sekretariat.saringan.senarai_permohonan',compact('permohonan','status_kod','status','institusiPengajianIPTS', 'institusiPengajianPOLI', 'institusiPengajianKK', 'institusiPengajianUA', 'institusiPengajianPPK', 'institusiPengajianALL', 'countIPTS', 'countPOLI', 'countKK', 'countUA', 'countPPK', 'countALL'));
+        return view('permohonan.sekretariat.saringan.senarai_permohonan',
+            SekretariatController::penapisSenarai(2));
     }
 
-    //Json saringan
     public function getSenaraiPermohonanBKOKUUA()
     {
-        $permohonan = Permohonan::where('program', 'BKOKU')
-                    ->whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '=', 'UA');
-                        });
-                    })
-                    ->whereIn('status', ['2','3','4','5'])
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    
-                    ->orderBy('tarikh_hantar', 'desc')
-                    ->get();
-
-        // Append name of 'dilaksanakan_oleh'
-        foreach ($permohonan as $item) {
-            $user_id = DB::table('sejarah_permohonan')
-                        ->where('permohonan_id', $item->id)
-                        ->where('status', $item->status)
-                        ->latest()
-                        ->value('dilaksanakan_oleh');
-            // Add to response object
-            $item->user_id = $user_id;            
-
-            if ($user_id === null || in_array($item->status, [1, 2])) {
-                $item->dilaksanakan_oleh_nama = "Tiada Maklumat";
-            } else {
-                $item->dilaksanakan_oleh_nama = DB::table('users')->where('id', $user_id)->value('nama');
-            }
-        }
-
-        return response()->json($permohonan);
-
+        return $this->senaraiSaringan('UA');
     }
 
     public function getSenaraiPermohonanBKOKUPOLI()
     {
-        $permohonan = Permohonan::where('program', 'BKOKU')
-                    ->whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '=', 'P');
-                        });
-                    })
-                    ->whereIn('status', ['2','3','4','5'])
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    ->orderBy('tarikh_hantar', 'desc')
-                    ->get();
-
-        // Append name of 'dilaksanakan_oleh'
-        foreach ($permohonan as $item) {
-            $user_id = DB::table('sejarah_permohonan')
-                        ->where('permohonan_id', $item->id)
-                        ->where('status', $item->status)
-                        ->latest()
-                        ->value('dilaksanakan_oleh');
-            // Add to response object
-            $item->user_id = $user_id;            
-
-            if ($user_id === null || in_array($item->status, [1, 2])) {
-                $item->dilaksanakan_oleh_nama = "Tiada Maklumat";
-            } else {
-                $item->dilaksanakan_oleh_nama = DB::table('users')->where('id', $user_id)->value('nama');
-            }
-        }
-
-        return response()->json($permohonan);
-
+        return $this->senaraiSaringan('P');
     }
 
     public function getSenaraiPermohonanBKOKUKK()
     {
-        $permohonan = Permohonan::where('program', 'BKOKU')
-                    ->whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '=', 'KK');
-                        });
-                    })
-                    ->whereIn('status', ['2','3','4','5'])
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    ->orderBy('tarikh_hantar', 'desc')
-                    ->get();
-
-        // Append name of 'dilaksanakan_oleh'
-        foreach ($permohonan as $item) {
-            $user_id = DB::table('sejarah_permohonan')
-                        ->where('permohonan_id', $item->id)
-                        ->where('status', $item->status)
-                        ->latest()
-                        ->value('dilaksanakan_oleh');
-            // Add to response object
-            $item->user_id = $user_id;            
-
-            if ($user_id === null || in_array($item->status, [1, 2])) {
-                $item->dilaksanakan_oleh_nama = "Tiada Maklumat";
-            } else {
-                $item->dilaksanakan_oleh_nama = DB::table('users')->where('id', $user_id)->value('nama');
-            }
-        }
-
-        return response()->json($permohonan);
-
+        return $this->senaraiSaringan('KK');
     }
 
     public function getSenaraiPermohonanBKOKUIPTS()
     {
-        $permohonan = Permohonan::where('program', 'BKOKU')
-                    ->whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '=', 'IPTS');
-                        });
-                    })
-                    ->whereIn('status', ['2','3','4','5'])
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    ->orderBy('tarikh_hantar', 'desc')
-                    ->get();
-
-        // Append name of 'dilaksanakan_oleh'
-        foreach ($permohonan as $item) {
-            $user_id = DB::table('sejarah_permohonan')
-                        ->where('permohonan_id', $item->id)
-                        ->where('status', $item->status)
-                        ->latest()
-                        ->value('dilaksanakan_oleh');
-            // Add to response object
-            $item->user_id = $user_id;            
-
-            if ($user_id === null || in_array($item->status, [1, 2])) {
-                $item->dilaksanakan_oleh_nama = "Tiada Maklumat";
-            } else {
-                $item->dilaksanakan_oleh_nama = DB::table('users')->where('id', $user_id)->value('nama');
-            }
-        }
-
-        return response()->json($permohonan);
-
+        return $this->senaraiSaringan('IPTS');
     }
 
     public function getSenaraiPermohonanPPK()
     {
-        $permohonan = Permohonan::where('program', 'PPK')
-                    ->whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                    })
-                    ->whereIn('status', ['2','3','4','5'])
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    ->orderBy('tarikh_hantar', 'desc')
-                    ->get();
-
-        // Append name of 'dilaksanakan_oleh'
-        foreach ($permohonan as $item) {
-            $user_id = DB::table('sejarah_permohonan')
-                        ->where('permohonan_id', $item->id)
-                        ->where('status', $item->status)
-                        ->latest()
-                        ->value('dilaksanakan_oleh');
-            // Add to response object
-            $item->user_id = $user_id;            
-
-            if ($user_id === null || in_array($item->status, [1, 2])) {
-                $item->dilaksanakan_oleh_nama = "Tiada Maklumat";
-            } else {
-                $item->dilaksanakan_oleh_nama = DB::table('users')->where('id', $user_id)->value('nama');
-            }
-        }
-
-        return response()->json($permohonan);
-
+        return $this->senaraiSaringan('PPK');
     }
 
     public function getSenaraiPermohonanALL()
     {
-        $permohonan = Permohonan::whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '!=', 'KI');
-                        });
-                    })
-                    ->whereIn('status', ['2','3','4','5'])
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    ->leftJoin('smoku_waris', 'permohonan.smoku_id', '=', 'smoku_waris.smoku_id')
-                    ->select('permohonan.*', 'smoku_waris.pendapatan_waris')
-                    ->orderBy('permohonan.tarikh_hantar', 'desc')
-                    ->get();
-
-        // Append name of 'dilaksanakan_oleh'
-        foreach ($permohonan as $item) {
-            $user_id = DB::table('sejarah_permohonan')
-                        ->where('permohonan_id', $item->id)
-                        ->where('status', $item->status)
-                        ->latest()
-                        ->value('dilaksanakan_oleh');
-            // Add to response object
-            $item->user_id = $user_id;            
-
-            if ($user_id === null || in_array($item->status, [1, 2])) {
-                $item->dilaksanakan_oleh_nama = "Tiada Maklumat";
-            } else {
-                $item->dilaksanakan_oleh_nama = DB::table('users')->where('id', $user_id)->value('nama');
-            }
-        }
-
-        return response()->json($permohonan);
-
+        return $this->senaraiSaringan('ALL');
     }
 
     public function getSenaraiPermohonanRankingGaji()
     {
-        $permohonan = Permohonan::whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '!=', 'KI');
-                        });
-                    })
-                    ->whereIn('status', ['2','3','4','5'])
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    ->leftJoin('smoku_waris', 'permohonan.smoku_id', '=', 'smoku_waris.smoku_id')
-                    ->select('permohonan.*', 'smoku_waris.pendapatan_waris')
-                    ->orderByRaw("CASE WHEN smoku_waris.pendapatan_waris IS NULL OR smoku_waris.pendapatan_waris = '' THEN 1 ELSE 0 END ASC")
-                    ->orderByRaw("CAST(REPLACE(smoku_waris.pendapatan_waris, ',', '') AS UNSIGNED) ASC")
-                    ->get();
+        return $this->senaraiSaringan('ALL', true);
+    }
 
-        // Append name of 'dilaksanakan_oleh'
-        foreach ($permohonan as $item) {
-            $user_id = DB::table('sejarah_permohonan')
-                        ->where('permohonan_id', $item->id)
-                        ->where('status', $item->status)
-                        ->latest()
-                        ->value('dilaksanakan_oleh');
-            // Add to response object
-            $item->user_id = $user_id;
-
-            if ($user_id === null || in_array($item->status, [1, 2])) {
-                $item->dilaksanakan_oleh_nama = "Tiada Maklumat";
+    private function senaraiSaringan(string $kategori, bool $ranking = false)
+    {
+        $akademik = Akademik::select('smoku_id')->where('status', 1);
+        if ($kategori !== 'PPK') {
+            $ipt = InfoIpt::select('id_institusi');
+            if ($kategori === 'ALL') {
+                $ipt->where('jenis_institusi', '!=', 'KI');
             } else {
-                $item->dilaksanakan_oleh_nama = DB::table('users')->where('id', $user_id)->value('nama');
+                $ipt->where('jenis_institusi', $kategori);
+            }
+            $akademik->whereIn('id_institusi', $ipt);
+            if ($kategori !== 'ALL') {
+                $akademik = DB::query()->fromSub($akademik->distinct(), 'pelajar_aktif')->select('smoku_id');
             }
         }
 
-        return response()->json($permohonan);
+        $query = Permohonan::select(['permohonan.id', 'permohonan.smoku_id', 'permohonan.status',
+                'permohonan.no_rujukan_permohonan', 'permohonan.program', 'permohonan.tarikh_hantar'])
+            ->whereIn('permohonan.status', ['2', '3', '4', '5'])
+            ->whereIn('permohonan.smoku_id', $akademik)
+            ->with([
+                'akademik' => fn ($q) => $q->where('status', 1)
+                    ->select('smoku_id', 'id_institusi', 'peringkat_pengajian')
+                    ->with(['infoipt:id_institusi,nama_institusi', 'peringkat:kod_peringkat,peringkat']),
+                'smoku:id,nama',
+            ]);
 
+        if ($kategori === 'ALL') {
+            $query->leftJoin('smoku_waris', 'permohonan.smoku_id', '=', 'smoku_waris.smoku_id');
+        } else {
+            $query->where('permohonan.program', $kategori === 'PPK' ? 'PPK' : 'BKOKU');
+        }
+
+        if ($ranking) {
+            $query->addSelect('smoku_waris.pendapatan_waris')
+                ->orderByRaw("CASE WHEN smoku_waris.pendapatan_waris IS NULL OR smoku_waris.pendapatan_waris = '' THEN 1 ELSE 0 END ASC")
+                ->orderByRaw("CAST(REPLACE(smoku_waris.pendapatan_waris, ',', '') AS UNSIGNED) ASC");
+        } else {
+            $query->orderByDesc('permohonan.tarikh_hantar');
+        }
+
+        $permohonan = $query->get();
+        // Ambil penyaring terkini bagi status semasa dalam satu pertanyaan.
+        $penyaring = DB::table('sejarah_permohonan as h')
+            ->join('permohonan as p', function ($join) {
+                $join->on('p.id', '=', 'h.permohonan_id')->on('p.status', '=', 'h.status');
+            })
+            ->leftJoin('users as u', 'u.id', '=', 'h.dilaksanakan_oleh')
+            ->whereIn('h.permohonan_id', $permohonan->modelKeys())
+            ->orderBy('h.created_at') // keyBy menyimpan rekod terakhir bagi setiap permohonan
+            ->get(['h.permohonan_id', 'h.dilaksanakan_oleh', 'u.nama'])
+            ->keyBy('permohonan_id');
+
+        foreach ($permohonan as $item) {
+            $pegawai = $penyaring->get($item->id);
+            $item->user_id = $pegawai?->dilaksanakan_oleh;
+            $item->dilaksanakan_oleh_nama = $item->user_id === null || $item->status == 2
+                ? 'Tiada Maklumat' : $pegawai->nama;
+        }
+
+        return response()->json($permohonan);
     }
 
     public function cetakSenaraiSaringanExcel(Request $request, $programCode)
@@ -380,25 +149,32 @@ class SaringanController extends Controller
         );
     }
 
+    private function tukarStatusSaringan($id, int $status): Permohonan
+    {
+        return DB::transaction(function () use ($id, $status) {
+            $permohonan = Permohonan::lockForUpdate()->findOrFail($id);
+            $semasa = (int) $permohonan->status;
+            abort_unless(in_array($semasa, [2, 3], true), 409, 'Status permohonan telah berubah.');
+
+            if ($semasa !== $status) {
+                $permohonan->status = $status;
+                $permohonan->save();
+                SejarahPermohonan::create([
+                    'smoku_id' => $permohonan->smoku_id,
+                    'permohonan_id' => $permohonan->id,
+                    'status' => $status,
+                    'dilaksanakan_oleh' => Auth::id(),
+                ]);
+            }
+
+            return $permohonan;
+        });
+    }
+
     public function maklumatPermohonan($id)
     {
-        Permohonan::where('id', $id)
-            ->update([
-            'status'   =>  3,
-        ]);
-
-        $smoku_id = Permohonan::where('id', $id)->value('smoku_id');
-
-        $status_rekod = new SejarahPermohonan([
-            'smoku_id'          =>  $smoku_id,
-            'permohonan_id'     =>  $id,
-            'status'            =>  3,
-            'dilaksanakan_oleh'    =>  Auth::user()->id,
-        ]);
-        $status_rekod->save();
-
-        $permohonan = Permohonan::where('id', $id)->first();
-
+        $permohonan = $this->tukarStatusSaringan($id, 3);
+        $smoku_id = $permohonan->smoku_id;
         $pelajar = ButiranPelajar::where('smoku_id', $smoku_id)->first();
 
         $rujukan = explode("/", $permohonan->no_rujukan_permohonan);
@@ -411,22 +187,8 @@ class SaringanController extends Controller
 
     public function maklumatPermohonanDiperbaharui($id)
     {
-        Permohonan::where('id', $id)
-            ->update([
-                'status'   =>  3,
-            ]);
-
-        $smoku_id = Permohonan::where('id', $id)->value('smoku_id');
-
-        $status_rekod = new SejarahPermohonan([
-            'smoku_id'          =>  $smoku_id,
-            'permohonan_id'     =>  $id,
-            'status'            =>  3,
-            'dilaksanakan_oleh'    =>  Auth::user()->id,
-        ]);
-        $status_rekod->save();
-
-        $permohonan = Permohonan::where('id', $id)->first();
+        $permohonan = $this->tukarStatusSaringan($id, 3);
+        $smoku_id = $permohonan->smoku_id;
         $pelajar = ButiranPelajar::where('smoku_id', $smoku_id)->first();
         $rujukan = explode("/", $permohonan->no_rujukan_permohonan);
         $peringkat = $rujukan[1];
@@ -435,19 +197,9 @@ class SaringanController extends Controller
         return view('permohonan.sekretariat.saringan.maklumat_permohonan_diperbaharui',compact('permohonan','pelajar','akademik','smoku'));
     }
 
-    public function setSemulaStatus(Request $request, $id){
-        Permohonan::where('id', $id)
-            ->update([
-                'status'   =>  2,
-            ]);
-
-        $permohonan = Permohonan::where('id',$id)->first();
-        $status_rekod = new SejarahPermohonan([
-            'smoku_id'          =>  $permohonan->smoku_id,
-            'permohonan_id'     =>  $id,
-            'status'            =>  2,
-        ]);
-        $status_rekod->save();
+    public function setSemulaStatus(Request $request, $id)
+    {
+        $permohonan = $this->tukarStatusSaringan($id, 2);
 
         $status_kod=0;
         $status = null;
@@ -569,90 +321,13 @@ class SaringanController extends Controller
         ]);
         $status_rekod->save();
 
-        //filter
-        $filters = $request->only(['institusi']);
-        $query = Permohonan::select('permohonan.*')
-                    ->where(function ($query) {
-                        $query->where('permohonan.status', '=', '2')
-                            ->orWhere('permohonan.status', '=', '3')
-                            ->orWhere('permohonan.status', '=', '4')
-                            ->orWhere('permohonan.status', '=', '5');
-                    });
-        if (isset($filters['institusi'])) {
-            $selectedInstitusi = $filters['institusi'];
-            $query->join('smoku', 'smoku.id', '=', 'permohonan.smoku_id')
-                ->join('smoku_akademik', 'smoku_akademik.smoku_id', '=', 'smoku.id')
-                ->where('smoku_akademik.id_institusi', $selectedInstitusi);
-        }
-        $permohonan = $query->orderBy('tarikh_hantar', 'desc')->get();
-
         //notifikasi
         $no_rujukan_permohonan = Permohonan::where('id', $id)->value('no_rujukan_permohonan');
         $status_kod = 3;
         $status = "Permohonan dan tuntutan ".$no_rujukan_permohonan." telah disaring dan disokong.";
 
 
-        $institusiPengajianIPTS = InfoIpt::where('jenis_institusi', 'IPTS')->orderBy('nama_institusi')->get();
-        $institusiPengajianPOLI = InfoIpt::where('jenis_institusi','P')->orderBy('nama_institusi')->get();
-        $institusiPengajianKK = InfoIpt::where('jenis_institusi','KK')->orderBy('nama_institusi')->get();
-        $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get();
-        $institusiPengajianPPK = InfoIpt::where('id_institusi', '01055')->orWhere('jenis_permohonan', 'PPK')->orderBy('nama_institusi')->get();
-        $institusiPengajianALL = InfoIpt::where('jenis_institusi', '!=', 'KI')->orderBy('nama_institusi')->get();
-
-        // Extract ID values from the collections
-        $idsIPTS = $institusiPengajianIPTS->pluck('id_institusi')->toArray();
-        $idsPOLI = $institusiPengajianPOLI->pluck('id_institusi')->toArray();
-        $idsKK = $institusiPengajianKK->pluck('id_institusi')->toArray();
-        $idsUA = $institusiPengajianUA->pluck('id_institusi')->toArray();
-        $idsPPK = $institusiPengajianPPK->pluck('id_institusi')->toArray();
-        $idsALL = $institusiPengajianALL->pluck('id_institusi')->toArray();
-
-        // Count the number of applications for each institution type with smoku_akademik join
-        $countUA = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            ->where('permohonan.program', 'BKOKU')
-                            ->whereIn('smoku_akademik.id_institusi', $idsUA)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();               
-
-        $countPOLI = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            ->where('permohonan.program', 'BKOKU')
-                            ->whereIn('smoku_akademik.id_institusi', $idsPOLI)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();
-
-        $countKK = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            ->where('permohonan.program', 'BKOKU')
-                            ->whereIn('smoku_akademik.id_institusi', $idsKK)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();
-
-        $countIPTS = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            ->where('permohonan.program', 'BKOKU')
-                            ->whereIn('smoku_akademik.id_institusi', $idsIPTS)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();
-
-        $countPPK = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            ->where('permohonan.program', 'PPK')
-                            ->whereIn('smoku_akademik.id_institusi', $idsPPK)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();
-        $countALL = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                            ->where('smoku_akademik.status', 1)
-                            // ->where('permohonan.program', 'PPK')
-                            ->whereIn('smoku_akademik.id_institusi', $idsALL)
-                            ->whereIn('permohonan.status', ['2'])
-                            ->count();  
-
-        // Debug output
-        // dd($countUA, $countPOLI, $countKK, $countIPTS, $countPPK);
-
-        return view('permohonan.sekretariat.saringan.senarai_permohonan',compact('permohonan','status_kod','status', 'institusiPengajianIPTS', 'institusiPengajianPOLI', 'institusiPengajianKK', 'institusiPengajianUA','institusiPengajianPPK', 'institusiPengajianALL', 'countIPTS', 'countPOLI', 'countKK', 'countUA', 'countPPK', 'countALL'));
+        return $this->senaraiPermohonan($request)->with(compact('status_kod', 'status'));
     }
 
     public function saringPermohonan(Request $request,$id)
@@ -854,74 +529,7 @@ class SaringanController extends Controller
             $status_kod = 3;
             $status = "Permohonan ".$no_rujukan_permohonan." telah disokong.";
 
-            //filter table
-            $filters = $request->only(['institusi']); // Adjust the filter names as per your form
-            $query = Permohonan::select('permohonan.*')
-                ->where(function ($query) {
-                    $query->where('permohonan.status', '=', '2')
-                        ->orWhere('permohonan.status', '=', '3')
-                        ->orWhere('permohonan.status', '=', '4')
-                        ->orWhere('permohonan.status', '=', '5');
-                });
-
-            if (isset($filters['institusi'])) {
-                $selectedInstitusi = $filters['institusi'];
-                $query->join('smoku', 'smoku.id', '=', 'permohonan.smoku_id')
-                    ->join('smoku_akademik', 'smoku_akademik.smoku_id', '=', 'smoku.id')
-                    ->where('smoku_akademik.id_institusi', $selectedInstitusi);
-            }
-            $permohonan = $query->orderBy('tarikh_hantar', 'desc')->get();
-
-            $institusiPengajianIPTS = InfoIpt::where('jenis_institusi', 'IPTS')->orderBy('nama_institusi')->get();
-            $institusiPengajianPOLI = InfoIpt::where('jenis_institusi','P')->orderBy('nama_institusi')->get();
-            $institusiPengajianKK = InfoIpt::where('jenis_institusi','KK')->orderBy('nama_institusi')->get();
-            $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get();
-            $institusiPengajianPPK = InfoIpt::where('id_institusi', '01055')->orWhere('jenis_permohonan', 'PPK')->orderBy('nama_institusi')->get(); 
-            
-            // Extract ID values from the collections
-            $idsIPTS = $institusiPengajianIPTS->pluck('id_institusi')->toArray();
-            $idsPOLI = $institusiPengajianPOLI->pluck('id_institusi')->toArray();
-            $idsKK = $institusiPengajianKK->pluck('id_institusi')->toArray();
-            $idsUA = $institusiPengajianUA->pluck('id_institusi')->toArray();
-            $idsPPK = $institusiPengajianPPK->pluck('id_institusi')->toArray();
-
-            // Count the number of applications for each institution type with smoku_akademik join
-            $countUA = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                                ->where('smoku_akademik.status', 1)
-                                ->where('permohonan.program', 'BKOKU')
-                                ->whereIn('smoku_akademik.id_institusi', $idsUA)
-                                ->whereIn('permohonan.status', ['4'])
-                                ->count();               
-
-            $countPOLI = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                                ->where('smoku_akademik.status', 1)
-                                ->where('permohonan.program', 'BKOKU')
-                                ->whereIn('smoku_akademik.id_institusi', $idsPOLI)
-                                ->whereIn('permohonan.status', ['4'])
-                                ->count();
-
-            $countKK = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                                ->where('smoku_akademik.status', 1)
-                                ->where('permohonan.program', 'BKOKU')
-                                ->whereIn('smoku_akademik.id_institusi', $idsKK)
-                                ->whereIn('permohonan.status', ['4'])
-                                ->count();
-
-            $countIPTS = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                                ->where('smoku_akademik.status', 1)
-                                ->where('permohonan.program', 'BKOKU')
-                                ->whereIn('smoku_akademik.id_institusi', $idsIPTS)
-                                ->whereIn('permohonan.status', ['4'])
-                                ->count();
-
-            $countPPK = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                                ->where('smoku_akademik.status', 1)
-                                ->where('permohonan.program', 'PPK')
-                                ->whereIn('smoku_akademik.id_institusi', $idsPPK)
-                                ->whereIn('permohonan.status', ['4'])
-                                ->count();
-
-            return view('permohonan.sekretariat.saringan.senarai_permohonan',compact('permohonan','status_kod','status', 'institusiPengajianIPTS', 'institusiPengajianPOLI', 'institusiPengajianKK', 'institusiPengajianUA','institusiPengajianPPK', 'countIPTS', 'countPOLI', 'countKK', 'countUA', 'countPPK'));
+            return $this->senaraiPermohonan($request)->with(compact('status_kod', 'status'));
         }
         else{
             $catatan[]="";
@@ -979,74 +587,7 @@ class SaringanController extends Controller
             $status_kod = 2;
             $status = "Permohonan ".$no_rujukan_permohonan." telah dikembalikan.";
 
-            //filter table
-            $filters = $request->only(['institusi']); // Adjust the filter names as per your form
-            $query = Permohonan::select('permohonan.*')
-                ->where(function ($query) {
-                    $query->where('permohonan.status', '=', '2')
-                        ->orWhere('permohonan.status', '=', '3')
-                        ->orWhere('permohonan.status', '=', '4')
-                        ->orWhere('permohonan.status', '=', '5');
-                });
-
-            if (isset($filters['institusi'])) {
-                $selectedInstitusi = $filters['institusi'];
-                $query->join('smoku', 'smoku.id', '=', 'permohonan.smoku_id')
-                    ->join('smoku_akademik', 'smoku_akademik.smoku_id', '=', 'smoku.id')
-                    ->where('smoku_akademik.id_institusi', $selectedInstitusi);
-            }
-            $permohonan = $query->orderBy('tarikh_hantar', 'desc')->get();
-
-            $institusiPengajianIPTS = InfoIpt::where('jenis_institusi', 'IPTS')->orderBy('nama_institusi')->get();
-            $institusiPengajianPOLI = InfoIpt::where('jenis_institusi','P')->orderBy('nama_institusi')->get();
-            $institusiPengajianKK = InfoIpt::where('jenis_institusi','KK')->orderBy('nama_institusi')->get();
-            $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get();
-            $institusiPengajianPPK = InfoIpt::where('id_institusi', '01055')->orWhere('jenis_permohonan', 'PPK')->orderBy('nama_institusi')->get(); 
-            
-            // Extract ID values from the collections
-            $idsIPTS = $institusiPengajianIPTS->pluck('id_institusi')->toArray();
-            $idsPOLI = $institusiPengajianPOLI->pluck('id_institusi')->toArray();
-            $idsKK = $institusiPengajianKK->pluck('id_institusi')->toArray();
-            $idsUA = $institusiPengajianUA->pluck('id_institusi')->toArray();
-            $idsPPK = $institusiPengajianPPK->pluck('id_institusi')->toArray();
-
-            // Count the number of applications for each institution type with smoku_akademik join
-            $countUA = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                                ->where('smoku_akademik.status', 1)
-                                ->where('permohonan.program', 'BKOKU')
-                                ->whereIn('smoku_akademik.id_institusi', $idsUA)
-                                ->whereIn('permohonan.status', ['4'])
-                                ->count();               
-
-            $countPOLI = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                                ->where('smoku_akademik.status', 1)
-                                ->where('permohonan.program', 'BKOKU')
-                                ->whereIn('smoku_akademik.id_institusi', $idsPOLI)
-                                ->whereIn('permohonan.status', ['4'])
-                                ->count();
-
-            $countKK = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                                ->where('smoku_akademik.status', 1)
-                                ->where('permohonan.program', 'BKOKU')
-                                ->whereIn('smoku_akademik.id_institusi', $idsKK)
-                                ->whereIn('permohonan.status', ['4'])
-                                ->count();
-
-            $countIPTS = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                                ->where('smoku_akademik.status', 1)
-                                ->where('permohonan.program', 'BKOKU')
-                                ->whereIn('smoku_akademik.id_institusi', $idsIPTS)
-                                ->whereIn('permohonan.status', ['4'])
-                                ->count();
-
-            $countPPK = Permohonan::join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                                ->where('smoku_akademik.status', 1)
-                                ->where('permohonan.program', 'PPK')
-                                ->whereIn('smoku_akademik.id_institusi', $idsPPK)
-                                ->whereIn('permohonan.status', ['4'])
-                                ->count();
-
-            return view('permohonan.sekretariat.saringan.senarai_permohonan',compact('permohonan','status_kod','status', 'institusiPengajianIPTS', 'institusiPengajianPOLI', 'institusiPengajianKK', 'institusiPengajianUA','institusiPengajianPPK', 'countIPTS', 'countPOLI', 'countKK', 'countUA', 'countPPK'));
+            return $this->senaraiPermohonan($request)->with(compact('status_kod', 'status'));
         }
     }
 
@@ -1086,16 +627,8 @@ class SaringanController extends Controller
 
     public function sejarahPermohonan(Request $request)
     {
-        $permohonan = Permohonan::where('status', '!=','1')->orderBy('tarikh_hantar', 'desc')->get();
-
-        $institusiPengajianIPTS = InfoIpt::where('jenis_institusi', 'IPTS')->orderBy('nama_institusi')->get();
-        $institusiPengajianPOLI = InfoIpt::where('jenis_institusi','P')->orderBy('nama_institusi')->get();
-        $institusiPengajianKK = InfoIpt::where('jenis_institusi','KK')->orderBy('nama_institusi')->get();
-        $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get();
-        $institusiPengajianPPK = InfoIpt::where('id_institusi', '01055')->orWhere('jenis_permohonan', 'PPK')->orderBy('nama_institusi')->get();
-        $institusiPengajianALL = InfoIpt::where('jenis_institusi', '!=', 'KI')->orderBy('nama_institusi')->get();
-
-        return view('permohonan.sekretariat.sejarah.sejarah_permohonan',compact('permohonan', 'institusiPengajianIPTS', 'institusiPengajianPOLI', 'institusiPengajianKK', 'institusiPengajianUA', 'institusiPengajianPPK', 'institusiPengajianALL'));
+        return view('permohonan.sekretariat.sejarah.sejarah_permohonan',
+            SekretariatController::penapisSenarai());
     }
 
     public function getDataSejarahIPTS()
@@ -1142,22 +675,18 @@ class SaringanController extends Controller
 
     private function getSejarahPermohonanByAkademik($program = null, $jenisInstitusi = null)
     {
-        $permohonan = Permohonan::query()
+        $institusi = DB::table('bk_info_institusi')->select('id', 'id_institusi', 'nama_institusi')
+            ->where('jenis_institusi', $jenisInstitusi ? '=' : '!=', $jenisInstitusi ?: 'KI')->distinct();
+        $permohonan = DB::table('permohonan')
             ->join('smoku', 'smoku.id', '=', 'permohonan.smoku_id')
             ->join('smoku_akademik as akademik', function ($join) {
                 $join->on('akademik.smoku_id', '=', 'permohonan.smoku_id')
                     ->whereRaw("akademik.peringkat_pengajian = SUBSTRING_INDEX(SUBSTRING_INDEX(permohonan.no_rujukan_permohonan, '/', 2), '/', -1)");
             })
-            ->join('bk_info_institusi as infoipt', 'infoipt.id_institusi', '=', 'akademik.id_institusi')
+            ->joinSub($institusi, 'infoipt', 'infoipt.id_institusi', '=', 'akademik.id_institusi')
             ->leftJoin('bk_peringkat_pengajian as peringkat', 'peringkat.kod_peringkat', '=', 'akademik.peringkat_pengajian')
             ->when($program, function ($query) use ($program) {
                 $query->where('permohonan.program', $program);
-            })
-            ->when($jenisInstitusi, function ($query) use ($jenisInstitusi) {
-                $query->where('infoipt.jenis_institusi', $jenisInstitusi);
-            })
-            ->when(!$jenisInstitusi, function ($query) {
-                $query->where('infoipt.jenis_institusi', '!=', 'KI');
             })
             ->orderBy('permohonan.tarikh_hantar', 'desc')
             ->get([
@@ -1364,131 +893,38 @@ class SaringanController extends Controller
     //pembayaran
     public function senaraiPembayaran(Request $request)
     {
-        $permohonan = Permohonan::where('status', '8')->orderBy('tarikh_hantar', 'desc')->get();
-        $status_kod=0;
-        $status = null;
-
-        $institusiPengajianIPTS = InfoIpt::where('jenis_institusi', 'IPTS')->orderBy('nama_institusi')->get();
-        $institusiPengajianPOLI = InfoIpt::where('jenis_institusi','P')->orderBy('nama_institusi')->get();
-        $institusiPengajianKK = InfoIpt::where('jenis_institusi','KK')->orderBy('nama_institusi')->get();
-        $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get();
-        $institusiPengajianPPK = InfoIpt::where('id_institusi', '01055')->orWhere('jenis_permohonan', 'PPK')->orderBy('nama_institusi')->get();
-        $institusiPengajianALL = InfoIpt::where('jenis_institusi', '!=', 'KI')->orderBy('nama_institusi')->get();
-
-        return view('permohonan.sekretariat.pembayaran.senarai',compact('permohonan','status_kod','status', 'institusiPengajianIPTS', 'institusiPengajianPOLI', 'institusiPengajianKK', 'institusiPengajianUA', 'institusiPengajianPPK', 'institusiPengajianALL'));
+        return view('permohonan.sekretariat.pembayaran.senarai',
+            SekretariatController::penapisSenarai() + ['status_kod' => 0, 'status' => null]);
     }
 
     public function getPembayaranPermohonanIPTS()
     {
-        $permohonan = Permohonan::where('program', 'BKOKU')
-                    ->whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '=', 'IPTS');
-                        });
-                    })
-                    ->where('status', 8)
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    ->get();
-
-        return response()->json($permohonan);
+        return SekretariatController::rekodBayaran('IPTS', false);
     }
 
     public function getPembayaranPermohonanPOLI()
     {
-        $permohonan = Permohonan::where('program', 'BKOKU')
-                    ->whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '=', 'P');
-                        });
-                    })
-                    ->where('status', 8)
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    ->get();
-
-        return response()->json($permohonan);
+        return SekretariatController::rekodBayaran('P', false);
     }
 
     public function getPembayaranPermohonanKK()
     {
-        $permohonan = Permohonan::where('program', 'BKOKU')
-                    ->whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '=', 'KK');
-                        });
-                    })
-                    ->where('status', 8)
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    ->get();
-
-        return response()->json($permohonan);
+        return SekretariatController::rekodBayaran('KK', false);
     }
 
     public function getPembayaranPermohonanUA()
     {
-        $permohonan = Permohonan::where('program', 'BKOKU')
-                    ->whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '=', 'UA');
-                        });
-                    })
-                    ->where('status', 8)
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku'])
-                    ->get();
-
-
-        return response()->json($permohonan);
+        return SekretariatController::rekodBayaran('UA', false);
     }
 
     public function getPembayaranPermohonanPPK()
     {
-        $permohonanPPK = Permohonan::where('program', 'PPK')
-                    ->whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt');
-                    })
-                    ->where('status', 8)                    
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku', 'tuntutan'])
-                    ->get();
-
-
-        return response()->json($permohonanPPK);
+        return SekretariatController::rekodBayaran('PPK', false);
     }
 
     public function getPembayaranPermohonanALL()
     {
-        $permohonan = Permohonan::whereHas('akademik', function ($query) {
-                        $query->where('status', 1);
-                        $query->whereHas('infoipt', function ($subQuery) {
-                            $subQuery->where('jenis_institusi', '!=', 'KI');
-                        });
-                    })
-                    ->where('status', 8)
-                    ->with(['akademik' => function ($query) {
-                        $query->where('status', 1);
-                        $query->with(['infoipt', 'peringkat']);
-                    }, 'smoku', 'tuntutan'])
-                    ->get();
-
-        return response()->json($permohonan);
+        return SekretariatController::rekodBayaran('ALL', false);
     }
 
     public function cetakSenaraiPenyaluranExcel(Request $request, $programCode)

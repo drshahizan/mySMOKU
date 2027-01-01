@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
@@ -41,7 +42,7 @@
         <div class="container-fluid">
             <div class="block-header">
                 <div class="row clearfix">
-                    <div class="card align-items-center">
+                    <div class="card sispo-urus align-items-center">
                         <div class="tab-content" id="myTabContent">
 							<!--begin::Body-->
                             <div class="card-body">
@@ -61,7 +62,7 @@
                                                         <div class="text-center mb-11">
                                                             <br>
                                                             <!--begin::Subtitle-->
-                                                            <h2 class="text-dark fw-bolder mb-3">
+                                                            <h2 class="tajuk-urus text-dark fw-bolder mb-3">
                                                                 Sistem Maklumat Orang Kurang Upaya (SMOKU)
                                                             </h2>
                                                             <!--end::Subtitle--->
@@ -112,21 +113,21 @@
                                                 <!--begin::Table container-->
                                                 <div class="table-responsive">
                                                     <!--begin::Table-->
-                                                    <table id="sortTable1" class="table table-bordered table-striped">
+                                                    <table id="sortTable1" class="table jadual-urus jadual-daftar table-bordered table-striped">
                                                         <!--begin::Table head-->
                                                         <thead>
                                                             <tr>
-                                                                <th class="text-center">Bil</th>
-                                                                <th class="text-center">No. Kad Pengenalan</th>
-                                                                <th class="text-center">No. Kad JKM</th>
-                                                                <th class="text-center">Nama</th>
-                                                                <th class="text-center">Tindakan</th>
-                                                                <th class="text-center"></th>
+                                                                <th style="width: 6%" class="text-center">Bil</th>
+                                                                <th style="width: 23%" class="text-center">No. Kad Pengenalan</th>
+                                                                <th style="width: 21%" class="text-center">No. Kad JKM</th>
+                                                                <th style="width: 34%" class="text-center">Nama</th>
+                                                                <th style="width: 16%" class="text-center">Tindakan</th>
                                                             </tr>
                                                         </thead>
                                                         <!--end::Table head-->
                                                         <!--begin::Table body-->
                                                         <tbody>
+                                                            @php $bk_tarikh_iklan = DB::table('bk_tarikh_iklan')->latest()->first(); @endphp
                                                             @foreach ($smoku as $smoku)
                                                                 @php
                                                                     $text = ucwords(strtolower($smoku->nama)); 
@@ -144,9 +145,6 @@
                                                                 @endphp
 
                                                                 @php
-                                                                    // Retrieve data from bk_tarikh_iklan table
-                                                                    $bk_tarikh_iklan = DB::table('bk_tarikh_iklan')->orderBy('created_at', 'desc')->first();
-                                                            
                                                                     // Get current date and time
                                                                     $currentDateTime = now();
                                                             
@@ -163,15 +161,10 @@
                                                                 <td class="text-center">{{ $smoku->no_daftar_oku}}</td>
                                                                 <td class="text-center">{{$pemohon}}</td>
                                                                 <td class="text-center">
-                                                                    <a href="{{route('kemaskini.sekretariat.daftar',$smoku->smoku_id)}}">
-                                                                        <button class="btn bg-primary text-white">Kemaskini</button>
-                                                                    </a>
-                                                                </td>
-                                                                
-                                                                <td class="text-center">
-                                                                    <a href="{{ route('pendaftaran.pelajar.delete', ['id' => $smoku->smoku_id]) }}" onclick="return confirm('Adakah anda pasti ingin padam pendaftaran ini?')">
+                                                                    <a href="{{route('kemaskini.sekretariat.daftar',$smoku->smoku_id)}}" class="btn btn-icon btn-light-primary btn-sm" aria-label="Kemaskini pendaftaran" title="Kemaskini pendaftaran"><i class="fas fa-pencil-alt" aria-hidden="true"></i></a>
+                                                                    <a class="btn btn-icon btn-light-danger btn-sm" aria-label="Padam pendaftaran" href="{{ route('pendaftaran.pelajar.delete', ['id' => $smoku->smoku_id]) }}" onclick="return confirm('Adakah anda pasti ingin padam pendaftaran ini?')">
                                                                         <span data-bs-toggle="tooltip" data-bs-trigger="hover" title="Padam Pendaftaran">
-                                                                            <i class="fa fa-trash fa-sm custom-white-icon"></i>
+                                                                            <i class="fa fa-trash fa-sm"></i>
                                                                         </span>
                                                                     </a>
                                                                 </td>

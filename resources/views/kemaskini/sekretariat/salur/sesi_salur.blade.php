@@ -1,4 +1,5 @@
-<x-default-layout> 
+<x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
 <head>
 
 <!-- MAIN CSS -->
@@ -23,7 +24,8 @@
 		<!--begin::Content container-->
 		<div id="kt_app_content_container" class="app-container container-xxl">
 			<!--begin::Card-->
-			<div class="card">
+			<div class="card sispo-urus">
+                    <h2 class="tajuk-urus mx-7 mt-6 d-print-none"><i class="fas fa-calendar-alt me-3" aria-hidden="true"></i>Sesi Salur</h2>
 				<!--begin::Card header-->
 				<div class="card-header border-0 pt-6">
 					<!--begin::Card title-->
@@ -78,13 +80,13 @@
 				<div class="card-body pt-0">
 					<!--begin::Table-->
 					<div class="table-responsive">
-						<table class="table table-row-dashed fs-6 gy-5" id="kt_sesi_table">
+						<table class="table jadual-urus table-row-dashed fs-6 gy-5" id="kt_sesi_table">
                             <thead>
                                 <tr>
-                                    <th>Bil.</th>
-                                    <th>Sesi</th>
-                                    <th>Sekretariat</th>
-                                    <th>Tarikh Kemaskini</th>
+                                    <th style="width: 7%">Bil.</th>
+                                    <th style="width: 28%">Sesi</th>
+                                    <th style="width: 42%">Sekretariat</th>
+                                    <th style="width: 23%">Tarikh Kemaskini</th>
                                 </tr>
                             </thead>
                             <tbody class="fw-semibold text-gray-600">
@@ -115,6 +117,7 @@
 <script>
     $(document).ready(function() {
         var table = $('#kt_sesi_table').DataTable({
+            autoWidth: false,
             ordering: true, // Enable manual sorting
             order: [], // Disable initial sorting
             columnDefs: [

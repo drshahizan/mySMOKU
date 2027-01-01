@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,10 +47,10 @@
                 <!--begin::Content container-->
                 <div class="row clearfix">
                     <!--begin::Card-->
-                    <div class="card">
+                    <div class="card sispo-urus">
                         <!--begin::Header-->
                          <div class="header">
-                            <h2>Senarai Institusi<br><small>Sila semak maklumat institusi di <a href="https://www.mqa.gov.my/mqr/" target="_blank">pautan MQA</a></small></h2>
+                            <h2 class="tajuk-urus"><i class="fas fa-university me-3" aria-hidden="true"></i>Senarai Institusi<br><small>Sila semak maklumat institusi di <a href="https://www.mqa.gov.my/mqr/" target="_blank">pautan MQA</a></small></h2>
                         </div>
                         <!--end::Header-->
 
@@ -57,18 +58,18 @@
                         <div class="card-body pt-0">
                             <!--begin::Table-->
                             <div class="table-responsive">
-                                <table id="sortTable1" class="table table-bordered table-striped">
+                                <table id="sortTable1" class="table jadual-urus jadual-institusi jadual-lebar table-bordered table-striped">
                                     <thead>
                                         <tr>
-                                            <th><b>ID Institusi</b></th>
-                                            <th><b>Nama Institusi</b></th>
-                                            <th><b>Nama Institusi BI</b></th>
-                                            <th><b>Poskod</b></th>
-                                            <th><b>Jenis Institusi</b></th>
-                                            <th><b>Jenis Permohonan</b></th>
-                                            <th><b>ID Induk</b></th>
-                                            <th><b>Institusi ESP</b></th>
-                                            <th><b>Kemaskini</b></th>
+                                            <th style="width: 8%"><b>ID Institusi</b></th>
+                                            <th style="width: 21%"><b>Nama Institusi</b></th>
+                                            <th style="width: 21%"><b>Nama Institusi BI</b></th>
+                                            <th style="width: 7%"><b>Poskod</b></th>
+                                            <th style="width: 9%"><b>Jenis Institusi</b></th>
+                                            <th style="width: 10%"><b>Jenis Permohonan</b></th>
+                                            <th style="width: 8%"><b>ID Induk</b></th>
+                                            <th style="width: 9%"><b>Institusi ESP</b></th>
+                                            <th style="width: 7%"><b>Kemaskini</b></th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -160,6 +161,7 @@
     <script>
         $(document).ready(function() {
             $('#sortTable1').DataTable({
+                autoWidth: false,
                 ordering: true,
                 order: [],
                 ajax: {
@@ -183,7 +185,7 @@
                         orderable: false,
                         searchable: false,
                         render: function(data, type, row) {
-                            return '<button type="button" class="btn btn-sm btn-primary btn-kemaskini" ' +
+                            return '<button type="button" class="btn btn-icon btn-sm btn-light-primary btn-kemaskini" title="Kemaskini institusi" aria-label="Kemaskini institusi" ' +
                                 'data-id="' + data + '" ' +
                                 'data-nama="' + (row.nama_institusi || '') + '" ' +
                                 'data-nama-bi="' + (row.nama_institusi_bi || '') + '" ' +
@@ -192,7 +194,7 @@
                                 'data-permohonan="' + (row.jenis_permohonan || '') + '" ' +
                                 'data-induk="' + (row.id_induk || '') + '" ' +
                                 'data-esp="' + (row.institusi_esp || '') + '">' +
-                                'Kemaskini</button>';
+                                '<i class="fas fa-pencil-alt" aria-hidden="true"></i></button>';
                         }
                     }
                 ]

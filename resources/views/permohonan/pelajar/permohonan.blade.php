@@ -1,6 +1,5 @@
-<x-default-layout> 	
+<x-default-layout>
 <head>
-	<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 
 	<style>
 		/* Some custom styles to beautify this example */
@@ -12,6 +11,96 @@
 		}
 		i{
 			font-size: 22px;
+		}
+
+		#kt_create_account_stepper .stepper-icon { background-color: #f4edfb; }
+		#kt_create_account_stepper .stepper-number,
+		#kt_create_account_stepper .stepper-check,
+		#kt_create_account_stepper .current .stepper-title,
+		#kt_create_account_form .section-heading h2 i { color: #531b80; }
+		#kt_create_account_stepper .stepper-item.current > .stepper-wrapper {
+			background-color: #f4edfb;
+			border-radius: .35rem;
+			box-shadow: 0 0 0 .7rem #f4edfb;
+		}
+		#kt_create_account_stepper .current .stepper-icon { background-color: #531b80; }
+		#kt_create_account_stepper .current .stepper-number { color: white; }
+
+		#kt_create_account_form .section-heading::after {
+			content: "";
+			display: block;
+			position: relative;
+			top: 1rem;
+			border-bottom: 1px solid #e3daeb;
+		}
+		#kt_create_account_form :is(.form-control, .form-select, .select2-selection) {
+			background-color: white;
+			border-color: #dad5e2;
+		}
+		#kt_create_account_form :is(.form-control, .form-select):is([readonly], :disabled),
+		#kt_create_account_form .select2-container--disabled .select2-selection {
+			background-color: #f5f4f8;
+		}
+		#kt_create_account_form :is(.form-control, .form-select, .select2-selection):focus,
+		#kt_create_account_form .select2-container--open .select2-selection {
+			outline: 2px solid #531b80;
+			outline-offset: 1px;
+		}
+		#kt_create_account_form[data-review-only="true"] :is(.form-control, .form-select, .select2-selection, .form-check-input) {
+			background-color: #f0f0f0;
+			border-color: #dedede;
+			color: #6c757d;
+			opacity: 1;
+			cursor: not-allowed;
+		}
+		#kt_create_account_form[data-review-only="true"] :is(.select2-selection__rendered, .select2-selection__placeholder) {
+			color: #6c757d;
+			cursor: not-allowed;
+		}
+		#kt_create_account_form[data-review-only="true"] .form-check-input:checked {
+			background-color: #6c757d;
+		}
+		.sispo-docs { --purple: #531b80; container-type: inline-size; }
+		.sispo-docs .doc-note {
+			display: flex; gap: .8rem; align-items: baseline;
+			padding: 1rem 1.2rem; border-radius: .7rem;
+			background: #f6f1fb; color: #44285e; line-height: 1.6;
+		}
+		.sispo-docs .doc-note i, .sispo-docs .doc-link i { color: inherit; font-size: 1rem; }
+		.sispo-docs .doc-link { color: var(--purple); font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
+		.sispo-docs .doc-grid { overflow-x: auto; border: 1px solid #e5ddec; border-radius: .8rem; }
+		.sispo-docs .doc-grid table { width: 100%; margin: 0; border: 0; }
+		.sispo-docs .doc-grid :is(td, th) { padding: .75rem 1rem !important; vertical-align: middle; border: 0; overflow-wrap: anywhere; }
+		.sispo-docs .doc-grid th { background: #430c69; color: white; font-weight: 600; }
+		.sispo-docs .doc-grid tbody tr + tr { border-top: 1px solid #ebe5f1; }
+		.sispo-docs .doc-grid textarea { min-width: 8rem; resize: vertical; }
+		.sispo-docs .doc-type { font-size: 1.15rem; color: var(--purple); margin-right: .45rem; }
+		.sispo-docs .doc-draft { table-layout: fixed; }
+		.sispo-docs .doc-draft th:first-child { width: 32%; }
+		.sispo-docs .doc-draft th:last-child { width: 26%; }
+		.sispo-docs .doc-state:not(:empty) {
+			display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .65rem;
+			border-radius: 2rem; font-size: .92rem; font-weight: 600; background: #f0e6fb; color: var(--purple);
+		}
+		.sispo-docs .doc-state:not(:empty)::before { content: ""; background: currentColor; border-radius: 50%; width: .48rem; height: .48rem; }
+		.sispo-docs .doc-actions { display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: center; font-size: .95rem; }
+		.sispo-docs .doc-picker {
+			position: relative; display: inline-flex; align-items: center; gap: .45rem;
+			background: var(--purple); color: white; padding: .55rem .8rem; border-radius: .5rem;
+			overflow: hidden; font-weight: 600; margin: 0;
+		}
+		.sispo-docs .doc-picker:hover { background: #390e60; }
+		.sispo-docs .doc-picker:focus-within { outline: 2px solid var(--purple); outline-offset: 2px; }
+		.sispo-docs .doc-picker i { font-size: .95rem; color: inherit; }
+		.sispo-docs .doc-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+		.sispo-docs .doc-picker input::file-selector-button { cursor: pointer; }
+		.sispo-docs .doc-filename:not(:empty) { display: block; margin: .5rem 0; color: #40384d; }
+		@container (max-width: 580px) {
+			.sispo-docs .doc-draft thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+			.sispo-docs .doc-draft :is(tbody, tr, td) { display: block; width: 100%; }
+			.sispo-docs .doc-draft td { padding: .5rem 1rem !important; }
+			.sispo-docs .doc-draft tr { padding: .65rem 0; }
+			.sispo-docs .doc-draft td:last-child::before { content: "Catatan"; display: block; margin-bottom: .3rem; }
 		}
 	</style>
 </head>
@@ -40,7 +129,7 @@
 	<!--end::Breadcrumb-->
 </div>
 <!--end::Page title-->
-<br>    
+<br>
 <!--begin::Stepper-->
 <div class="stepper stepper-pills stepper-column d-flex flex-column flex-xl-row flex-row-fluid gap-10" id="kt_create_account_stepper">
 	<!--begin::Aside-->
@@ -48,217 +137,37 @@
 		<!--begin::Wrapper-->
 		<div class="card-body px-6 px-lg-10 px-xxl-15 py-20">
 			<!--begin::Nav-->
-            <div class="stepper-nav flex-center flex-wrap mb-10">
-                <!--begin::Step 1-->
-                <div class="stepper-item mx-8 my-4 current" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                    <!--begin::Wrapper-->
-                    <div class="stepper-wrapper d-flex align-items-center">
-                        <!--begin::Icon-->
-                        <div class="stepper-icon w-40px h-40px">
-                            <i class="stepper-check fas fa-check"></i>
-                            <span class="stepper-number">1</span>
-                        </div>
-                        <!--end::Icon-->
-
-                        <!--begin::Label-->
-                        <div class="stepper-label">
-                            <h3 class="stepper-title">
-                                Maklumat Peribadi
-                            </h3>
-
-                            <div class="stepper-desc">
-                                Profil Peribadi Diri
-                            </div>
-                        </div>
-                        <!--end::Label-->
-                    </div>
-                    <!--end::Wrapper-->
-
-                    <!--begin::Line-->
-                    <div class="stepper-line h-40px"></div>
-                    <!--end::Line-->
-                </div>
-                <!--end::Step 1-->
-
-                <!--begin::Step 2-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                    <!--begin::Wrapper-->
-                    <div class="stepper-wrapper d-flex align-items-center">
-                            <!--begin::Icon-->
-                        <div class="stepper-icon w-40px h-40px">
-                            <i class="stepper-check fas fa-check"></i>
-                            <span class="stepper-number">2</span>
-                        </div>
-                        <!--begin::Icon-->
-
-                        <!--begin::Label-->
-                        <div class="stepper-label">
-                            <h3 class="stepper-title">
-                                Maklumat Ibu Bapa / Penjaga
-                            </h3>
-
-                            <div class="stepper-desc">
-                                Profil Ibu Bapa / Penjaga
-                            </div>
-                        </div>
-                        <!--end::Label-->
-                    </div>
-                    <!--end::Wrapper-->
-
-                    <!--begin::Line-->
-                    <div class="stepper-line h-40px"></div>
-                    <!--end::Line-->
-                </div>
-                <!--end::Step 2-->
-
-                <!--begin::Step 3-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                    <!--begin::Wrapper-->
-                    <div class="stepper-wrapper d-flex align-items-center">
-                        <!--begin::Icon-->
-                        <div class="stepper-icon w-40px h-40px">
-                            <i class="stepper-check fas fa-check"></i>
-                            <span class="stepper-number">3</span>
-                        </div>
-                        <!--begin::Icon-->
-
-                        <!--begin::Label-->
-                        <div class="stepper-label">
-                            <h3 class="stepper-title">
-                                Maklumat Akademik
-                            </h3>
-
-                            <div class="stepper-desc">
-                                Profil Akademik
-                            </div>
-                        </div>
-                        <!--end::Label-->
-                    </div>
-                    <!--end::Wrapper-->
-
-                    <!--begin::Line-->
-                    <div class="stepper-line h-40px"></div>
-                    <!--end::Line-->
-                </div>
-                <!--end::Step 3-->
-
-                <!--begin::Step 4-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                    <!--begin::Wrapper-->
-                    <div class="stepper-wrapper d-flex align-items-center">
-                        <!--begin::Icon-->
-                        <div class="stepper-icon w-40px h-40px">
-                            <i class="stepper-check fas fa-check"></i>
-                            <span class="stepper-number">4</span>
-                        </div>
-                        <!--begin::Icon-->
-
-                        <!--begin::Label-->
-                        <div class="stepper-label">
-                            <h3 class="stepper-title">
-                                Maklumat Tuntutan
-                            </h3>
-
-                            <div class="stepper-desc">
-                                Tuntutan Yuran dan Elaun Wang Saku
-                            </div>
-                        </div>
-                        <!--end::Label-->
-                    </div>
-                    <!--end::Wrapper-->
-                    <!--begin::Line-->
-                    <div class="stepper-line h-40px"></div>
-                    <!--end::Line-->
-                </div>
-                <!--end::Step 4-->
-
-                <!--begin::Step 5-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                    <!--begin::Wrapper-->
-                    <div class="stepper-wrapper d-flex align-items-center">
-                        <!--begin::Icon-->
-                        <div class="stepper-icon w-40px h-40px">
-                            <i class="stepper-check fas fa-check"></i>
-                            <span class="stepper-number">5</span>
-                        </div>
-                        <!--begin::Icon-->
-
-                        <!--begin::Label-->
-                        <div class="stepper-label">
-                            <h3 class="stepper-title">
-                                Dokumen
-                            </h3>
-
-                            <div class="stepper-desc">
-                                Salinan Dokumen
-                            </div>
-                        </div>
-                        <!--end::Label-->
-                    </div>
-                    <!--end::Wrapper-->
-                    <!--begin::Line-->
-                    <div class="stepper-line h-40px"></div>
-                    <!--end::Line-->
-                </div>
-                <!--end::Step 5-->
-
-                <!--begin::Step 6-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                    <!--begin::Wrapper-->
-                    <div class="stepper-wrapper d-flex align-items-center">
-                        <!--begin::Icon-->
-                        <div class="stepper-icon w-40px h-40px">
-                            <i class="stepper-check fas fa-check"></i>
-                            <span class="stepper-number">6</span>
-                        </div>
-                        <!--begin::Icon-->
-
-                        <!--begin::Label-->
-                        <div class="stepper-label">
-                            <h3 class="stepper-title">
-                                Perakuan
-                            </h3>
-
-                            <div class="stepper-desc">
-                                Pengesahan Semua Maklumat
-                            </div>
-                        </div>
-                        <!--end::Label-->
-                    </div>
-                    <!--end::Wrapper-->
-                    <!--begin::Line-->
-                    <div class="stepper-line h-40px"></div>
-                    <!--end::Line-->
-                </div>
-                <!--end::Step 6-->
-
-                    <!--begin::Step 7-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-                    <!--begin::Wrapper-->
-                    <div class="stepper-wrapper d-flex align-items-center">
-                        <!--begin::Icon-->
-                        <div class="stepper-icon w-40px h-40px">
-                            <i class="stepper-check fas fa-check"></i>
-                            <span class="stepper-number">7</span>
-                        </div>
-                        <!--begin::Icon-->
-
-                        <!--begin::Label-->
-                        <div class="stepper-label">
-                            <h3 class="stepper-title">
-                                Hantar
-                            </h3>
-
-                            <div class="stepper-desc">
-                                Selesai
-                            </div>
-                        </div>
-                        <!--end::Label-->
-                    </div>
-                    <!--end::Wrapper-->
-                </div>
-                <!--end::Step 7-->
-            </div>
+			@php
+				$langkah = [
+					['Maklumat Peribadi', 'Profil Pemohon'],
+					['Maklumat Ibu Bapa / Penjaga', 'Butiran Waris'],
+					['Maklumat Akademik', 'Butiran Pengajian'],
+					['Maklumat Tuntutan', 'Elaun Wang Saku'],
+					['Dokumen', 'Dokumen Sokongan'],
+					['Perakuan', 'Semakan dan Pengesahan'],
+					['Hantar', 'Permohonan Selesai'],
+				];
+			@endphp
+			<div class="stepper-nav{{ $baharu ? '' : ' flex-center flex-wrap mb-10' }}">
+				@foreach ($langkah as [$tajuk, $penerangan])
+					<div @class(['stepper-item', 'mx-8 my-4' => !$baharu, 'current' => $loop->first, 'mark-completed' => $baharu && $loop->last])
+						 data-kt-stepper-element="nav" @unless($baharu) data-kt-stepper-action="step" @endunless>
+						<div class="stepper-wrapper{{ $baharu ? '' : ' d-flex align-items-center' }}">
+							<div class="stepper-icon w-40px h-40px">
+								<i class="stepper-check {{ $baharu ? 'ki-duotone ki-check fs-2' : 'fas fa-check' }}"></i>
+								<span class="stepper-number">{{ $loop->iteration }}</span>
+							</div>
+							<div class="stepper-label">
+								<h3 class="stepper-title">{{ $tajuk }}</h3>
+								<div class="stepper-desc{{ $baharu ? ' fw-semibold' : '' }}">{{ $penerangan }}</div>
+							</div>
+						</div>
+						@unless ($loop->last)
+							<div class="stepper-line h-40px"></div>
+						@endunless
+					</div>
+				@endforeach
+			</div>
             <!--end::Nav-->
 		</div>
 		<!--end::Wrapper-->
@@ -267,18 +176,18 @@
 		<!--begin::Content-->
 		<div class="card d-flex flex-row-fluid flex-center">
 			<!--begin::Form-->
-			<form id="kt_create_account_form" action="{{ route('permohonan.hantar') }}" method="post" class="card-body py-20 w-100 mw-xl-700px px-9" enctype="multipart/form-data">
-				
-				{{-- @foreach ($butiranPelajar as $butiranPelajar) --}}
+			<form id="kt_create_account_form" @if ($dikunci) data-review-only="true" @endif action="{{ route('permohonan.hantar') }}" method="post" class="card-body py-20 w-100 mw-xl-700px px-9" enctype="multipart/form-data">
+
+
 				<!--begin::Step 1-->
 				<div class="current" data-kt-stepper-element="content">
 				@csrf
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Maklumat Peribadi</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-user me-3" aria-hidden="true"></i>Maklumat Peribadi</h2>
 							<!--end::Title-->
 							<!--begin::Notice-->
 							<div class="text-muted fw-semibold fs-6">Profil Diri</div>
@@ -324,26 +233,21 @@
 										<input type="date" data-date-autoclose="true" class="form-control form-control-solid" placeholder="" id="tkh_lahir" name="tkh_lahir" value="{{$butiranPelajar->tarikh_lahir}}" readonly/>
 										<!--end::Input-->
 									</div>
-								</div>	
+								</div>
 							</div>
 							<div class="col-md-3 fv-row">
 								<!--begin::Label-->
-								<label class=" fs-6 fw-semibold form-label mb-2">Negeri Lahir</label>
+								<label class=" fs-6 fw-semibold form-label mb-2">Jantina</label>
 								<!--end::Label-->
-								<!--begin::Row-->
-								<div class="row fv-row">
-									<!--begin::Col-->
-									<div class="col-12">
-										<!--begin::Input-->
-										<select id="negeri_lahir" name="negeri_lahir" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
-											@foreach ($negeri as $negerilahir)
-											<option value="{{$negerilahir->id}}" {{$butiranPelajar->negeri_lahir == $negerilahir->id ? 'selected' : ''}}>{{ $negerilahir->negeri}}</option>
-											@endforeach
-										</select>
-										
-										<!--end::Input-->
-									</div>
-								</div>	
+								<!--begin::Input wrapper-->
+								<div class="col-12">
+									<!--begin::Input-->
+									<select id="jantina" name="jantina" class="form-select form-select-lg form-select-solid" data-control="select2" data-placeholder="Pilih" data-hide-search="true" data-placeholder="Pilih" {{ $dikunci ? 'disabled' : '' }}>
+										<option value="{{ $butiranPelajar->kod_jantina }}">{{ $butiranPelajar->jantina }}</option>
+									</select>
+									<!--end::Input-->
+								</div>
+								<!--end::Input wrapper-->
 							</div>
 							<div class="col-md-2 fv-row">
 								<label class=" fs-6 fw-semibold form-label mb-2">Umur</label>
@@ -357,7 +261,7 @@
 									</div>
 									<!--end::Input wrapper-->
 								</div>
-							</div>	
+							</div>
 							<!--end::Col-->
 						</div>
 						<!--end::Input group-->
@@ -365,17 +269,23 @@
 						<div class="row mb-10">
 							<div class="col-md-4 fv-row">
 								<!--begin::Label-->
-								<label class=" fs-6 fw-semibold form-label mb-2">Jantina</label>
+								<label class=" fs-6 fw-semibold form-label mb-2">Negeri Lahir</label>
 								<!--end::Label-->
-								<!--begin::Input wrapper-->
-								<div class="col-12">
-									<!--begin::Input-->
-									<select id="jantina" name="jantina" class="form-select form-select-lg form-select-solid" data-control="select2" data-placeholder="Pilih" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
-										<option value="{{ $butiranPelajar->kod_jantina }}">{{ $butiranPelajar->jantina }}</option>
-									</select>
-									<!--end::Input-->
+								<!--begin::Row-->
+								<div class="row fv-row">
+									<!--begin::Col-->
+									<div class="col-12">
+										<!--begin::Input-->
+										<select id="negeri_lahir" name="negeri_lahir" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ $dikunci ? 'disabled' : '' }}>
+										@if ($baharu) <option></option> @endif
+											@foreach ($negeri as $negerilahir)
+											<option value="{{$negerilahir->id}}" {{$butiranPelajar->negeri_lahir == $negerilahir->id ? 'selected' : ''}}>{{ $negerilahir->negeri}}</option>
+											@endforeach
+										</select>
+
+										<!--end::Input-->
+									</div>
 								</div>
-								<!--end::Input wrapper-->
 							</div>
 							<div class="col-md-4 fv-row">
 								<!--begin::Label-->
@@ -384,10 +294,10 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id='keturunan' name='keturunan' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<select id='keturunan' name='keturunan' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ $dikunci ? 'disabled' : '' }}>
 										<option value="">Pilih</option>
-										@foreach ($keturunan as $keturunan)	
-										<option value="{{$keturunan->id}}" {{$butiranPelajar->kod_keturunan == $keturunan->id ? 'selected' : ''}}>{{ strtoupper($keturunan->keturunan)}}</option>
+										@foreach ($keturunan as $keturunan)
+										<option value="{{ $baharu ? $keturunan->kod_keturunan : $keturunan->id }}" {{$butiranPelajar->kod_keturunan == $keturunan->id ? 'selected' : ''}}>{{ strtoupper($keturunan->keturunan)}}</option>
 										@endforeach
 									</select>
 									<!--end::Input-->
@@ -401,14 +311,14 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="agama" name="agama" class="form-select form-select-lg form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }} >
+									<select id="agama" name="agama" class="form-select form-select-lg form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ $dikunci ? 'disabled' : '' }} >
 										<option value="">Pilih</option>
 										@foreach ($agama as $agama)
 											<option value="{{$agama->id}}" {{$butiranPelajar->agama == $agama->id ? 'selected' : ''}}>{{ $agama->agama}}</option>
 										@endforeach
-										
+
 									</select>
-									
+
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -421,7 +331,7 @@
 							<label class="form-label">Alamat Tetap</label>
 							<!--end::Label-->
 							<!--begin::Input-->
-							<textarea id="alamat_tetap" name="alamat_tetap" class="form-control form-control-lg form-control-solid" rows="2" style="text-transform: uppercase;" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }} style="text-transform: uppercase;">{{$butiranPelajar->alamat_tetap_baru}}</textarea>
+							<textarea id="alamat_tetap" name="alamat_tetap" class="form-control form-control-lg form-control-solid" rows="2" style="text-transform: uppercase;" {{ $dikunci ? 'readonly' : '' }} style="text-transform: uppercase;">{{$butiranPelajar->alamat_tetap_baru}}</textarea>
 							<!--end::Input-->
 						</div>
 						<div class="row mb-10">
@@ -432,10 +342,10 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="hidden" class="form-control form-control-solid" placeholder="" id="alamat_negeri" name="alamat_negeri" value="{{$butiranPelajar->alamat_tetap_negeri}}" />
-									<select id="alamat_tetap_negeri" name="alamat_tetap_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>{{$butiranPelajar->alamat_tetap_baru}}>
+									<input type="hidden" class="form-control form-control-solid" placeholder="" id="alamat_negeri" @unless($baharu) name="alamat_negeri" @endunless value="{{$butiranPelajar->alamat_tetap_negeri}}" />
+									<select id="alamat_tetap_negeri" name="alamat_tetap_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 										<option value="">Pilih</option>
-										@foreach ($negeri as $negeritetap)	
+										@foreach ($negeri as $negeritetap)
 										<option value="{{$negeritetap->id}}" {{$butiranPelajar->alamat_tetap_negeri == $negeritetap->id ? 'selected' : ''}}>{{ $negeritetap->negeri}}</option>
 										@endforeach
 									</select>
@@ -451,12 +361,13 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="hidden" class="form-control form-control-solid" placeholder="" id="alamat_bandar" name="alamat_bandar" value="{{$butiranPelajar->alamat_tetap_bandar}}" />
-									<select id='alamat_tetap_bandar' name='alamat_tetap_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single" data-placeholder="Pilih"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
-										<option></option>
-										{{-- @foreach ($bandar as $bandartetap)	
-										<option value="{{$bandartetap->id}}" {{$butiranPelajar->alamat_tetap_bandar == $bandartetap->id ? 'selected' : ''}}>{{ $bandartetap->bandar}}</option>
-										@endforeach --}}
+									<input type="hidden" class="form-control form-control-solid" placeholder="" id="alamat_bandar" @unless($baharu) name="alamat_bandar" @endunless value="{{$butiranPelajar->alamat_tetap_bandar}}" />
+									<select id='alamat_tetap_bandar' name='alamat_tetap_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single" data-placeholder="Pilih"  data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
+										@if ($baharu && $butiranPelajar->alamat_tetap_bandar)
+											<option value="{{ $butiranPelajar->alamat_tetap_bandar }}">{{ $butiranPelajar->bandar_asal }}</option>
+										@else
+											<option></option>
+										@endif
 									</select>
 									<!--end::Input-->
 								</div>
@@ -470,7 +381,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="text" maxlength="5" class="form-control form-control-solid" id="alamat_tetap_poskod" name="alamat_tetap_poskod" placeholder="" value="{{$butiranPelajar->alamat_tetap_poskod}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="text" maxlength="5" class="form-control form-control-solid" id="alamat_tetap_poskod" name="alamat_tetap_poskod" placeholder="" value="{{$butiranPelajar->alamat_tetap_poskod}}" {{ $dikunci ? 'readonly' : '' }}/>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -486,7 +397,7 @@
 								<div class="col-12">
 									<!--begin::Input-->
 									<input type="hidden" class="form-control form-control-solid" placeholder="" id="parlimen_asal" name="parlimen_asal" value="{{$butiranPelajar->id_parlimen}}" />
-									<select id='parlimen' name='parlimen' class="form-select form-select-lg form-select-solid js-example-basic-single" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<select id='parlimen' name='parlimen' class="form-select form-select-lg form-select-solid js-example-basic-single" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 										<option></option>
 									</select>
 									<!--end::Input-->
@@ -501,7 +412,7 @@
 								<div class="col-12">
 									<!--begin::Input-->
 									<input type="hidden" class="form-control form-control-solid" placeholder="" id="dunn" name="dunn" value="{{$butiranPelajar->dun}}" />
-									<select id="dun" name="dun" class="form-select form-select-lg form-select-solid js-example-basic-single" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<select id="dun" name="dun" class="form-select form-select-lg form-select-solid js-example-basic-single" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 										<option></option>
 									</select>
 									<!--end::Input-->
@@ -521,7 +432,7 @@
 										<!--begin::Label-->
 										<div class="me-5">
 											<!--begin::Input-->
-											<input class="form-check-input" id="sama" name="sama" onclick="myFunction()" type="checkbox" value="1" @if(filled($butiranPelajar->alamat_surat_baru) && filled($butiranPelajar->alamat_tetap_baru) && $butiranPelajar->alamat_surat_baru === $butiranPelajar->alamat_tetap_baru) checked @endif />
+											<input class="form-check-input" id="sama" name="sama" type="checkbox" @disabled($dikunci) value="1" />
 											<!--end::Input-->
 											<!--begin::Label-->
 											<label class="form-label">Sama seperti Alamat Tetap</label>
@@ -533,7 +444,7 @@
 								</div>
 								<!--end::Input group-->
 								<!--begin::Input-->
-								<textarea id="alamat_surat_menyurat" name="alamat_surat_menyurat" class="form-control form-control-lg form-control-solid" rows="2" style="text-transform: uppercase;" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) && $butiranPelajar->alamat_surat_menyurat !== null ? 'readonly' : '' }}>{{$butiranPelajar->alamat_surat_baru}}</textarea>
+								<textarea id="alamat_surat_menyurat" name="alamat_surat_menyurat" class="form-control form-control-lg form-control-solid" rows="2" style="text-transform: uppercase;" {{ $dikunci ? 'readonly' : '' }}>{{$butiranPelajar->alamat_surat_baru}}</textarea>
 								<!--end::Input-->
 							</div>
 							<div class="row mb-10">
@@ -544,9 +455,9 @@
 									<!--begin::Input wrapper-->
 									<div class="col-12">
 										<!--begin::Input-->
-										<select id="alamat_surat_negeri" name="alamat_surat_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+										<select id="alamat_surat_negeri" name="alamat_surat_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 											<option value="">Pilih</option>
-											@foreach ($negeri as $negerisurat)	
+											@foreach ($negeri as $negerisurat)
 											<option value="{{$negerisurat->id}}" {{$butiranPelajar->alamat_surat_negeri == $negerisurat->id ? 'selected' : ''}}>{{ $negerisurat->negeri}}</option>
 											@endforeach
 										</select>
@@ -561,9 +472,9 @@
 									<!--begin::Input wrapper-->
 									<div class="col-12">
 										<!--begin::Input-->
-										<select id='alamat_surat_bandar' name='alamat_surat_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+										<select id='alamat_surat_bandar' name='alamat_surat_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 											<option value="">Pilih</option>
-											@foreach ($bandar as $bandarsurat)	
+											@foreach ($bandar as $bandarsurat)
 											<option value="{{$bandarsurat->id}}" {{$butiranPelajar->alamat_surat_bandar == $bandarsurat->id ? 'selected' : ''}}>{{ $bandarsurat->bandar}}</option>
 											@endforeach
 										</select>
@@ -578,7 +489,7 @@
 									<!--begin::Input wrapper-->
 									<div class="col-12">
 										<!--begin::Input-->
-										<input type="text" maxlength="5" class="form-control form-control-solid" id="alamat_surat_poskod" name="alamat_surat_poskod" placeholder="" value="{{$butiranPelajar->alamat_surat_poskod}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+										<input type="text" maxlength="5" class="form-control form-control-solid" id="alamat_surat_poskod" name="alamat_surat_poskod" placeholder="" value="{{$butiranPelajar->alamat_surat_poskod}}" {{ $dikunci ? 'readonly' : '' }}/>
 										<!--end::Input-->
 									</div>
 									<!--end::Input wrapper-->
@@ -593,7 +504,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="text" class="form-control form-control-solid" id="emel" name="emel" placeholder="" value="{{$butiranPelajar->emel}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="text" class="form-control form-control-solid" id="emel" name="emel" placeholder="" value="{{$butiranPelajar->emel}}" {{ $dikunci ? 'readonly' : '' }}/>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -605,7 +516,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="text" maxlength="12" class="form-control form-control-solid" id="tel_bimbit" name="tel_bimbit" placeholder="" value="{{str_replace('-', '', $butiranPelajar->tel_bimbit_baru)}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="text" maxlength="12" class="form-control form-control-solid" id="tel_bimbit" name="tel_bimbit" placeholder="" value="{{str_replace('-', '', $butiranPelajar->tel_bimbit_baru)}}" {{ $dikunci ? 'readonly' : '' }}/>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -618,7 +529,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="text" maxlength="12" class="form-control form-control-solid" id="tel_rumah" name="tel_rumah" placeholder="" value="{{str_replace('-', '', $butiranPelajar->tel_rumah_baru)}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="text" maxlength="12" class="form-control form-control-solid" id="tel_rumah" name="tel_rumah" placeholder="" value="{{str_replace('-', '', $butiranPelajar->tel_rumah_baru)}}" {{ $dikunci ? 'readonly' : '' }}/>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -634,7 +545,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="status_pekerjaan" name="status_pekerjaan" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<select id="status_pekerjaan" name="status_pekerjaan" @if($baharu) required @endif class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ $dikunci ? 'disabled' : '' }}>
 										<option></option>
 										<option value="TIDAK BEKERJA" {{$butiranPelajar->status_pekerjaan_baru == "TIDAK BEKERJA" ? 'selected' : ''}}>TIDAK BEKERJA</option>
 										<option value="BEKERJA" {{$butiranPelajar->status_pekerjaan_baru == "BEKERJA" ? 'selected' : ''}}>BEKERJA</option>
@@ -651,7 +562,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="text" class="form-control form-control-solid" id="pekerjaan" name="pekerjaan" placeholder="" value="{{$butiranPelajar->pekerjaan_baru}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="text" class="form-control form-control-solid" id="pekerjaan" name="pekerjaan" placeholder="" value="{{$butiranPelajar->pekerjaan_baru}}" {{ $dikunci ? 'readonly' : '' }}/>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -664,7 +575,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="number" class="form-control form-control-solid" id="pendapatan" name="pendapatan" placeholder="" value="{{$butiranPelajar->pendapatan_baru}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="number" class="form-control form-control-solid" id="pendapatan" name="pendapatan" placeholder="" value="{{$butiranPelajar->pendapatan_baru}}" {{ $dikunci ? 'readonly' : '' }}/>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -673,11 +584,11 @@
 						<!--end::Input group-->
 						<!--end::Input group-->
 						<div class="row mb-10">
-							
+
 							<div class="separator my-14"></div>
-							<div class="pb-10 pb-lg-15">
+							<div class="pb-10 pb-lg-15 section-heading">
 								<!--begin::Title-->
-								<h2 class="fw-bold text-dark">Maklumat Sistem Maklumat Orang Kurang Upaya (SMOKU)</h2>
+								<h2 class="fw-bold text-dark"><i class="fas fa-wheelchair me-3" aria-hidden="true"></i>Maklumat Sistem Maklumat Orang Kurang Upaya (SMOKU)</h2>
 								<!--end::Title-->
 								<!--begin::Notice-->
 								<div class="text-muted fw-semibold fs-6">Jabatan Kebajikan Malaysia</div>
@@ -715,9 +626,9 @@
 							<!--end::Input group-->
 							<!--begin::Input group-->
 							<div class="separator my-14"></div>
-							<div class="pb-10 pb-lg-15">
+							<div class="pb-10 pb-lg-15 section-heading">
 								<!--begin::Title-->
-								<h2 class="fw-bold text-dark">Maklumat Perbankan</h2>
+								<h2 class="fw-bold text-dark"><i class="fas fa-university me-3" aria-hidden="true"></i>Maklumat Perbankan</h2>
 								<!--end::Title-->
 								<!--begin::Notice-->
 								<div class="text-muted fw-semibold fs-6">Bank Islam</div>
@@ -738,7 +649,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="text" class="form-control form-control-solid" maxlength="14" id="no_akaun_bank" name="no_akaun_bank" placeholder="" value="{{ $butiranPelajar->no_akaun_bank }}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="text" class="form-control form-control-solid" maxlength="14" id="no_akaun_bank" name="no_akaun_bank" placeholder="" value="{{ $butiranPelajar->no_akaun_bank }}" {{ $dikunci ? 'readonly' : '' }}/>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -752,13 +663,13 @@
 
 				<!--begin::Step 2-->
 				<div data-kt-stepper-element="content">
-				@csrf	
+				@csrf
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Maklumat Ibu Bapa / Penjaga</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-users me-3" aria-hidden="true"></i>Maklumat Ibu Bapa / Penjaga</h2>
 							<!--end::Title-->
 							<!--begin::Notice-->
 							<div class="text-muted fw-semibold fs-6">Profil Ibu Bapa / Penjaga</div>
@@ -771,7 +682,7 @@
 							<label class="form-label mb-3">Nama</label>
 							<!--end::Label-->
 							<!--begin::Input-->
-							<input type="text" class="form-control form-control-lg form-control-solid" id="nama_waris" name="nama_waris" style="text-transform: uppercase;" placeholder="" value="{{strtoupper($butiranPelajar->nama_waris)}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+							<input type="text" class="form-control form-control-lg form-control-solid" id="nama_waris" name="nama_waris" style="text-transform: uppercase;" placeholder="" value="{{strtoupper($butiranPelajar->nama_waris)}}" {{ $dikunci ? 'readonly' : '' }}/>
 							<!--end::Input-->
 						</div>
 						<div class="row mb-10">
@@ -784,7 +695,7 @@
 								<div class="row fv-row">
 									<!--begin::Col-->
 									<div class="col-12">
-										<input type="text" class="form-control form-control-lg form-control-solid" maxlength="12" id="no_kp_waris" name="no_kp_waris" placeholder="" value="{{$butiranPelajar->no_kp_waris}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+										<input type="text" class="form-control form-control-lg form-control-solid" maxlength="12" id="no_kp_waris" name="no_kp_waris" placeholder="" value="{{$butiranPelajar->no_kp_waris}}" {{ $dikunci ? 'readonly' : '' }}/>
 									</div>
 									<!--end::Col-->
 								</div>
@@ -798,7 +709,7 @@
 								<div class="row fv-row">
 									<!--begin::Col-->
 									<div class="col-12">
-										<input type="text" maxlength="9" class="form-control form-control-lg form-control-solid" id="no_pasport_waris" name="no_pasport_waris" placeholder="" value="{{$butiranPelajar->no_pasport_waris}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+										<input type="text" maxlength="9" class="form-control form-control-lg form-control-solid" id="no_pasport_waris" name="no_pasport_waris" placeholder="" value="{{$butiranPelajar->no_pasport_waris}}" {{ $dikunci ? 'readonly' : '' }}/>
 									</div>
 									<!--end::Col-->
 								</div>
@@ -809,7 +720,8 @@
 							<!--begin::Label-->
 							<div class="col-md-6 fv-row">
 								<label class="form-label mb-6">Hubungan</label>
-								<select id="hubungan_waris" name="hubungan_waris" class="form-select form-select-lg form-select-solid hubungan_waris" data-control="select2" data-placeholder="Pilih" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+								<select id="hubungan_waris" name="hubungan_waris" class="form-select form-select-lg form-select-solid hubungan_waris" data-control="select2" data-placeholder="Pilih" {{ $dikunci ? 'disabled' : '' }}>
+								@if ($baharu) <option></option> @endif
 									@foreach ($hubungan as $hubungan)
 										<option value="{{$hubungan->kod_hubungan}}" {{$butiranPelajar->hubungan_waris == $hubungan->kod_hubungan ? 'selected' : ''}}>{{ $hubungan->hubungan}}</option>
 									@endforeach
@@ -820,10 +732,10 @@
 								<label class="form-label mb-6">No. Tel Bimbit</label>
 								<!--end::Label-->
 								<!--begin::Input-->
-								<input type="text" maxlength="12" class="form-control form-control-solid" id="tel_bimbit_waris" name="tel_bimbit_waris" placeholder="" value="{{str_replace('-', '', $butiranPelajar->tel_bimbit_waris)}}"  {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+								<input type="text" maxlength="12" class="form-control form-control-solid" id="tel_bimbit_waris" name="tel_bimbit_waris" placeholder="" value="{{str_replace('-', '', $butiranPelajar->tel_bimbit_waris)}}"  {{ $dikunci ? 'readonly' : '' }}/>
 								<!--end::Input-->
 							</div>
-							
+
 						</div>
 						<!--end::Input group-->
 						<div class="row mb-10" id="div_waris_lain">
@@ -832,10 +744,10 @@
 								<label class="form-label mb-6">(Jika Lain-lain) Sila Nyatakan:</label>
 								<!--end::Label-->
 								<!--begin::Input-->
-								<input type="text" class="form-control form-control-lg form-control-solid" id="hubungan_lain_waris" name="hubungan_lain_waris" placeholder="" value="{{$butiranPelajar->hubungan_lain_waris}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
-								<!--end::Input-->													
+								<input type="text" class="form-control form-control-lg form-control-solid" id="hubungan_lain_waris" name="hubungan_lain_waris" placeholder="" value="{{$butiranPelajar->hubungan_lain_waris}}" {{ $dikunci ? 'readonly' : '' }}/>
+								<!--end::Input-->
 							</div>
-							
+
 						</div>
 						<!--begin::Input group-->
 						<div class="fv-row mb-10">
@@ -849,7 +761,7 @@
 									<!--begin::Label-->
 									<div class="me-5">
 										<!--begin::Input-->
-										<input class="form-check-input" id="sama_waris" name="sama_waris" onclick="alamatWaris()" type="checkbox" value="1" @if($butiranPelajar->alamat_waris == $butiranPelajar->alamat_tetap_baru) checked @endif/>
+										<input class="form-check-input" id="sama_waris" name="sama_waris" type="checkbox" @disabled($dikunci) value="1"/>
 										<!--end::Input-->
 										<!--begin::Label-->
 										<label class="form-label">Sama seperti Alamat Tetap Pelajar</label>
@@ -861,7 +773,7 @@
 							</div>
 							<!--end::Input group-->
 							<!--begin::Input-->
-							<textarea id="alamat_waris" name="alamat_waris" class="form-control form-control-lg form-control-solid" rows="2" style="text-transform: uppercase;" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}>{{$butiranPelajar->alamat_waris}}</textarea>
+							<textarea id="alamat_waris" name="alamat_waris" class="form-control form-control-lg form-control-solid" rows="2" style="text-transform: uppercase;" {{ $dikunci ? 'readonly' : '' }}>{{$butiranPelajar->alamat_waris}}</textarea>
 							<!--end::Input-->
 						</div>
 						<div class="row mb-10">
@@ -873,7 +785,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="alamat_negeri_waris" name="alamat_negeri_waris" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<select id="alamat_negeri_waris" name="alamat_negeri_waris" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 										<option value="">Pilih</option>
 										@foreach ($negeri as $negeri)
 										<option value="{{$negeri->id}}" {{$butiranPelajar->alamat_negeri_waris == $negeri->id ? 'selected' : ''}}>{{ $negeri->negeri}}</option>
@@ -890,7 +802,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id='alamat_bandar_waris' name='alamat_bandar_waris' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<select id='alamat_bandar_waris' name='alamat_bandar_waris' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 										<option value="">Pilih</option>
 										@foreach ($bandar as $bandar)
 										<option value="{{$bandar->id}}" {{$butiranPelajar->alamat_bandar_waris == $bandar->id ? 'selected' : ''}}>{{ $bandar->bandar}}</option>
@@ -907,14 +819,14 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="text" maxlength="5" class="form-control form-control-solid" id="alamat_poskod_waris" name="alamat_poskod_waris" placeholder="" value="{{$butiranPelajar->alamat_poskod_waris}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="text" maxlength="5" class="form-control form-control-solid" id="alamat_poskod_waris" name="alamat_poskod_waris" placeholder="" value="{{$butiranPelajar->alamat_poskod_waris}}" {{ $dikunci ? 'readonly' : '' }}/>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
 							</div>
 						</div>
 						<!--end::Input group-->
-						
+
 						<div class="row mb-10">
 							<div class="col-md-6 fv-row">
 								<!--begin::Label-->
@@ -923,7 +835,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="text" class="form-control form-control-solid" id="pekerjaan_waris" name="pekerjaan_waris" placeholder="" value="{{$butiranPelajar->pekerjaan_waris}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="text" class="form-control form-control-solid" id="pekerjaan_waris" name="pekerjaan_waris" placeholder="" value="{{$butiranPelajar->pekerjaan_waris}}" {{ $dikunci ? 'readonly' : '' }}/>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -940,7 +852,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<input type="number" class="form-control form-control-solid" id="pendapatan_waris" name="pendapatan_waris" placeholder="RM" value="{{$butiranPelajar->pendapatan_waris}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="number" class="form-control form-control-solid" id="pendapatan_waris" name="pendapatan_waris" placeholder="RM" value="{{$butiranPelajar->pendapatan_waris}}" {{ $dikunci ? 'readonly' : '' }}/>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -954,13 +866,13 @@
 
 				<!--begin::Step 3-->
 				<div data-kt-stepper-element="content">
-				@csrf		
+				@csrf
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Maklumat Akademik</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-graduation-cap me-3" aria-hidden="true"></i>Maklumat Akademik</h2>
 							<!--end::Title-->
 							<!--begin::Notice-->
 							<div class="text-muted fw-semibold fs-6">Profil Akademik</div>
@@ -974,7 +886,7 @@
 								<span class="">Nama Pusat Pengajian</span>
 							</label>
 							<!--end::Label-->
-							<select id="id_institusi" name="id_institusi" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" data-placeholder="Pilih"  {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+							<select id="id_institusi" name="id_institusi" class="form-select form-select-solid js-example-basic-single" @if($baharu) required @endif data-control="select2" data-hide-search="true" data-placeholder="Pilih"  {{ $dikunci ? 'disabled' : '' }}>
 								@foreach ($infoipt as $institusi)
 								<option value="{{$institusi->id_institusi}}" {{$butiranPelajar->id_institusi == $institusi->id_institusi ? 'selected' : ''}}>{{ strtoupper($institusi->nama_institusi)}}</option>
 								@endforeach
@@ -986,10 +898,10 @@
 								<!--begin::Label-->
 								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
 									<span class="">No Pendaftaran Pelajar</span>
-									
+
 								</label>
 								<!--end::Label-->
-								<input type="text" class="form-control form-control-solid" placeholder="" id="no_pendaftaran_pelajar" name="no_pendaftaran_pelajar" value="{{$butiranPelajar->no_pendaftaran_pelajar}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+								<input type="text" class="form-control form-control-solid" placeholder="" id="no_pendaftaran_pelajar" name="no_pendaftaran_pelajar" value="{{$butiranPelajar->no_pendaftaran_pelajar}}" {{ $dikunci ? 'readonly' : '' }}/>
 							</div>
 							<!--begin::Col-->
 							<div class="col-md-6 fv-row">
@@ -999,8 +911,8 @@
 								<!--begin::Row-->
 								<div class="row fv-row">
 									<!--begin::Input wrapper-->
-									<input type="hidden" class="form-control form-control-solid" placeholder="" id="peringkat" name="peringkat" value="{{$butiranPelajar->peringkat_pengajian}}"  {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}/>
-									<select id="peringkat_pengajian" name="peringkat_pengajian" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<input type="hidden" class="form-control form-control-solid" placeholder="" id="peringkat" name="peringkat" value="{{$butiranPelajar->peringkat_pengajian}}"  {{ $dikunci ? 'disabled' : '' }}/>
+									<select id="peringkat_pengajian" name="peringkat_pengajian" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ $dikunci ? 'disabled' : '' }}>
 										<option value="">Pilih</option>
 									</select>
 									<!--end::Input wrapper-->
@@ -1017,8 +929,8 @@
 								<span class="">Nama Kursus</span>
 							</label>
 							<!--end::Label-->
-							<input type="hidden" class="form-control form-control-solid" placeholder="" id="nama_kursus_asal" name="nama_kursus_asal" value="{{$butiranPelajar->nama_kursus}}"  {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}/>
-							<select id="nama_kursus" name="nama_kursus" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+							<input type="hidden" class="form-control form-control-solid" placeholder="" id="nama_kursus_asal" name="nama_kursus_asal" value="{{$butiranPelajar->nama_kursus}}"  {{ $dikunci ? 'disabled' : '' }}/>
+							<select id="nama_kursus" name="nama_kursus" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ $dikunci ? 'disabled' : '' }}>
 								<option value="">Pilih</option>
 							</select>
 						</div>
@@ -1030,7 +942,7 @@
 								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">Tempoh Pengajian (Tahun)</label>
 								<!--end::Label-->
 									<!--begin::Input wrapper-->
-									<select id="tempoh_pengajian" name="tempoh_pengajian" onchange=dateCheck() class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" required {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<select id="tempoh_pengajian" name="tempoh_pengajian" onchange=dateCheck() class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" required {{ $dikunci ? 'disabled' : '' }}>
 										<option></option>
 										@if(empty($butiranPelajar->tempoh_pengajian))
 											@for($i = 1; $i <= 4; $i += 0.5)
@@ -1056,7 +968,8 @@
 								<!--begin::Row-->
 								<div class="row fv-row">
 									<!--begin::Input wrapper-->
-										<select id="bil_bulan_per_sem" name="bil_bulan_per_sem" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+										<select id="bil_bulan_per_sem" name="bil_bulan_per_sem" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
+										@if ($baharu) <option></option> @endif
 											<option value="4" {{$butiranPelajar->bil_bulan_per_sem == "4" ? 'selected' : ''}}>4</option>
 											<option value="6" {{$butiranPelajar->bil_bulan_per_sem == "6" ? 'selected' : ''}}>6</option>
 										</select>
@@ -1078,7 +991,7 @@
 								</label>
 								<!--end::Label-->
 									<!--begin::Input wrapper-->
-									<select id="sesi" name="sesi" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<select id="sesi" name="sesi" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 										<option></option>
 										@if(empty($butiranPelajar->sesi))
 											@php
@@ -1091,9 +1004,9 @@
 												<option value="{{ $sesi }}">{{ $sesi }}</option>
 											@endfor
 										@else
-											
+
 											<option value="{{ $butiranPelajar->sesi }}" selected>{{ $butiranPelajar->sesi }}</option>
-												
+
 										@endif
 									</select>
 									<!--end::Input wrapper-->
@@ -1105,7 +1018,7 @@
 								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">Mod Pengajian</label>
 								<!--end::Label-->
 								<!--begin::Input wrapper-->
-								<select name="mod" id="mod" class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+								<select name="mod" id="mod" class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 									<option></option>
 									@foreach ($mod as $mod)
 										<option value="{{$mod->kod_mod}}" {{$butiranPelajar->mod == $mod->kod_mod ? 'selected' : ''}}>{{ $mod->mod}}</option>
@@ -1116,7 +1029,7 @@
 							<!--end::Col-->
 						</div>
 						<!--end::Input group-->
-						
+
 						<!--begin::Input group-->
 						<div class="row mb-10">
 							<!--begin::Col-->
@@ -1130,7 +1043,7 @@
 								</label>
 								<!--end::Label-->
 								<!--begin::Input wrapper-->
-								<input type="date" class="form-control form-control-solid" placeholder="" id="tarikh_mula" name="tarikh_mula" onchange=dateCheck() value="{{$butiranPelajar->tarikh_mula}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+								<input type="date" class="form-control form-control-solid" placeholder="" id="tarikh_mula" name="tarikh_mula" onchange=dateCheck() value="{{$butiranPelajar->tarikh_mula}}" {{ $dikunci ? 'readonly' : '' }}/>
 								<!--end::Input wrapper-->
 							</div>
 							<!--end::Col-->
@@ -1145,7 +1058,7 @@
 								</label>
 								<!--end::Label-->
 								<!--begin::Input wrapper-->
-									<input type="date" class="form-control form-control-solid" placeholder="" id="tarikh_tamat" name="tarikh_tamat" value="{{$butiranPelajar->tarikh_tamat}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+									<input type="date" class="form-control form-control-solid" placeholder="" id="tarikh_tamat" name="tarikh_tamat" value="{{$butiranPelajar->tarikh_tamat}}" {{ $dikunci ? 'readonly' : '' }}/>
 								<!--end::Input wrapper-->
 							</div>
 							<!--end::Col-->
@@ -1161,7 +1074,7 @@
 								<!--begin::Row-->
 								<div class="row fv-row">
 									<!--begin::Input wrapper-->
-										<select id="sem_semasa" name="sem_semasa" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+										<select id="sem_semasa" name="sem_semasa" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 											<option></option>
 											@if(empty($butiranPelajar->sem_semasa))
 												@for($i = 1; $i <= 12; $i++)
@@ -1202,7 +1115,7 @@
 								<!--begin::Row-->
 								<div class="row fv-row">
 									<!--begin::Input wrapper-->
-										<select id="sumber_biaya" name="sumber_biaya" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+										<select id="sumber_biaya" name="sumber_biaya" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 											<option></option>
 											@foreach ($biaya as $biaya)
 											<option value="{{$biaya->id}}" {{$butiranPelajar->sumber_biaya == $biaya->id ? 'selected' : ''}}>{{ $biaya->biaya}}</option>
@@ -1219,7 +1132,7 @@
 								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">(Jika Lain-lain) Sila Nyatakan:</label>
 								<!--end::Label-->
 								<!--begin::Input wrapper-->
-								<input type="text" class="form-control form-control-solid" placeholder="" id="sumber_lain" name="sumber_lain" value="{{$butiranPelajar->sumber_lain}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+								<input type="text" class="form-control form-control-solid" placeholder="" id="sumber_lain" name="sumber_lain" value="{{$butiranPelajar->sumber_lain}}" {{ $dikunci ? 'readonly' : '' }}/>
 								<!--end::Input wrapper-->
 							</div>
 							<!--end::Col-->
@@ -1231,9 +1144,9 @@
 								<!--begin::Label-->
 								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
 									<span class="">Nama Penaja</span>
-								</label>															
+								</label>
 								<!--end::Label-->
-								<select id="nama_penaja" name="nama_penaja" class="form-select form-select-solid js-example-basic-single" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+								<select id="nama_penaja" name="nama_penaja" class="form-select form-select-solid js-example-basic-single" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ $dikunci ? 'disabled' : '' }}>
 									<option value="">Pilih</option>
 									@foreach ($penaja as $penaja)
 									<option value="{{$penaja->id}}" {{$butiranPelajar->nama_penaja == $penaja->id ? 'selected' : ''}}>{{ $penaja->penaja}}</option>
@@ -1246,13 +1159,13 @@
 								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">(Jika Lain-lain) Sila Nyatakan:</label>
 								<!--end::Label-->
 								<!--begin::Input wrapper-->
-								<input type="text" class="form-control form-control-solid" placeholder="" id="penaja_lain" name="penaja_lain" value="{{$butiranPelajar->penaja_lain}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+								<input type="text" class="form-control form-control-solid" placeholder="" id="penaja_lain" name="penaja_lain" value="{{$butiranPelajar->penaja_lain}}" {{ $dikunci ? 'readonly' : '' }}/>
 								<!--end::Input wrapper-->
 							</div>
 							<!--end::Col-->
 						</div>
 						<!--end::Input group-->
-						
+
 					</div>
 					<!--end::Wrapper-->
 				</div>
@@ -1264,9 +1177,9 @@
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Maklumat Tuntutan</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-wallet me-3" aria-hidden="true"></i>Maklumat Tuntutan</h2>
 							<!--end::Title-->
 							<!--begin::Notice-->
 							<div class="text-muted fw-semibold fs-6">Tuntutan</div>
@@ -1289,7 +1202,7 @@
 								<br>
 								<br>
 								<div class="col-6">
-									<input class="form-check-input" type="checkbox" value="1" id="yuran"  name="yuran" onclick="return false" checked/>
+									<input class="form-check-input" type="checkbox" @disabled($dikunci) value="1" id="yuran"  name="yuran" onclick="return false" checked/>
 									<label class="fs-6 fw-semibold form-label">
 										Yuran
 									</label>
@@ -1299,7 +1212,7 @@
 									<!--begin::Input-->
 									<div class="d-flex">
 										<span class="input-group-text">RM</span>
-										<input type="number" class="form-control form-control-solid" id="amaun_yuran" name="amaun_yuran" step="0.01" inputmode="decimal" onchange="select1()" placeholder="" value="{{$butiranPelajar->amaun_yuran}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
+										<input type="number" class="form-control form-control-solid" id="amaun_yuran" name="amaun_yuran" step="0.01" inputmode="decimal" onchange="select1()" placeholder="" value="{{$butiranPelajar->amaun_yuran}}" {{ $dikunci ? 'readonly' : '' }}/>
 									</div>
 									<!--end::Input-->
 								</div>
@@ -1309,7 +1222,7 @@
 								<br>
 								<br>
 								<div class="col-6">
-									<input class="form-check-input" type="checkbox" value="1" id="wang_saku"  name="wang_saku" onclick="return false" checked/>
+									<input class="form-check-input" type="checkbox" @disabled($dikunci) value="1" id="wang_saku"  name="wang_saku" onclick="return false" checked/>
 									<label class="fs-6 fw-semibold form-label">
 										Elaun Wang Saku
 									</label>
@@ -1332,8 +1245,8 @@
 									{{-- <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-6">Tidak memenuhi syarat untuk memohon. Sila rujuk syarat-syarat kelayakan di pautan: #letak link web</label> --}}
 									{{-- <img src="/assets/contoh/pembiayaan.jpeg" alt="pembiayaan" width="500" height="350"> --}}
 									<div class="alert alert-danger" style="color:black; text-align: center;">
-										Tidak memenuhi syarat untuk memohon. 
-										Sila rujuk syarat-syarat kelayakan di pautan: 
+										Tidak memenuhi syarat untuk memohon.
+										Sila rujuk syarat-syarat kelayakan di pautan:
 										<a href="https://bkoku.mohe.gov.my/#syarat_bkoku" target="_blank">Maklumat Pembiayaan</a>
 									</div>
 
@@ -1349,48 +1262,57 @@
 				<div data-kt-stepper-element="content">
 				@csrf
 					<!--begin::Wrapper-->
-					<div class="w-100">
+					<div class="w-100 sispo-docs">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="section-heading mb-8">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Dokumen</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-file-alt me-3" aria-hidden="true"></i>Dokumen</h2>
 							<!--end::Title-->
 							<!--begin::Notice-->
-							<div class="text-muted fw-semibold fs-6">Senarai Dokumen</div>
-							{{-- Resit/Invois disembunyikan buat sementara. --}}
+
+							@php
+								$dokumenDeraf = $baharu || ((int) $permohonan->status === 1 && !$permohonan->data_migrate);
+							@endphp
+							@if ($dokumenDeraf)
+								<div class="doc-note mt-4">
+									<i class="fas fa-info-circle" aria-hidden="true"></i>
+									<span>Tekan <strong>Teruskan</strong> untuk menyimpan dokumen dalam draf. Untuk menggantikan dokumen, pilih <strong>Tukar fail</strong> dan tekan <strong>Teruskan</strong> semula.</span>
+								</div>
+								<div id="status-dokumen" role="status" class="fw-semibold mt-2"></div>
+							@endif
 							<!--end::Notice-->
 						</div>
 						<!--end::Heading-->
 						@php
-							$saringan = DB::table('permohonan_saringan')->where('permohonan_id', $permohonan->id)->orderBy('id', 'DESC')->value('catatan_salinan_dokumen');
-							$saring_bank = Str::contains($saringan, 'Ralat pada penyata bank');
-							$saring_surat = Str::contains($saringan, 'Ralat pada surat tawaran');
-							$saring_resit = Str::contains($saringan, 'Ralat pada resit');
-
-							//user migrate
-							// $user = DB::table('users')->where('no_kp', Auth::user()->no_kp)->first();
-							
-						@endphp
+								$dikembalikan = !$dokumenDeraf && (int) $permohonan->status === 5;
+								$paparTukarFail = $dikembalikan && filled($saringan);
+								$failDitegur = [
+									1 => Str::contains($saringan ?? '', 'Ralat pada penyata bank') ? 'akaunBank' : null,
+									2 => Str::contains($saringan ?? '', 'Ralat pada surat tawaran') ? 'suratTawaran' : null,
+									5 => Str::contains($saringan ?? '', 'Ralat pada akuan pendapatan', true) ? 'akuanPendapatan' : null,
+								];
+							@endphp
 						<!--begin::Table-->
-						<table class="table table-row-dashed fs-6 gy-5">
+						<div class="doc-grid">
+						<table class="table fs-6{{ $dokumenDeraf ? ' doc-draft' : '' }}" aria-label="Senarai dokumen">
 							<thead>
 								<tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
-									<th class="min-w-100px">Nama</th>
-									<th class="min-w-100px">Dokumen</th>
-									@if($butiranPelajar->status == 5 && $saringan !=null)
-									<th class="min-w-100px"></th>
+									<th scope="col">Nama dokumen</th>
+									<th scope="col">{{ $paparTukarFail ? 'Tukar fail' : 'Fail' }}</th>
+									@if ($paparTukarFail)
+									<th scope="col">Fail tersimpan</th>
 									@endif
-									<th class="w-110px">Catatan</th>
+									<th scope="col">Catatan</th>
 								</tr>
 							</thead>
 							<tbody class="fw-semibold text-gray-600">
-								@if (!$dokumen->isEmpty() && ($dokumen->count() >= 3) || ( $dokumen->count() >= 2))
+								@if ($dikembalikan || (!$dokumenDeraf && $dokumen->count() >= 2))
 									@foreach($dokumen as $dok)
 										@if(in_array($dok->id_dokumen, ['3', '4']))
 											@continue
 										@endif
 										<tr>
-											<td class="text-gray-800">
+											<td class="text-gray-800"><i class="fas fa-file-alt doc-type" aria-hidden="true"></i>
 												@if($dok->id_dokumen == '1')
 													Salinan Penyata Bank
 												@elseif($dok->id_dokumen == '2')
@@ -1401,91 +1323,93 @@
 													Dokumen Tambahan
 												@endif
 											</td>
-											@if($dok->id_dokumen == '1' || $dok->id_dokumen == '2' || $dok->id_dokumen == '5')
-												@if($butiranPelajar->status == 5 && $saringan !=null)
-													@php
-													$id = ''; // Initialize $id variable
-													@endphp
-											
-													@if($dok->id_dokumen == '1')
-														@php
-															$id='akaunBank';
-														@endphp
-													@elseif($dok->id_dokumen == '2')
-														@php
-															$id='suratTawaran';
-														@endphp
-													@elseif($dok->id_dokumen == '5')
-														@php
-															$id='akuanPendapatan';
-														@endphp
-													@endif
-													@if($id == 'akaunBank' && $saring_bank)
-														<td class="fv-row"><input type="file" class="form-control form-control-sm" id="{{$id}}" name="{{$id}}"/></td>
-													@elseif($id == 'suratTawaran' && $saring_surat)
-														<td class="fv-row"><input type="file" class="form-control form-control-sm" id="{{$id}}" name="{{$id}}"/></td>
-													@elseif($id == 'akuanPendapatan')
-														<td class="fv-row"><input type="file" class="form-control form-control-sm" id="{{$id}}" name="{{$id}}"/></td>
+											@if ($paparTukarFail)
+												@php
+													$id = $failDitegur[$dok->id_dokumen] ?? null;
+												@endphp
+												<td class="fv-row">
+													@if ($id)
+														<input type="file" class="form-control form-control-sm" id="{{ $id }}" name="{{ $id }}">
 													@else
-														<td class="fv-row"></td>
+														&mdash;
 													@endif
-												@endif
-												<td><a href="/assets/dokumen/permohonan/{{ $dok->dokumen }}" target="_blank">{{ $dok->dokumen }}</a></td>
-												<td><textarea type="text" class="form-control form-control-sm" id="catatan" rows="1" name="catatan" readonly>{{ $dok->catatan }}</textarea></td>
-												
-											@else
-												<td><a href="/assets/dokumen/permohonan/{{ $dok->dokumen }}" target="_blank">{{ $dok->dokumen }}</a></td>
-												<td><textarea type="text" class="form-control form-control-sm" id="catatan" rows="1" name="catatan" readonly>{{ $dok->catatan }}</textarea></td>
+												</td>
 											@endif
+											<td>
+												<a class="doc-link" href="/assets/dokumen/permohonan/{{ $dok->dokumen }}" target="_blank" rel="noopener">
+													<i class="fas fa-eye" aria-hidden="true"></i> Lihat Dokumen
+												</a>
+											</td>
+											<td><textarea type="text" class="form-control form-control-sm" id="catatan" rows="1" name="catatan" readonly>{{ $dok->catatan }}</textarea></td>
 										</tr>
-									@endforeach	
-								@elseif ($dokumen->isEmpty() && $permohonan->data_migrate == 1)
+									@endforeach
+								@elseif (!$baharu && $dokumen->isEmpty() && $permohonan->data_migrate == 1)
 									<tr>
-										<td class="text-gray-800">Salinan Penyata Bank&nbsp;<a href="/assets/contoh/penyata_bank.pdf" target="_blank" data-bs-toggle="tooltip" title="Papar contoh"><i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i></a></td>
+										<td class="text-gray-800"><i class="fas fa-file-alt doc-type" aria-hidden="true"></i>Salinan Penyata Bank&nbsp;<a href="/assets/contoh/penyata_bank.pdf" target="_blank" data-bs-toggle="tooltip" title="Papar contoh" aria-label="Papar contoh"><i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i></a></td>
 										<td class="fv-row">N/A</td>
-										<td><textarea type="text" class="form-control form-control-sm" id="nota_akaunBank" rows="1" name="nota_akaunBank"></textarea></td>
+										<td><textarea @readonly($dikunci) type="text" class="form-control form-control-sm" id="nota_akaunBank" rows="1" name="nota_akaunBank"></textarea></td>
 									</tr>
 									<tr>
-										<td class="text-gray-800">Salinan Surat Tawaran Pengajian&nbsp;<a href="/assets/contoh/tawaran.pdf" target="_blank" data-bs-toggle="tooltip" title="Papar contoh"><i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i></a></td>
+										<td class="text-gray-800"><i class="fas fa-file-alt doc-type" aria-hidden="true"></i>Salinan Surat Tawaran Pengajian&nbsp;<a href="/assets/contoh/tawaran.pdf" target="_blank" data-bs-toggle="tooltip" title="Papar contoh" aria-label="Papar contoh"><i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i></a></td>
 										<td class="fv-row">N/A</td>
-										<td><textarea type="text" class="form-control form-control-sm" id="nota_suratTawaran" rows="1" name="nota_suratTawaran"></textarea></td>
+										<td><textarea @readonly($dikunci) type="text" class="form-control form-control-sm" id="nota_suratTawaran" rows="1" name="nota_suratTawaran"></textarea></td>
 									</tr>
 									<tr>
-										<td class="text-gray-800">Akuan Pendapatan</td>
+										<td class="text-gray-800"><i class="fas fa-file-alt doc-type" aria-hidden="true"></i>Akuan Pendapatan</td>
 										<td class="fv-row">N/A</td>
-										<td><textarea type="text" class="form-control form-control-sm" id="nota_akuanPendapatan" rows="1" name="nota_akuanPendapatan"></textarea></td>
+										<td><textarea @readonly($dikunci) type="text" class="form-control form-control-sm" id="nota_akuanPendapatan" rows="1" name="nota_akuanPendapatan"></textarea></td>
 									</tr>
 									<tr style="display: none;">
-										<td class="text-gray-800">Salinan Resit/Invois&nbsp;<a href="/assets/contoh/invois.pdf" target="_blank" data-bs-toggle="tooltip" title="Papar contoh"><i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i></a></td>
+										<td class="text-gray-800"><i class="fas fa-file-alt doc-type" aria-hidden="true"></i>Salinan Resit/Invois&nbsp;<a href="/assets/contoh/invois.pdf" target="_blank" data-bs-toggle="tooltip" title="Papar contoh" aria-label="Papar contoh"><i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i></a></td>
 										<td class="fv-row">N/A</td>
-										<td><textarea type="text" class="form-control form-control-sm" id="nota_invoisResit" rows="1" name="nota_invoisResit"></textarea></td>
+										<td><textarea @readonly($dikunci) type="text" class="form-control form-control-sm" id="nota_invoisResit" rows="1" name="nota_invoisResit"></textarea></td>
 									</tr>
 								@else
-									<tr>
-										<td class="text-gray-800">Salinan Penyata Bank&nbsp;<a href="/assets/contoh/penyata_bank.pdf" target="_blank" data-bs-toggle="tooltip" title="Papar contoh"><i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i></a></td>
-										<td class="fv-row"><input type="file" class="form-control form-control-sm" id="akaunBank" name="akaunBank"/></td>
-										<td><textarea type="text" class="form-control form-control-sm" id="nota_akaunBank" rows="1" name="nota_akaunBank"></textarea></td>
-									</tr>
-									<tr>
-										<td class="text-gray-800">Salinan Surat Tawaran Pengajian&nbsp;<a href="/assets/contoh/tawaran.pdf" target="_blank" data-bs-toggle="tooltip" title="Papar contoh"><i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i></a></td>
-										<td class="fv-row"><input type="file" class="form-control form-control-sm" id="suratTawaran" name="suratTawaran"/></td>
-										<td><textarea type="text" class="form-control form-control-sm" id="nota_suratTawaran" rows="1" name="nota_suratTawaran"></textarea></td>
-									</tr>
-									<tr>
-										<td class="text-gray-800">Akuan Pendapatan</td>
-										<td class="fv-row"><input type="file" class="form-control form-control-sm" id="akuanPendapatan" name="akuanPendapatan"/></td>
-										<td><textarea type="text" class="form-control form-control-sm" id="nota_akuanPendapatan" rows="1" name="nota_akuanPendapatan"></textarea></td>
-									</tr>
-									<tr style="display: none;">
-										<td class="text-gray-800">Salinan Resit / Invois&nbsp;<a href="/assets/contoh/invois.pdf" target="_blank" data-bs-toggle="tooltip" title="Papar contoh"><i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i></a></td>
-										<td class="fv-row"><input type="file" class="form-control form-control-sm" id="invoisResit" name="invoisResit"/></td>
-										<td><textarea type="text" class="form-control form-control-sm" id="nota_invoisResit" rows="1" name="nota_invoisResit"></textarea></td>
-									</tr>
-								@endif	
-								
+									@foreach ([
+										'akaunBank' => [1, 'Salinan Penyata Bank', 'penyata_bank.pdf'],
+										'suratTawaran' => [2, 'Salinan Surat Tawaran Pengajian', 'tawaran.pdf'],
+										'akuanPendapatan' => [5, 'Akuan Pendapatan', null],
+										'invoisResit' => [3, 'Salinan Resit / Invois', 'invois.pdf'],
+									] as $namaFail => [$jenis, $label, $contoh])
+										@php
+											$disimpan = $dokumenDeraf ? $dokumen->firstWhere('id_dokumen', $jenis) : null;
+										@endphp
+										<tr @if ($jenis === 3) style="display: none;" @endif>
+											<td class="text-gray-800"><i class="fas fa-file-alt doc-type" aria-hidden="true"></i>
+												{{ $label }}
+												@if ($contoh)
+													<a href="/assets/contoh/{{ $contoh }}" target="_blank" data-bs-toggle="tooltip" title="Papar contoh" aria-label="Papar contoh"><i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i></a>
+												@endif
+											</td>
+											<td class="fv-row">
+												@if ($dokumenDeraf)
+													<span class="doc-state" role="status"></span>
+													<span class="doc-filename"></span>
+													<div class="doc-actions">
+														<label class="doc-picker">
+															<i class="fas fa-upload" aria-hidden="true"></i>
+															<span>{{ $disimpan ? 'Tukar fail' : 'Pilih fail' }}</span>
+															<input type="file" @disabled($dikunci) id="{{ $namaFail }}" name="{{ $namaFail }}" accept=".pdf,.jpg,.jpeg,.png"
+																aria-label="Pilih fail untuk {{ $label }}" data-dokumen-deraf data-tersimpan="{{ $disimpan ? 1 : 0 }}">
+														</label>
+														<a class="doc-link" id="fail-{{ $namaFail }}" aria-label="Muat turun {{ $label }} yang tersimpan"
+															@if ($disimpan) href="{{ route('permohonan.dokumen.deraf', $jenis) }}" @else hidden @endif>
+															<i class="fas fa-download" aria-hidden="true"></i> <span>Muat turun</span>
+														</a>
+													</div>
+												@else
+													<input type="file" @disabled($dikunci) class="form-control form-control-sm" id="{{ $namaFail }}" name="{{ $namaFail }}">
+												@endif
+											</td>
+											<td><textarea @readonly($dikunci) class="form-control form-control-sm" id="nota_{{ $namaFail }}" rows="2" name="nota_{{ $namaFail }}" aria-label="Catatan {{ $label }}" placeholder="Masukkan catatan">{{ $disimpan?->catatan }}</textarea></td>
+										</tr>
+									@endforeach
+								@endif
+
 							</tbody>
-							
+
 						</table>
+						</div>
 						<!--end::Table-->
 						<!--begin::Table-->
 						<table class="table table-row-dashed fs-6 gy-5" style="display: none;">
@@ -1500,10 +1424,10 @@
 								<tr>
 									<td>
 										<!-- Add More Button -->
-										<button class="btn btn-success btn-sm btn-add-more" type="button">Tambah Dokumen +</button>
+										<button class="btn btn-success btn-sm btn-add-more" type="button" @disabled($dikunci)>Tambah Dokumen +</button>
 										<!-- End -->
 									</td>
-									<td class="input-group control-group img_div form-group col-md-5 mt-2">
+									<td class="input-group control-group img_div form-group col-md-{{ $baharu ? 10 : 5 }} mt-2">
 										Salinan Resit / Invois Tambahan (Jika ada)
 									</td>
 								</tr>
@@ -1511,58 +1435,48 @@
 									<!-- Add More Image upload field  -->
 									<td class="clone" style="display:none">
 										<div class="control-group input-group">
-											<input type="file" id="dokumen[]" name="dokumen[]" class="form-control form-control-sm">
+											<input type="file" @disabled($dikunci) id="dokumen[]" name="dokumen[]" class="form-control form-control-sm">
 											&nbsp;
 											&nbsp;
-											<textarea type="text" class="form-control form-control-sm" id="catatan[]" rows="1" name="catatan[]"></textarea>
+											<textarea @readonly($dikunci) type="text" class="form-control form-control-sm" id="catatan[]" rows="1" name="catatan[]"></textarea>
 											&nbsp;
-											<button class="btn btn-danger btn-sm btn-remove" type="button">x</button>
+											<button class="btn btn-danger btn-sm btn-remove" type="button" @disabled($dikunci)>x</button>
 										</div>
 									</td>
-									<!-- End -->	
+									<!-- End -->
 								</tr>
 							</tbody>
 						</table>
 						<!--end::Table-->
 
-						<br>
-						<br>
-
-						<div class="pb-10 pb-lg-15">
-							<!--begin::Notice-->
-							<div class="text-dark fw-semibold fs-6"><i class='fas fa-exclamation-triangle' style='color:orange;'></i>&nbsp;
-								Gunakan kemudahan <a href="https://compressjpeg.com/" target="_blank">di sini </a>untuk mengurangkan saiz fail sebelum memuat naik fail.
+						<div class="doc-note mt-5">
+							<i class="fas fa-file-upload" aria-hidden="true"></i>
+							<div>
+								<strong>Panduan muat naik dokumen</strong>
+								<div>Format PDF, JPG, JPEG atau PNG. Saiz maksimum <strong>2 MB</strong> bagi setiap fail.</div>
+								<a class="doc-link" href="https://compressjpeg.com/" target="_blank" rel="noopener noreferrer">Kecilkan saiz gambar JPEG</a>
 							</div>
-
-							<div class="text-dark fw-semibold fs-6"><i class='fas fa-exclamation-triangle' style='color:orange'></i>&nbsp; 
-								Format fail yang boleh dimuat naik adalah format '.pdf', '.jpg', '.png' dan '.jpeg'.
-							</div>
-							
-							<div class="text-dark fw-semibold fs-6"><i class='fas fa-exclamation-triangle' style='color:orange'></i>&nbsp; 
-								Saiz maksimum fail adalah 2 MB.
-							</div>
-							<!--end::Notice-->
 						</div>
 					</div>
 					<!--end::Wrapper-->
 				</div>
 				<!--end::Step 5-->
-				
+
 				<!--begin::Step 6-->
 				<div data-kt-stepper-element="content">
-				@csrf	
+				@csrf
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Perakuan dan Pengesahan</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-check-circle me-3" aria-hidden="true"></i>Perakuan dan Pengesahan</h2>
 							<!--end::Title-->
 						</div>
 						<!--end::Heading-->
 						<div class="d-flex flex-column mb-7 fv-row">
 							<div class="form-check">
-								<input class="form-check-input" type="checkbox" value="1" id="perakuan" name="perakuan" @if($butiranPelajar->perakuan !== null) checked readonly @endif  {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}/>
+								<input class="form-check-input" type="checkbox" value="1" id="perakuan" name="perakuan" @if($butiranPelajar->perakuan !== null) checked readonly @endif  {{ $dikunci ? 'disabled' : '' }}/>
 								<label style="color:black;font-size:18px; text-align: justify;" class="form-check-label" >
 								Saya mengaku bahawa segala maklumat yang diberikan adalah betul dan benar belaka. Saya juga faham
 								sekiranya maklumat yang diberikan didapati palsu atau tidak benar, pihak kementerian berhak menolak
@@ -1574,7 +1488,7 @@
 					<!--end::Wrapper-->
 				</div>
 				<!--end::Step 6-->
-				{{-- @endforeach --}}
+
 
 				<!--begin::Step 7-->
 				<div data-kt-stepper-element="content">
@@ -1583,7 +1497,12 @@
 						<!--begin::Heading-->
 						<div class="pb-8 pb-lg-10">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Permohonan anda telah dihantar.</h2>
+							@if ($dikunci)
+								<h2 class="fw-bold text-dark">Permohonan Telah Dihantar</h2>
+								<p class="mt-3 fs-6">Permohonan anda telah berjaya dihantar. Sila semak status permohonan melalui menu <strong>Sejarah</strong>.</p>
+							@else
+								<h2 class="fw-bold text-dark">Permohonan anda telah dihantar.</h2>
+							@endif
 							<!--end::Title-->
 						</div>
 						<!--end::Heading-->
@@ -1604,7 +1523,7 @@
 					<!--end::Wrapper-->
 					<!--begin::Wrapper-->
 					<div>
-						@if (in_array($permohonan->status, [1, 5, 9]))
+						@if ($bolehHantar)
 						<button type="submit" class="btn btn-lg btn-primary me-3" data-kt-stepper-action="submit" onclick="if(!this.form.perakuan.checked){alert('Sila tandakan kotak untuk perakuan dan pengesahan.');return false}">
 							<span class="indicator-label">Hantar
 							<i class="ki-duotone ki-arrow-right fs-3 ms-2 me-0">
@@ -1614,10 +1533,10 @@
 							<span class="indicator-progress">Sila tunggu...
 							<span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>
 						</button>
-						
+
 						@endif
 
-						<button type="button" class="btn btn-lg btn-primary{{ in_array($permohonan->status, [1, 5, 9]) ? ' save-next-button' : '' }}" data-kt-stepper-action="next" id="test">
+						<button type="button" class="btn btn-lg btn-primary{{ $baharu ? ' save-form' : ($bolehHantar ? ' save-next-button' : '') }}" data-kt-stepper-action="next" @unless($baharu) id="test" @endunless>
 							Teruskan
 							<i class="ki-duotone ki-arrow-right fs-4 ms-1 me-0">
 								<span class="path1"></span>
@@ -1632,125 +1551,156 @@
 			<!--end::Form-->
 		</div>
 		<!--end::Content-->
-									
+
 
 </div>
 <!--end::Stepper-->
 
 
-<!--begin::Javascript-->
-
-		<!--begin::Global Javascript Bundle(mandatory for all pages)-->
-		<script src="assets/js/scripts.bundle.js"></script>
-		<!--end::Global Javascript Bundle-->
-
-		<!--begin::Custom Javascript(used for this page only)-->
-		<script src="assets/js/custom/utilities/modals/view-account.js"></script>
-		<!--end::Custom Javascript-->
-		<!--end::Javascript-->
-
-		<script src = "https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-		
+@push('scripts')
+		<script src="{{ asset('assets/js/custom/utilities/modals/' . ($baharu ? 'create-account.js' : 'view-account.js')) }}"></script>
 		<script type="text/javascript">
-			
-			$(".save-next-button").click(function(e){
-				e.preventDefault();
-				var data = $('#kt_create_account_form').serialize();
-				// alert(data);
-				$.ajax({
-					type: 'post',
-					url: "{{ route('kemaskini.post') }}",
-					data: data,
 
+			const borang = document.getElementById('kt_create_account_form');
+			let simpanan = Promise.resolve();
+			$(".save-form, .save-next-button").click(function(e){
+				e.preventDefault();
+				if (borang.simpanDokumen && borang.querySelector('.current #status-dokumen')) return;
+				const data = $(borang).serialize();
+				simpanan = simpanan.then(() => $.ajax({
+					type: 'post',
+					url: "{{ route($baharu ? 'permohonan.simpan' : 'kemaskini.post') }}",
+					data
+				})).catch(() => {
+					toastr.error('Draf gagal disimpan. Sila cuba lagi.');
+					return false;
 				});
-				
 			});
-		</script> 
+
+			@if ($dokumenDeraf)
+			borang.querySelectorAll('[data-dokumen-deraf]').forEach(input => {
+				input.addEventListener('change', () => {
+					const cell = input.closest('td');
+					const badge = cell.querySelector('.doc-state');
+					const saved = input.dataset.tersimpan === '1';
+					const file = input.files[0];
+					badge.textContent = file ? 'Belum disimpan' : '';
+					cell.querySelector('.doc-filename').textContent = file ? file.name : '';
+					cell.querySelector('.doc-picker span').textContent = saved || file ? 'Tukar fail' : 'Pilih fail';
+					cell.querySelector('.doc-link span').textContent = file && saved ? 'Muat turun fail lama' : 'Muat turun';
+					document.getElementById('status-dokumen').textContent = '';
+				});
+			});
+
+			borang.simpanDokumen = async function () {
+				const butang = borang.querySelector('[data-kt-stepper-action="next"]');
+				if (butang.disabled) return false;
+				butang.disabled = true;
+				const mesej = document.getElementById('status-dokumen');
+				mesej.textContent = 'Sedang menyimpan dokumen?';
+				try {
+					// Tunggu rekod permohonan dicipta sebelum menyimpan fail.
+					if (await simpanan === false) {
+						throw new Error('Draf belum disimpan. Kembali ke langkah sebelumnya dan tekan Teruskan semula.');
+					}
+					const data = new FormData();
+					data.append('_token', borang.querySelector('[name="_token"]').value);
+					for (const input of borang.querySelectorAll('[data-dokumen-deraf]')) {
+						if (input.files.length) data.append(input.name, input.files[0]);
+						input.disabled = true;
+						const nota = borang.elements['nota_' + input.name];
+						data.append(nota.name, nota.value);
+					}
+					const response = await fetch("{{ route('permohonan.dokumen.simpan') }}", {
+						method: 'POST', body: data, headers: { Accept: 'application/json' }
+					});
+					const result = await response.json();
+					if (!response.ok || !result.dokumen) {
+						throw new Error(Object.values(result.errors || {}).flat()[0] || 'Dokumen gagal disimpan. Sila cuba lagi.');
+					}
+					for (const [nama, url] of Object.entries(result.dokumen)) {
+						const input = borang.elements[nama];
+						input.disabled = false;
+						input.dataset.tersimpan = '1';
+						input.value = '';
+						input.dispatchEvent(new Event('change', { bubbles: true }));
+						const pautan = document.getElementById('fail-' + nama);
+						pautan.href = url;
+						pautan.hidden = false;
+					}
+					mesej.textContent = Object.keys(result.dokumen).length ? 'Dokumen draf telah disimpan.' : 'Sila pilih dokumen yang diperlukan.';
+					return true;
+				} catch (error) {
+					mesej.textContent = error instanceof SyntaxError ? 'Sesi tamat atau fail terlalu besar. Sila semak semula.' : error.message;
+					Swal.fire({icon: 'error', text: mesej.textContent});
+					return false;
+				} finally {
+					borang.querySelectorAll('[data-dokumen-deraf]').forEach(input => input.disabled = false);
+					butang.disabled = false;
+				}
+			};
+			@endif
+		</script>
 		<script>
 			$(document).ready(function(){
 				$('[data-bs-toggle="tooltip"]').tooltip();
 			});
-		</script>	
-		<script src="http://code.jquery.com/jquery-1.11.3.min.js"></script>
+		</script>
 		<script>
-			function myFunction() {
-				var checkBox = document.getElementById("sama");  
-				var alamat_tetap = document.getElementById("alamat_tetap");
-				var alamat_tetap_negeri = document.getElementById("alamat_tetap_negeri");
-				var alamat_tetap_bandar = document.getElementById("alamat_tetap_bandar");
-				var alamat_tetap_poskod = document.getElementById("alamat_tetap_poskod");
+			$(function () {
+			    const medan = (...ids) => ids.map(id => document.getElementById(id));
+			    const tetap = medan('alamat_tetap', 'alamat_tetap_negeri', 'alamat_tetap_bandar', 'alamat_tetap_poskod');
+			    const nilai = fields => fields.map(field => field.value.trim());
 
-				var alamat_surat_menyurat = document.getElementById("alamat_surat_menyurat");
-				var alamat_surat_negeri = document.getElementById("alamat_surat_negeri");
-				var alamat_surat_bandar = document.getElementById("alamat_surat_bandar");
-				var alamat_surat_poskod = document.getElementById("alamat_surat_poskod");
-				if (checkBox.checked == true){
-					alamat_surat_menyurat.value=alamat_tetap.value; 
-					alamat_surat_negeri.value=alamat_tetap_negeri.value;
-					alamat_surat_bandar.value=alamat_tetap_bandar.value;
-					alamat_surat_poskod.value=alamat_tetap_poskod.value;
-					// Trigger select2 update
-					$(alamat_surat_negeri).trigger('change.select2');
-					$(alamat_surat_bandar).trigger('change.select2');
-				} else {
-					alamat_surat_menyurat.value = @json($butiranPelajar->alamat_surat_baru);
-					alamat_surat_negeri.value="{{$butiranPelajar->alamat_surat_negeri}}";
-					alamat_surat_bandar.value="{{$butiranPelajar->alamat_surat_bandar}}";
-					alamat_surat_poskod.value="{{$butiranPelajar->alamat_surat_poskod}}";
-					// Trigger select2 update
-					$(alamat_surat_negeri).trigger('change.select2');
-					$(alamat_surat_bandar).trigger('change.select2');
-				}
-			}	
+			    function pautAlamat(id, tujuan, pulihAsal = false) {
+			        const kotak = document.getElementById(id);
+			        if (!kotak || !tetap.every(Boolean) || !tujuan.every(Boolean)) return;
 
-			function alamatWaris() {
-				var checkBox = document.getElementById("sama_waris");  
-				var alamat_tetap = document.getElementById("alamat_tetap");
-				var alamat_tetap_negeri = document.getElementById("alamat_tetap_negeri");
-				var alamat_tetap_bandar = document.getElementById("alamat_tetap_bandar");
-				var alamat_tetap_poskod = document.getElementById("alamat_tetap_poskod");
-				console.log('negeri_p:', alamat_tetap_negeri);
-				console.log('bandar_p:', alamat_tetap_bandar);
+			        const asal = tujuan.map(field => field.value);
+			        const bandar = tujuan[2];
+			        const pilihanAsal = bandar.cloneNode(true);
+			        function semak() {
+			            const sumber = nilai(tetap);
+			            kotak.checked = /^\d{5}$/.test(sumber[3]) &&
+			                nilai(tujuan).every((v, i) => v !== '' && v === sumber[i]);
+			        }
 
-				var alamat_waris = document.getElementById("alamat_waris");
-				var alamat_negeri_waris = document.getElementById("alamat_negeri_waris");
-				var alamat_bandar_waris = document.getElementById("alamat_bandar_waris");
-				var alamat_poskod_waris = document.getElementById("alamat_poskod_waris");
-				console.log('negeri_w:', alamat_negeri_waris);
-				console.log('bandar_w:', alamat_bandar_waris);
+			        $(tetap.concat(tujuan)).on('input change semakAlamat', semak);
+			        semak();
 
-				if (checkBox.checked == true){
-					alamat_waris.value=alamat_tetap.value; 
-					alamat_negeri_waris.value=alamat_tetap_negeri.value;
-					alamat_bandar_waris.value=alamat_tetap_bandar.value;
-					console.log('negeri:', alamat_negeri_waris.value);
-					console.log('bandar:', alamat_bandar_waris.value);
-					alamat_poskod_waris.value=alamat_tetap_poskod.value;
-					
-					// Trigger select2 update
-					$(alamat_negeri_waris).trigger('change.select2');
-					$(alamat_bandar_waris).trigger('change.select2');
-				} else {
-					alamat_waris.value = '';
-					alamat_negeri_waris.value = '';
-					alamat_bandar_waris.value = '';
-					alamat_poskod_waris.value = '';
+			        $(kotak).on('change', function () {
+			            const salin = this.checked;
+			            if (salin && (nilai(tetap).includes('') || !/^\d{5}$/.test(tetap[3].value.trim()))) {
+			                this.checked = false;
+			                return;
+			            }
 
-					// Trigger select2 update.
-					$(alamat_negeri_waris).trigger('change.select2');
-					$(alamat_bandar_waris).trigger('change.select2');
-				}
-			}
+			            // Senarai bandar bergantung pada negeri yang dipilih.
+			            const senarai = salin ? tetap[2] : pilihanAsal;
+			            bandar.replaceChildren(...Array.from(senarai.options, option => option.cloneNode(true)));
+			            if (!Array.from(bandar.options).some(option => option.value === '')) {
+			                bandar.prepend(new Option('Pilih', ''));
+			            }
+			            tujuan.forEach((field, i) => {
+			                field.value = salin ? tetap[i].value : (pulihAsal ? asal[i] : '');
+			            });
+			            $(tujuan.slice(1, 3)).trigger('change.select2');
+			            if (salin) semak();
+			        });
+			    }
+
+			    pautAlamat('sama', medan('alamat_surat_menyurat', 'alamat_surat_negeri', 'alamat_surat_bandar', 'alamat_surat_poskod'), true);
+			    pautAlamat('sama_waris', medan('alamat_waris', 'alamat_negeri_waris', 'alamat_bandar_waris', 'alamat_poskod_waris'));
+			});
 
 			$(document).ready(function () {
 				// alert('sinii');
 				var previousIdNegeri = $('#alamat_negeri').val();
-				console.log('previousIdNegeri: ', previousIdNegeri);
+
 				// alert(previousIdNegeri);
 
 
 				function getBandarData(idnegeri) {
-					$("#alamat_tetap_bandar").empty();
 					$("#parlimen").empty();
 
 					$.ajax({
@@ -1760,6 +1710,7 @@
 						success: function (response) {
 							if (response['data']) {
 								var selectedValue = $("#alamat_bandar").val();
+								$("#alamat_tetap_bandar").empty();
 								// alert(selectedValue);
 
 								for (var i = 0; i < response['data'].length; i++) {
@@ -1771,6 +1722,7 @@
 
 									$("#alamat_tetap_bandar").append(option);
 								}
+								$('#alamat_tetap_bandar').trigger('semakAlamat');
 							}
 						},
 						error: function () {
@@ -1810,21 +1762,22 @@
 				}
 
 				// Initial AJAX requests
-				getBandarData(previousIdNegeri);
-				getParlimenData(previousIdNegeri);
+				if (previousIdNegeri) getBandarData(previousIdNegeri);
+				if ($('#parlimen').length && previousIdNegeri) getParlimenData(previousIdNegeri);
 
 				$('#alamat_tetap_negeri').on('change', function () {
 					var idnegeri = $(this).val();
 					// alert(previousIdNegeri);
 					// alert(idnegeri);
-					
+
 					previousIdNegeri = idnegeri;
 					$("#parlimen").empty();
 					$('#alamat_tetap_poskod').val('');
+					$('#alamat_tetap_bandar').empty();
 
 
 					getBandarData(idnegeri);
-					getParlimenData(idnegeri);
+					if ($('#parlimen').length) getParlimenData(idnegeri);
 				});
 
 				// Negeri takde dun
@@ -1866,7 +1819,7 @@
 				}
 
 				// Initial AJAX request
-				getDunData(previousParlimen);
+				if (previousParlimen) getDunData(previousParlimen);
 
 				$('#parlimen').on('change', function () {
 					var idparlimen = $(this).val();
@@ -1884,9 +1837,9 @@
 					// Empty the dropdown
 					$('#alamat_surat_bandar').find('option').not(':first').remove();
 					$('#alamat_surat_poskod').val('');
-					// AJAX request 
+					// AJAX request
 					$.ajax({
-						
+
 						url: 'getBandar/'+idnegeri,
 						type: 'get',
 						dataType: 'json',
@@ -1906,10 +1859,10 @@
 
 											var option = "<option value='"+id+"'>"+bandar+"</option>";
 
-											$("#alamat_surat_bandar").append(option); 
+											$("#alamat_surat_bandar").append(option);
 										}
 									}
-							}, 
+							},
 							error: function(){
 							// alert('AJAX load did not work');
 							}
@@ -1926,9 +1879,9 @@
 					// Empty the dropdown
 					$('#alamat_bandar_waris').find('option').not(':first').remove();
 
-					// AJAX request 
+					// AJAX request
 					$.ajax({
-						
+
 						url: 'getBandar/'+idnegeri,
 						type: 'get',
 						dataType: 'json',
@@ -1948,10 +1901,10 @@
 
 											var option = "<option value='"+id+"'>"+bandar+"</option>";
 
-											$("#alamat_bandar_waris").append(option); 
+											$("#alamat_bandar_waris").append(option);
 										}
 									}
-							}, 
+							},
 							error: function(){
 							// alert('AJAX load did not work');
 							}
@@ -1979,7 +1932,7 @@
 						dataType: 'json',
 						success: function(response) {
 							$("#peringkat_pengajian").empty();
-							
+
 							if (response['data']) {
 								var selectedValue = $('#peringkat').val();
 
@@ -2034,7 +1987,7 @@
 
 								});
 
-								
+
 							}
 						},
 						error: function() {
@@ -2074,7 +2027,7 @@
 					$("#div_pekerjaan").hide();
 					$("#div_pendapatan").hide();
 				}
-				
+
 				$('#status_pekerjaan').on('change', function() {
 				if ( this.value == "BEKERJA"){
 					$("#div_pekerjaan").show();
@@ -2100,8 +2053,6 @@
 				}
 				});
 			});
-
-			
 
 			//SUMBER BIAYA DAN PENAJA
 			$(document).ready(function () {
@@ -2189,9 +2140,9 @@
 				var studyPeriod = parseFloat(document.getElementById("tempoh_pengajian").value);
 				// Get the current date
 				var currentDate = new Date();
-				
+
 				if (!isNaN(studyPeriod)) {
-				
+
 					if (startDate >= currentDate) {
 						alert("Tarikh mula pengajian tidak boleh lebih daripada tarikh hari ini.");
 						document.getElementById("tarikh_mula").value = "";
@@ -2210,35 +2161,35 @@
 
 			//TAMBAH UPLOAD FILE
 			$(document).ready(function() {
- 
-				$(".btn-add-more").click(function(){ 
+
+				$(".btn-add-more").click(function(){
 					var html = $(".clone").html();
 					$(".img_div").after(html);
 				});
 
-				$("body").on("click",".btn-remove",function(){ 
+				$("body").on("click",".btn-remove",function(){
 					$(this).parents(".control-group").remove();
 				});
 
 			});
-			
-			
+
+
 		</script>
 
 
 		<script>
 			$(document).ready(function(){
 				var max_wang_saku;
-				
+
 				$.ajax({
 					type: 'GET',
-					url: '/fetch-amaun/bkoku', 
+					url: '/fetch-amaun/bkoku',
 					success: function(response) {
 						var max_wang_saku = response.amaun_wang_saku;
 
 						$('#max_wang_saku').val(max_wang_saku);
 						console.log("max_wang_saku: ", max_wang_saku);
-						
+
 						updateDisplay();
 
 					},
@@ -2246,7 +2197,7 @@
 						console.error('Error fetching da.ta:', error);
 					}
 				});
-			
+
 				console.clear();
 				$('#sumber_biaya').on('change', function () {
 					sumber = this.value;
@@ -2263,8 +2214,8 @@
 					console.log('amaunwang: ', parsed_max_wang_saku.toFixed(2));
 					var wang_saku= parsed_max_wang_saku;
 					document.getElementById("tidaklayak").style.display = "none";
-						
-					//biasiswa	
+
+					//biasiswa
 					if (sumber === '1') {
 						document.getElementById("divelaun").style.display = "none";
 						document.getElementById("tidaklayak").style.display = "";
@@ -2272,17 +2223,16 @@
 					else {
 						document.getElementById("divelaun").style.display = "";
 						document.getElementById("amaun_wang_saku").value = wang_saku.toFixed(2);
-					} 
+					}
 
 					console.clear();
-					
+
 				}
 
 			});
 
 		</script>
-		
 
-<!--end::Javascript-->	
 
+@endpush
 </x-default-layout>

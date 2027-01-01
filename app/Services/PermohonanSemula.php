@@ -26,7 +26,7 @@ class PermohonanSemula
         }
     }
 
-    // Kunci pelajar sebelum mencari deraf supaya dua permintaan serentak berkongsi rekod.
+    // Kunci pelajar sebelum mencari draf supaya dua permintaan serentak berkongsi rekod.
     public static function simpanDeraf(string $noKp, callable $simpan)
     {
         return DB::transaction(function () use ($noKp, $simpan) {
@@ -52,7 +52,7 @@ class PermohonanSemula
             Smoku::whereKey($id)->lockForUpdate()->firstOrFail();
             $permohonan = self::terkini($id);
             if (!$permohonan || !in_array((int) $permohonan->status, [1, 5], true)) {
-                throw ValidationException::withMessages(['permohonan' => 'Sila simpan deraf permohonan sebelum menghantar.']);
+                throw ValidationException::withMessages(['permohonan' => 'Sila simpan draf permohonan sebelum menghantar.']);
             }
 
             $permohonan->update([

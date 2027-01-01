@@ -153,7 +153,7 @@
                                         <td class="text-center">
                                             <a href="{{route('penyelaras.ppk.permohonan.baharu',$smoku->smoku_id)}}">
                                                 @if ($smoku->status == 1)
-                                                    <button class="btn bg-info text-white">Deraf</button>
+                                                    <button class="btn bg-info text-white">Draf</button>
                                                 @elseif ($smoku->status == 7)
                                                     <button class="btn bg-primary text-white">Mohon Semula</button>
                                                 @elseif ($smoku->status == 9)
@@ -166,7 +166,7 @@
                                     @else
                                         <td class="text-center">
                                             @if ($smoku->status == 1)
-                                                <button class="btn bg-info text-white" onclick="showAlert()">Deraf</button>
+                                                <button class="btn bg-info text-white" onclick="showAlert()">Draf</button>
                                             @elseif ($smoku->status == 7)
                                                 <button class="btn bg-primary text-white" onclick="showAlert()">Mohon Semula</button>
                                             @elseif ($smoku->status == 9)

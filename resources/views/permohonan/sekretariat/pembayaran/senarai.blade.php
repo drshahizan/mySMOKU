@@ -5,130 +5,10 @@
         <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
 
-        <!-- MAIN CSS -->
-        <link rel="stylesheet" href="/assets/css/saringan.css">
-        <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
 
-        <link href="/assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
-    </head>
-
-    <style>
-        /* .nav{
-            margin-left: 20px!important;
-        } */
-
-        .custom-width-select {
-            width: 400px !important; 
-        }
-        .form-select {
-                margin-left: 10px !important; 
-        }
-        #sortTable4 th:nth-child(3),
-        #sortTable4 td:nth-child(3),
-        #sortTable1 th:nth-child(2),
-        #sortTable1 td:nth-child(2),
-        #sortTable2 th:nth-child(2),
-        #sortTable2 td:nth-child(2),
-        #sortTable3 th:nth-child(2),
-        #sortTable3 td:nth-child(2),
-        #sortTable5 th:nth-child(2),
-        #sortTable5 td:nth-child(2),
-        #sortTable6 th:nth-child(3),
-        #sortTable6 td:nth-child(3) {
-            min-width: 180px;
-            white-space: normal;
-        }
-        #sortTable1 .status-wrap,
-        #sortTable2 .status-wrap,
-        #sortTable3 .status-wrap,
-        #sortTable4 .status-wrap,
-        #sortTable5 .status-wrap,
-        #sortTable6 .status-wrap {
-            align-items: center;
-            display: inline-grid;
-            justify-content: center;
-            width: 156px;
-        }
-        #sortTable1 .status-pill,
-        #sortTable2 .status-pill,
-        #sortTable3 .status-pill,
-        #sortTable4 .status-pill,
-        #sortTable5 .status-pill,
-        #sortTable6 .status-pill {
-            align-items: center;
-            border-radius: 8px;
-            color: #fff;
-            display: inline-flex;
-            font-weight: 700;
-            justify-content: center;
-            min-height: 34px;
-            padding-left: 12px;
-            padding-right: 12px;
-            text-decoration: none;
-            width: 156px;
-        }
-        .status-info { background-color: #7239ea; }
-        .status-baharu { background-color: #1f73e8; }
-        .status-saringan { background-color: #ea4fb5; }
-        .status-disokong { background-color: #ffc107; color: #111 !important; }
-        .status-dikembalikan { background-color: #f59e0b; }
-        .status-layak { background-color: #50cd89; }
-        .status-tidak-layak { background-color: #f1416c; }
-        .status-dibayar { background-color: #12a8b3; }
-        .status-batal { background-color: #6c757d; }
-        .status-pill i {
-            color: #fff !important;
-            margin-right: 6px;
-        }
-
-        @media (max-width: 768px) {
-            .nav-tabs {
-                display: flex;
-                flex-direction: column;
-                gap: 10px; /* Add space between the buttons */
-                width: 100%; /* Ensure it takes full width */
-            }
-
-            .nav-tabs .nav-item {
-                flex: 1; /* Make each item take equal width */
-            }
-
-            .nav-tabs .nav-link {
-                display: block;
-                text-align: center;
-                width: 100%; 
-                padding: 10px;
-                font-size: 16px;
-                font-weight: bold;
-                border: none; /* Remove default borders */
-                border-radius: 5px; /* Add rounded corners */
-            }
-
-            .nav-tabs .nav-link.active {
-                background-color: #003366; /* Change active tab background color */
-                color: white; /* Active tab text color */
-            }
-
-            .nav-tabs .nav-link {
-                background-color: #f8f9fa; /* Inactive tab background color */
-                color: black; /* Inactive tab text color */
-            }
-
-            .custom-width-select {
-                width: 100% !important; /* override desktop */
-            }
-
-            .form-select {
-                margin-left: 0 !important; /* remove left margin */
-            }
-            
-        }
-    </style>
+<link rel="stylesheet" href="/css/senarai-sekretariat.css">
+    <script defer src="/js/senarai-sekretariat.js"></script>
+</head>
 
     <!--begin::Page title-->
     <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
@@ -172,34 +52,35 @@
 
     <body>
         <div id="main-content">
-            <div class="container-fluid">
+            <div class="container-fluid px-0">
                 <!-- Page header section  -->
                 <div class="block-header">
-                    <div class="row clearfix">
-                        <div class="card">
-                            <div class="header">
-                                <h2>Senarai Pembayaran<br><small>Klik ID Permohonan untuk melihat maklumat pembayaran.</small></h2>
+                    <div class="row clearfix gx-0">
+                        <div class="card senarai-sekretariat">
+                            <div class="tajuk-senarai">
+                                <h2 class="fw-bold mb-2"><i class="fas fa-wallet fs-2 me-2" aria-hidden="true"></i> Senarai Pembayaran</h2>
+                                <p class="text-gray-700 mb-0">Klik ID Permohonan untuk melihat maklumat pembayaran.</p>
                             </div>
 
                             {{-- top nav bar --}}
                             <ul class="nav nav-tabs" id="myTab" role="tablist">
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link active" id="keseluruhan-tab" data-toggle="tab" data-target="#keseluruhan" type="button" role="tab" aria-controls="keseluruhan" aria-selected="true">KESELURUHAN</button>
+                                    <button class="nav-link active" id="keseluruhan-tab" data-bs-toggle="tab" data-bs-target="#keseluruhan" type="button" role="tab" aria-controls="keseluruhan" aria-selected="true">KESELURUHAN</button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="bkokuUA-tab" data-toggle="tab" data-target="#bkokuUA" type="button" role="tab" aria-controls="bkokuUA" aria-selected="false">BKOKU UA</button>
+                                    <button class="nav-link" id="bkokuUA-tab" data-bs-toggle="tab" data-bs-target="#bkokuUA" type="button" role="tab" aria-controls="bkokuUA" aria-selected="false">BKOKU UA</button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="bkokuPOLI-tab" data-toggle="tab" data-target="#bkokuPOLI" type="button" role="tab" aria-controls="bkokuPOLI" aria-selected="true">BKOKU POLI</button>
+                                    <button class="nav-link" id="bkokuPOLI-tab" data-bs-toggle="tab" data-bs-target="#bkokuPOLI" type="button" role="tab" aria-controls="bkokuPOLI" aria-selected="false">BKOKU POLI</button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="bkokuKK-tab" data-toggle="tab" data-target="#bkokuKK" type="button" role="tab" aria-controls="bkokuKK" aria-selected="true">BKOKU KK</button>
+                                    <button class="nav-link" id="bkokuKK-tab" data-bs-toggle="tab" data-bs-target="#bkokuKK" type="button" role="tab" aria-controls="bkokuKK" aria-selected="false">BKOKU KK</button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="bkokuIPTS-tab" data-toggle="tab" data-target="#bkokuIPTS" type="button" role="tab" aria-controls="bkokuIPTS" aria-selected="true">BKOKU IPTS</button>
+                                    <button class="nav-link" id="bkokuIPTS-tab" data-bs-toggle="tab" data-bs-target="#bkokuIPTS" type="button" role="tab" aria-controls="bkokuIPTS" aria-selected="false">BKOKU IPTS</button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="ppk-tab" data-toggle="tab" data-target="#ppk" type="button" role="tab" aria-controls="ppk" aria-selected="false">PPK</button>
+                                    <button class="nav-link" id="ppk-tab" data-bs-toggle="tab" data-bs-target="#ppk" type="button" role="tab" aria-controls="ppk" aria-selected="false">PPK</button>
                                 </li>
                             </ul>
 
@@ -214,36 +95,26 @@
                             <!--begin::Card title-->
 
                             <!--begin::Card toolbar-->
-                            <div class="card-toolbar">
+                            <div class="card-toolbar mt-0">
                                 <!--begin::Toolbar-->
-                                <div class="d-flex justify-content-between mt-5 mb-0" style="margin-left: 20px;" data-kt-subscription-table-toolbar="base">
+                                <div class="d-flex justify-content-between mt-0 mb-0" data-kt-subscription-table-toolbar="base">
                                     <!--begin::Filter-->
                                     <div class="col-md-12" data-kt-subscription-table-filter="form">
                                         <!--begin::Input group-->
-                                        <div class="row">
+                                        <div class="bar-tapis">
                                             <div class="col-md-5">
-                                                <select id="institusiDropdown" name="institusi" class="form-select custom-width-select js-example-basic-single">
+                                                <select aria-label="Institusi pengajian" id="institusiDropdown" name="institusi" class="form-select custom-width-select js-example-basic-single">
                                                     <option value="">Pilih Institusi Pengajian</option>
                                                 </select>
                                             </div>
 
                                             <!-- FILTER BUTTON -->
                                             <div class="col-md-2 d-flex">
-                                                <button type="submit" class="btn btn-primary fw-semibold" 
-                                                        data-kt-menu-dismiss="true" 
-                                                        data-kt-subscription-table-filter="filter" 
-                                                        onclick="applyFilter()">
-                                                    <i class="ki-duotone ki-filter fs-2">
-                                                        <span class="path1"></span>
-                                                        <span class="path2"></span>
-                                                    </i>
-                                                </button>
+                                                <button type="button" class="btn btn-primary" title="Tapis" aria-label="Tapis" onclick="applyFilter()"><i class="fas fa-filter pe-0" aria-hidden="true"></i></button>
                                             </div>
-                                        
-                                            <div class="col-md-3 fv-row export-container"> 
-                                                <a id="exportLink" href="{{ route('senarai.penyaluran.excel', ['programCode' => 'BKOKU']) }}" target="_blank" class="btn btn-secondary btn-round" >
-                                                    <i class="fa fa-file-excel" style="color: black;"></i> Muat Turun
-                                                </a> 
+
+                                            <div class="col-md-3 fv-row export-container">
+                                                <a id="exportLink" href="{{ route('senarai.penyaluran.excel', ['programCode' => 'BKOKU']) }}" target="_blank" rel="noopener" class="btn excel"><i class="fas fa-file-excel"></i> Eksport Excel</a>
                                             </div>
                                         </div>
                                         <!--end::Input group-->
@@ -254,62 +125,60 @@
                             </div>
                             <!--end::Card toolbar-->
 
-                            <div class="tab-content mt-0" id="myTabContent">
+                            <div class="tab-content p-0" id="myTabContent">
                                 {{-- KESELURUHAN --}}
                                 <div class="tab-pane fade show active" id="keseluruhan" role="tabpanel" aria-labelledby="keseluruhan-tab">
-                                    <br>
-                                    <div class="body">
-                                        <div class="table-responsive">
-                                            <table id="sortTable6" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                    <div class="body p-0 mx-0">
+                                        <div class="table-responsive px-0">
+                                            <table id="sortTable6" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th>ID Permohonan</th>
-                                                        <th>Program</th>
-                                                        <th>Nama</th>
-                                                        <th>Institusi Pengajian</th>
-                                                        <th>Peringkat Pengajian</th>
-                                                        <th>Tarikh Permohonan</th>
-                                                        <th>Tarikh Dibayar</th>
-                                                        <th>Status</th>
+                                                        <th data-lajur="id">ID Permohonan</th>
+                                                        <th data-lajur="program">Program</th>
+                                                        <th data-lajur="nama">Nama</th>
+                                                        <th data-lajur="ipt">Institusi Pengajian</th>
+                                                        <th data-lajur="peringkat">Peringkat Pengajian</th>
+                                                        <th data-lajur="tarikh">Tarikh Permohonan</th>
+                                                        <th data-lajur="tarikh">Tarikh Dibayar</th>
+                                                        <th data-lajur="status">Status</th>
                                                     </tr>
                                                 </thead>
                                             </table>
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 {{-- BKOKU UA--}}
                                 <div class="tab-pane fade" id="bkokuUA" role="tabpanel" aria-labelledby="bkokuUA-tab">
-                                    <br>
-                                    <div class="body">
-                                        <div class="table-responsive">
+                                    <div class="body p-0 mx-0">
+                                        <div class="table-responsive px-0">
                                             <form action="{{ route('sekretariat.infocek.submit') }}" method="POST">
                                             {{csrf_field()}}
                                                 <!--begin::Table-->
-                                                <table id="sortTable4" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                                <table id="sortTable4" class="table" style="margin-top: 0 !important;">
                                                     <thead>
                                                         <tr>
-                                                            <th class="text-center" style="width: 3% !important;"><input type="checkbox" name="select-all" id="select-all-bkokuUA" onclick="toggle('bkokuUA');" /></th>
-                                                            <th>ID Permohonan</th>
-                                                            <th>Nama</th>
-                                                            <th>Institusi Pengajian</th>
-                                                            <th>Peringkat Pengajian</th>
-                                                            <th>No Baucar</th>
-                                                            <th>Tarikh Baucar</th>
-                                                            <th>No Cek</th>
-                                                            <th>Tarikh Dibayar</th>
-                                                            <th>Status</th>
-                                                            <th></th>
+                                                            <th class="text-center" data-lajur="lain"><input type="checkbox" name="select-all" id="select-all-bkokuUA" onclick="toggle('bkokuUA');" /></th>
+                                                            <th data-lajur="id">ID Permohonan</th>
+                                                            <th data-lajur="nama">Nama</th>
+                                                            <th data-lajur="ipt">Institusi Pengajian</th>
+                                                            <th data-lajur="peringkat">Peringkat Pengajian</th>
+                                                            <th data-lajur="lain">No Baucar</th>
+                                                            <th data-lajur="tarikh">Tarikh Baucar</th>
+                                                            <th data-lajur="lain">No Cek</th>
+                                                            <th data-lajur="tarikh">Tarikh Dibayar</th>
+                                                            <th data-lajur="status">Status</th>
+                                                            <th data-lajur="lain"></th>
                                                         </tr>
                                                     </thead>
                                                 </table>
                                                 <!--end::Table-->
 
-                                                <!-- Button trigger modal --> 
+                                                <!-- Button trigger modal -->
                                                 <button type="button" class="btn btn-primary btn-round float-end mb-10" data-bs-toggle="modal" data-bs-target="#baucer">
                                                     Kemaskini
                                                 </button>
-                                                <!-- Modal --> 
+                                                <!-- Modal -->
                                                 <div class="modal fade" id="baucer" tabindex="-1" aria-labelledby="baucer" aria-hidden="true">
                                                     <div class="modal-dialog">
                                                         <div class="modal-content">
@@ -332,29 +201,28 @@
                                                                     <button type="submit" class="btn btn-primary btn-round float-end">Hantar</button>
                                                                 </div>
                                                             </div>
-                                                        </div> 
+                                                        </div>
                                                     </div>
-                                                </div> 
+                                                </div>
                                             </form>
-                                        </div>        
+                                        </div>
                                     </div>
                                 </div>
 
                                 {{-- BKOKU POLI --}}
                                 <div class="tab-pane fade" id="bkokuPOLI" role="tabpanel" aria-labelledby="bkokuPOLI-tab">
-                                    <br>
-                                    <div class="body">
-                                        <div class="table-responsive">
-                                            <table id="sortTable2" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                    <div class="body p-0 mx-0">
+                                        <div class="table-responsive px-0">
+                                            <table id="sortTable2" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th>ID Permohonan</th>
-                                                        <th>Nama</th>
-                                                        <th>Institusi Pengajian</th>
-                                                        <th>Peringkat Pengajian</th>
-                                                        <th>Tarikh Permohonan</th>
-                                                        <th>Tarikh Dibayar</th>
-                                                        <th>Status</th>
+                                                        <th data-lajur="id">ID Permohonan</th>
+                                                        <th data-lajur="nama">Nama</th>
+                                                        <th data-lajur="ipt">Institusi Pengajian</th>
+                                                        <th data-lajur="peringkat">Peringkat Pengajian</th>
+                                                        <th data-lajur="tarikh">Tarikh Permohonan</th>
+                                                        <th data-lajur="tarikh">Tarikh Dibayar</th>
+                                                        <th data-lajur="status">Status</th>
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -364,19 +232,18 @@
 
                                 {{-- BKOKU POLI --}}
                                 <div class="tab-pane fade" id="bkokuKK" role="tabpanel" aria-labelledby="bkokuKK-tab">
-                                    <br>
-                                    <div class="body">
-                                        <div class="table-responsive">
-                                            <table id="sortTable3" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                    <div class="body p-0 mx-0">
+                                        <div class="table-responsive px-0">
+                                            <table id="sortTable3" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th>ID Permohonan</th>
-                                                        <th>Nama</th>
-                                                        <th>Institusi Pengajian</th>
-                                                        <th>Peringkat Pengajian</th>
-                                                        <th>Tarikh Permohonan</th>
-                                                        <th>Tarikh Dibayar</th>
-                                                        <th>Status</th>
+                                                        <th data-lajur="id">ID Permohonan</th>
+                                                        <th data-lajur="nama">Nama</th>
+                                                        <th data-lajur="ipt">Institusi Pengajian</th>
+                                                        <th data-lajur="peringkat">Peringkat Pengajian</th>
+                                                        <th data-lajur="tarikh">Tarikh Permohonan</th>
+                                                        <th data-lajur="tarikh">Tarikh Dibayar</th>
+                                                        <th data-lajur="status">Status</th>
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -386,19 +253,18 @@
 
                                 {{-- BKOKU IPTS --}}
                                 <div class="tab-pane fade" id="bkokuIPTS" role="tabpanel" aria-labelledby="bkokuIPTS-tab">
-                                    <br>
-                                    <div class="body">
-                                        <div class="table-responsive">
-                                            <table id="sortTable1" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                    <div class="body p-0 mx-0">
+                                        <div class="table-responsive px-0">
+                                            <table id="sortTable1" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th>ID Permohonan</th>
-                                                        <th>Nama</th>
-                                                        <th>Institusi Pengajian</th>
-                                                        <th>Peringkat Pengajian</th>
-                                                        <th>Tarikh Permohonan</th>
-                                                        <th>Tarikh Dibayar</th>
-                                                        <th>Status</th>
+                                                        <th data-lajur="id">ID Permohonan</th>
+                                                        <th data-lajur="nama">Nama</th>
+                                                        <th data-lajur="ipt">Institusi Pengajian</th>
+                                                        <th data-lajur="peringkat">Peringkat Pengajian</th>
+                                                        <th data-lajur="tarikh">Tarikh Permohonan</th>
+                                                        <th data-lajur="tarikh">Tarikh Dibayar</th>
+                                                        <th data-lajur="status">Status</th>
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -408,19 +274,18 @@
 
                                 {{-- PPK--}}
                                 <div class="tab-pane fade" id="ppk" role="tabpanel" aria-labelledby="ppk-tab">
-                                    <br>
-                                    <div class="body">
-                                        <div class="table-responsive">
-                                            <table id="sortTable5" class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                                    <div class="body p-0 mx-0">
+                                        <div class="table-responsive px-0">
+                                            <table id="sortTable5" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
-                                                        <th>ID Permohonan</th>
-                                                        <th>Nama</th>
-                                                        <th>Institusi Pengajian</th>
-                                                        <th>Peringkat Pengajian</th>
-                                                        <th>Tarikh Permohonan</th>
-                                                        <th>Tarikh Dibayar</th>
-                                                        <th>Status</th>
+                                                        <th data-lajur="id">ID Permohonan</th>
+                                                        <th data-lajur="nama">Nama</th>
+                                                        <th data-lajur="ipt">Institusi Pengajian</th>
+                                                        <th data-lajur="peringkat">Peringkat Pengajian</th>
+                                                        <th data-lajur="tarikh">Tarikh Permohonan</th>
+                                                        <th data-lajur="tarikh">Tarikh Dibayar</th>
+                                                        <th data-lajur="status">Status</th>
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -430,25 +295,21 @@
                             </div>
                         </div>
                     </div>
-                </div>    
+                </div>
             </div>
         </div>
 
         <!--begin::Global Javascript Bundle(mandatory for all pages)-->
-        <script src="/assets/js/scripts.bundle.js"></script>
-        <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
         <!--begin::Custom Javascript(used for this page only)-->
-        <script src="/assets/js/custom/apps/subscriptions/list/list.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
         <!--end::Custom Javascript-->
 
         <script>
 
-            $(document).ready(function() {
-                $('.js-example-basic-single').select2();
+            document.addEventListener('DOMContentLoaded', function() {
+                $('.js-example-basic-single').select2({ width: '100%', minimumResultsForSearch: 0 });
             });
 
-            $(document).ready(function() {
+            document.addEventListener('DOMContentLoaded', function() {
                 $('td[data-action="return"]').click(function() {
                     var itemId = $(this).data('id');
 
@@ -473,7 +334,7 @@
             });
 
         </script>
-    
+
         <script>
 
             // Define toggle function in the global scope
@@ -504,14 +365,14 @@
             }
 
 
-            $(document).ready(function() {
+            document.addEventListener('DOMContentLoaded', function() {
                 // Initialize JavaScript variables with data from Blade
-                var bkokuIPTSList = @json($institusiPengajianIPTS);
-                var bkokuPOLIList = @json($institusiPengajianPOLI);
-                var bkokuKKList = @json($institusiPengajianKK);
-                var bkokuUAList = @json($institusiPengajianUA);
-                var ppkList = @json($institusiPengajianPPK);
-                var keseluruhanList = @json($institusiPengajianALL);
+                var bkokuIPTSList = @json($institusiPengajianIPTS->map->only(['nama_institusi'])->values());
+                var bkokuPOLIList = @json($institusiPengajianPOLI->map->only(['nama_institusi'])->values());
+                var bkokuKKList = @json($institusiPengajianKK->map->only(['nama_institusi'])->values());
+                var bkokuUAList = @json($institusiPengajianUA->map->only(['nama_institusi'])->values());
+                var ppkList = @json($institusiPengajianPPK->map->only(['nama_institusi'])->values());
+                var keseluruhanList = @json($institusiPengajianALL->map->only(['nama_institusi'])->values());
 
                 function statusBadge(label, className) {
                     return '<span class="status-wrap"><span class="status-pill ' + className + '">' + label + '</span></span>';
@@ -555,7 +416,7 @@
 
                 // DataTable initialization functions
                 function initializeDataTable6() {
-                    $('#sortTable6').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable6', {
                         ordering: true,
                         order: [[5, 'desc']],
                         ajax: {
@@ -648,7 +509,7 @@
                 }
 
                 function initializeDataTable1() {
-                    $('#sortTable1').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable1', {
                         ordering: true, // Enable manual sorting
                             order: [[4, 'desc']],
                             columnDefs: [
@@ -657,13 +518,13 @@
                         ajax: {
                             url: '{{ route("senarai.pembayaran.dataIPTS") }}', // URL to fetch data from
                             dataSrc: '' // Property in the response object containing the data array
-                            
+
                         },
                         language: {
                             url: "/assets/lang/Malay.json"
                         },
                         columns: [
-                        { 
+                        {
                             data: 'no_rujukan_permohonan',
                             render: function(data, type, row) {
                                 // Construct the URL using the no_rujukan_permohonan value
@@ -671,9 +532,9 @@
                                 var url = "{{ url('permohonan/sekretariat/pembayaran/papar/') }}" + '/' + row.id;
                                 return '<a href="' + url + '" title="' + data + '">' + data + '</a>';
                             }
-                        }, 
-                        { 
-                            data: 'smoku.nama', 
+                        },
+                        {
+                            data: 'smoku.nama',
                             render: function(data, type, row) {
                                 return formatNama(data);
                             }
@@ -728,7 +589,7 @@
                                     return data;
                                 }
                             }
-                        }, 
+                        },
                         {
                             data: 'status',
                             render: function(data, type, row) {
@@ -737,7 +598,7 @@
                                 // Define the button HTML based on the status value
                                 switch (data) {
                                     case '1':
-                                        status = statusBadge('Deraf', 'status-info');
+                                        status = statusBadge('Draf', 'status-info');
                                         break;
                                     case '2':
                                         status = statusBadge('Baharu', 'status-baharu');
@@ -769,7 +630,7 @@
                                         break;
                                     case '10':
                                         status = statusBadge('Berhenti', 'status-batal');
-                                        break;    
+                                        break;
                                     default:
                                         status = ''; // Set empty string for unknown status values
                                         break;
@@ -783,7 +644,7 @@
                 }
 
                 function initializeDataTable2() {
-                    $('#sortTable2').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable2', {
                         ordering: true, // Enable manual sorting
                             order: [[4, 'desc']],
                             columnDefs: [
@@ -792,13 +653,13 @@
                         ajax: {
                             url: '{{ route("senarai.pembayaran.dataPOLI") }}', // URL to fetch data from
                             dataSrc: '' // Property in the response object containing the data array
-                            
+
                         },
                         language: {
                             url: "/assets/lang/Malay.json"
                         },
                         columns: [
-                        { 
+                        {
                             data: 'no_rujukan_permohonan',
                             render: function(data, type, row) {
                                 // Construct the URL using the no_rujukan_permohonan value
@@ -806,9 +667,9 @@
                                 var url = "{{ url('permohonan/sekretariat/pembayaran/papar/') }}" + '/' + row.id;
                                 return '<a href="' + url + '" title="' + data + '">' + data + '</a>';
                             }
-                        }, 
-                        { 
-                            data: 'smoku.nama', 
+                        },
+                        {
+                            data: 'smoku.nama',
                             render: function(data, type, row) {
                                 return formatNama(data);
                             }
@@ -863,7 +724,7 @@
                                     return data;
                                 }
                             }
-                        }, 
+                        },
                         {
                             data: 'status',
                             render: function(data, type, row) {
@@ -872,7 +733,7 @@
                                 // Define the button HTML based on the status value
                                 switch (data) {
                                     case '1':
-                                        status = statusBadge('Deraf', 'status-info');
+                                        status = statusBadge('Draf', 'status-info');
                                         break;
                                     case '2':
                                         status = statusBadge('Baharu', 'status-baharu');
@@ -904,7 +765,7 @@
                                         break;
                                     case '10':
                                         status = statusBadge('Berhenti', 'status-batal');
-                                        break;    
+                                        break;
                                     default:
                                         status = ''; // Set empty string for unknown status values
                                         break;
@@ -918,7 +779,7 @@
                 }
 
                 function initializeDataTable3() {
-                    $('#sortTable3').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable3', {
                         ordering: true, // Enable manual sorting
                             order: [[4, 'desc']],
                             columnDefs: [
@@ -927,13 +788,13 @@
                         ajax: {
                             url: '{{ route("senarai.pembayaran.dataKK") }}', // URL to fetch data from
                             dataSrc: '' // Property in the response object containing the data array
-                            
+
                         },
                         language: {
                             url: "/assets/lang/Malay.json"
                         },
                         columns: [
-                        { 
+                        {
                             data: 'no_rujukan_permohonan',
                             render: function(data, type, row) {
                                 // Construct the URL using the no_rujukan_permohonan value
@@ -941,9 +802,9 @@
                                 var url = "{{ url('permohonan/sekretariat/pembayaran/papar/') }}" + '/' + row.id;
                                 return '<a href="' + url + '" title="' + data + '">' + data + '</a>';
                             }
-                        }, 
-                        { 
-                            data: 'smoku.nama', 
+                        },
+                        {
+                            data: 'smoku.nama',
                             render: function(data, type, row) {
                                 return formatNama(data);
                             }
@@ -998,7 +859,7 @@
                                     return data;
                                 }
                             }
-                        }, 
+                        },
                         {
                             data: 'status',
                             render: function(data, type, row) {
@@ -1007,7 +868,7 @@
                                 // Define the button HTML based on the status value
                                 switch (data) {
                                     case '1':
-                                        status = statusBadge('Deraf', 'status-info');
+                                        status = statusBadge('Draf', 'status-info');
                                         break;
                                     case '2':
                                         status = statusBadge('Baharu', 'status-baharu');
@@ -1039,7 +900,7 @@
                                         break;
                                     case '10':
                                         status = statusBadge('Berhenti', 'status-batal');
-                                        break;    
+                                        break;
                                     default:
                                         status = ''; // Set empty string for unknown status values
                                         break;
@@ -1053,7 +914,7 @@
                 }
 
                 function initializeDataTable4() {
-                    $('#sortTable4').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable4', {
                         ordering: true, // Enable manual sorting
                             order: [[6, 'desc']],
                             columnDefs: [
@@ -1062,7 +923,7 @@
                         ajax: {
                             url: '{{ route("senarai.pembayaran.dataUA") }}', // URL to fetch data from
                             dataSrc: '' // Property in the response object containing the data array
-                            
+
                         },
                         language: {
                             url: "/assets/lang/Malay.json"
@@ -1074,20 +935,20 @@
                             render: function(data, type, row) {
                                 return '<input type="checkbox" name="selected_items[]" value="' + row.id + '" />';
                             }
-                        },   
-                        { 
+                        },
+                        {
                             data: 'no_rujukan_permohonan',
                             render: function(data, type, row) {
                                 // Construct the URL using the no_rujukan_permohonan value
                                 // var url = "{{ url('tuntutan/sekretariat/sejarah/sejarah-tuntutan/') }}" + '/' + row.smoku_id;
                                 // var url = "{{ route('rekod.permohonan.id', ['id' => ':smoku_id']) }}".replace(':smoku_id', row.smoku_id);// Create and return the link element
-                                
+
                                 var url = "{{ url('permohonan/sekretariat/pembayaran/papar/') }}" + '/' + row.id;
                                 return '<a href="' + url + '" title="' + data + '">' + data + '</a>';
                             }
-                        }, 
-                        { 
-                            data: 'smoku.nama', 
+                        },
+                        {
+                            data: 'smoku.nama',
                             render: function(data, type, row) {
                                 return formatNama(data);
                             }
@@ -1099,7 +960,7 @@
                                 return data || '';
                             }
                         },
-                        { data: 'no_baucer' }, 
+                        { data: 'no_baucer' },
                         {
                             data: 'tarikh_baucer',
                             render: function(data, type, row) {
@@ -1121,8 +982,8 @@
                                     return data;
                                 }
                             }
-                        }, 
-                        { data: 'no_cek' }, 
+                        },
+                        { data: 'no_cek' },
                         {
                             data: 'tarikh_transaksi',
                             render: function(data, type, row) {
@@ -1144,7 +1005,7 @@
                                     return data;
                                 }
                             }
-                        }, 
+                        },
                         {
                             data: 'status',
                             render: function(data, type, row) {
@@ -1153,7 +1014,7 @@
                                 // Define the button HTML based on the status value
                                 switch (data) {
                                     case '1':
-                                        status = statusBadge('Deraf', 'status-info');
+                                        status = statusBadge('Draf', 'status-info');
                                         break;
                                     case '2':
                                         status = statusBadge('Baharu', 'status-baharu');
@@ -1185,7 +1046,7 @@
                                         break;
                                     case '10':
                                         status = statusBadge('Berhenti', 'status-batal');
-                                        break;    
+                                        break;
                                     default:
                                         status = ''; // Set empty string for unknown status values
                                         break;
@@ -1210,7 +1071,7 @@
                 }
 
                 function initializeDataTable5() {
-                    $('#sortTable5').DataTable({
+                    SenaraiSekretariat.jadual('#sortTable5', {
                         ordering: true, // Enable manual sorting
                             order: [[4, 'desc']],
                             columnDefs: [
@@ -1219,13 +1080,13 @@
                         ajax: {
                             url: '{{ route("senarai.pembayaran.dataPPK") }}', // URL to fetch data from
                             dataSrc: '' // Property in the response object containing the data array
-                            
+
                         },
                         language: {
                             url: "/assets/lang/Malay.json"
                         },
                         columns: [
-                        { 
+                        {
                             data: 'no_rujukan_permohonan',
                             render: function(data, type, row) {
                                 // Construct the URL using the no_rujukan_permohonan value
@@ -1233,9 +1094,9 @@
                                 var url = "{{ url('permohonan/sekretariat/pembayaran/papar/') }}" + '/' + row.id;
                                 return '<a href="' + url + '" title="' + data + '">' + data + '</a>';
                             }
-                        }, 
-                        { 
-                            data: 'smoku.nama', 
+                        },
+                        {
+                            data: 'smoku.nama',
                             render: function(data, type, row) {
                                 return formatNama(data);
                             }
@@ -1290,7 +1151,7 @@
                                     return data;
                                 }
                             }
-                        }, 
+                        },
                         {
                             data: 'status',
                             render: function(data, type, row) {
@@ -1299,7 +1160,7 @@
                                 // Define the button HTML based on the status value
                                 switch (data) {
                                     case '1':
-                                        status = statusBadge('Deraf', 'status-info');
+                                        status = statusBadge('Draf', 'status-info');
                                         break;
                                     case '2':
                                         status = statusBadge('Baharu', 'status-baharu');
@@ -1331,7 +1192,7 @@
                                         break;
                                     case '10':
                                         status = statusBadge('Berhenti', 'status-batal');
-                                        break;    
+                                        break;
                                     default:
                                         status = ''; // Set empty string for unknown status values
                                         break;
@@ -1344,51 +1205,17 @@
                     });
                 }
 
-                // Function to clear filters for all tables
-                function clearFilters() {
-                    if ($.fn.DataTable.isDataTable('#sortTable1')) {
-                        $('#sortTable1').DataTable().destroy();
-                    }
-                    if ($.fn.DataTable.isDataTable('#sortTable2')) {
-                        $('#sortTable2').DataTable().destroy();
-                    }
-                    if ($.fn.DataTable.isDataTable('#sortTable3')) {
-                        $('#sortTable3').DataTable().destroy();
-                    }
-                    if ($.fn.DataTable.isDataTable('#sortTable4')) {
-                        $('#sortTable4').DataTable().destroy();
-                    }
-                    if ($.fn.DataTable.isDataTable('#sortTable5')) {
-                        $('#sortTable5').DataTable().destroy();
-                    }
-                    if ($.fn.DataTable.isDataTable('#sortTable6')) {
-                        $('#sortTable6').DataTable().destroy();
-                    }
-                }
-
                 // Function to update the institution dropdown
                 function updateInstitusiDropdown(institusiList) {
-                    // Clear existing options
-                    $('#institusiDropdown').empty();
-
-                    // Add default option
-                    $('#institusiDropdown').append('<option value="">Pilih Institusi Pengajian</option>');
-
-                    // Add options based on the selected tab
-                    for (var i = 0; i < institusiList.length; i++) {
-                        $('#institusiDropdown').append('<option value="' + institusiList[i].nama_institusi + '">' + institusiList[i].nama_institusi + '</option>');
-                    }
+                    SenaraiSekretariat.institusi(institusiList);
                 }
 
                 $('.export-container').show(); // Hide export elements
 
                 // Add an event listener for tab clicks
-                $('.nav-link').on('click', function() {
+                $('#myTab .nav-link').on('shown.bs.tab', function() {
                     // Get the ID of the active tab
                     var activeTabId = $(this).attr('id');
-
-                    // Clear filters when changing tabs
-                    clearFilters();
 
                     // Check if the active tab is bkokuUA-tab
                     if (activeTabId === 'bkokuUA-tab') {
@@ -1432,79 +1259,24 @@
                 initializeDataTable6();
             });
         </script>
-      
-        <script>
 
+        <script>
             function applyFilter() {
-
-                // Reinitialize DataTables
-                initDataTable('#sortTable1', 'datatable1');
-                initDataTable('#sortTable2', 'datatable2');
-                initDataTable('#sortTable3', 'datatable3');
-                initDataTable('#sortTable4', 'datatable4');
-                initDataTable('#sortTable5', 'datatable5');
-                if ($.fn.DataTable.isDataTable('#sortTable6')) {
-                    datatable6 = $('#sortTable6').DataTable();
-                }
-
-
-                function initDataTable(tableId, variableName) {
-                    // Check if the datatable is already initialized
-                    if ($.fn.DataTable.isDataTable(tableId)) {
-                        // Destroy the existing DataTable instance
-                        $(tableId).DataTable().destroy();
-                    }
-
-                    // Initialize the datatable and assign it to the global variable
-                    window[variableName] = $(tableId).DataTable({
-                        ordering: true, // Enable manual sorting
-                        order: tableId === '#sortTable4' ? [[6, 'desc']] : [[4, 'desc']],
-                        language: {
-                            url: "/assets/lang/Malay.json"
-                        },
-                        columnDefs: [
-                            { orderable: false, targets: [0] }
-                        ]
-                    });
-                }
-
-                var selectedInstitusi = $('[name="institusi"]').val();
-
-                // Apply search filter and log data for all tables
-                applyAndLogFilter('Table 1', datatable1, selectedInstitusi);
-                applyAndLogFilter('Table 2', datatable2, selectedInstitusi);
-                applyAndLogFilter('Table 3', datatable3, selectedInstitusi);
-                applyAndLogFilter('Table 4', datatable4, selectedInstitusi);
-                applyAndLogFilter('Table 5', datatable5, selectedInstitusi);
-                applyAndLogFilter('Table 6', datatable6, selectedInstitusi);
-
-                // Update the export link with the selected institusi for Table 2
-                var exportLink = document.getElementById('exportLink');
-                exportLink.href = "{{ route('senarai.penyaluran.excel', ['programCode' => 'BKOKU']) }}?institusi=" + encodeURIComponent(selectedInstitusi);
+                SenaraiSekretariat.tapis();
+                const link = document.getElementById('exportLink');
+                const url = new URL(link.href);
+                url.searchParams.set('institusi', $('#institusiDropdown').val() || '');
+                link.href = url.href;
             }
-
-            function applyAndLogFilter(tableName, table, filterValue) {
-                if (!table) {
-                    return;
-                }
-
-                var institutionColumn = tableName === 'Table 4' || tableName === 'Table 6' ? 3 : 2;
-
-                // Apply search filter to the table
-                table.column(institutionColumn).search(filterValue).draw();
-
-                // Go to the first page for the table
-                table.page(0).draw(false);
-            }
-
         </script>
-    
+
         <script>
-            @if(session('success'))
+            document.addEventListener('DOMContentLoaded', function () {
+@if(session('success'))
                 Swal.fire({
                     icon: 'success',
                     title: 'Berjaya!',
-                    text: ' {!! session('success') !!}',
+                    text: @json(session('success')),
                     confirmButtonText: 'OK'
                 });
             @endif
@@ -1512,10 +1284,11 @@
                 Swal.fire({
                     icon: 'error',
                     title: 'Tiada Berjaya!',
-                    text: ' {!! session('failed') !!}',
+                    text: @json(session('failed')),
                     confirmButtonText: 'OK'
                 });
             @endif
+                    });
         </script>
     </body>
 </x-default-layout>

@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -47,10 +48,10 @@
                 <!--begin::Content container-->
                 <div class="row clearfix">
                     <!--begin::Card-->
-                    <div class="card">
+                    <div class="card sispo-urus">
                         <!--begin::Header-->
                         <div class="header">
-                            <h2>Senarai Kursus<br><small>Sila semak maklumat kursus di <a href="https://www.mqa.gov.my/mqr/" target="_blank">pautan MQA</a></small></h2>
+                            <h2 class="tajuk-urus"><i class="fas fa-book-open me-3" aria-hidden="true"></i>Senarai Kursus<br><small>Sila semak maklumat kursus di <a href="https://www.mqa.gov.my/mqr/" target="_blank">pautan MQA</a></small></h2>
                         </div>
                         <!--end::Header-->
                         <!--begin::Card title-->
@@ -82,7 +83,7 @@
 
                                         <div class="col-md-2 fv-row">
                                             <!--begin::Actions-->
-                                            <button type="submit" class="btn btn-primary fw-semibold" data-kt-menu-dismiss="true" data-kt-subscription-table-filter="filter" onclick="applyFilter()">
+                                            <button aria-label="Tapis" title="Tapis" type="submit" class="btn btn-primary fw-semibold" data-kt-menu-dismiss="true" data-kt-subscription-table-filter="filter" onclick="applyFilter()">
                                                 <i class="ki-duotone ki-filter fs-2">
                                                     <span class="path1"></span>
                                                     <span class="path2"></span>
@@ -112,16 +113,16 @@
                         <div class="card-body pt-0">
                             <!--begin::Table-->
                             <div class="table-responsive">
-                                <table id="sortTable1" class="table table-bordered table-striped">
+                                <table id="sortTable1" class="table jadual-urus jadual-lebar table-bordered table-striped">
                                     <thead>
                                         <tr>
-                                            <th><b>Nama Institusi</b></th>                                        
-                                            <th><b>No. Rujukan</b></th>
-                                            <th><b>Nama Kursus</b></th>
-                                            <th><b>Nama Kursus BI</b></th>
-                                            <th><b>Kod NEC</b></th>
-                                            <th><b>Bidang</b></th>
-                                            <th><b>Peringkat</b></th>
+                                            <th style="width: 19%"><b>Nama Institusi</b></th>
+                                            <th style="width: 12%"><b>No. Rujukan</b></th>
+                                            <th style="width: 19%"><b>Nama Kursus</b></th>
+                                            <th style="width: 19%"><b>Nama Kursus BI</b></th>
+                                            <th style="width: 7%"><b>Kod NEC</b></th>
+                                            <th style="width: 14%"><b>Bidang</b></th>
+                                            <th style="width: 10%"><b>Peringkat</b></th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -161,6 +162,7 @@
           // DataTable initialization functions
           function initializeDataTable1() {
               $('#sortTable1').DataTable({
+                  autoWidth: false,
                   ordering: true, // Enable manual sorting
                       order: [], // Disable initial sorting
                       columnDefs: [
@@ -238,6 +240,7 @@
 
             // Initialize the datatable and assign it to the global variable
             window[variableName] = $(tableId).DataTable({
+                autoWidth: false,
                 ordering: true, // Enable manual sorting
                 order: [], // Disable initial sorting
                 columnDefs: [
@@ -260,6 +263,7 @@
 
                 // Initialize the datatable and assign it to the global variable
                 window[variableName] = $(tableId).DataTable({
+                    autoWidth: false,
                     ordering: true, // Enable manual sorting
                     order: [], // Disable initial sorting
                     language: {

@@ -154,7 +154,7 @@
                                 };
 
                                 $statusMap = [
-                                    1 => ['label' => 'Deraf', 'class' => 'status-info', 'route' => 'papar.rekod.permohonan.id'],
+                                    1 => ['label' => 'Draf', 'class' => 'status-info', 'route' => 'papar.rekod.permohonan.id'],
                                     2 => ['label' => 'Baharu', 'class' => 'status-baharu', 'route' => 'papar.rekod.permohonan.id'],
                                     3 => ['label' => 'Sedang Disaring', 'class' => 'status-saringan', 'route' => 'papar.rekod.permohonan.id'],
                                     4 => ['label' => 'Disokong', 'class' => 'status-disokong', 'route' => 'papar.rekod.saringan.id'],

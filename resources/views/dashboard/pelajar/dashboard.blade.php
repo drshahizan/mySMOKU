@@ -169,9 +169,9 @@
             </ul>
             @php
                 $states = [
-                    1 => ['gray', 'pencil', 'Deraf'],
+                    1 => ['gray', 'pencil', 'Draf'],
                     2 => ['blue', 'check2', 'Berjaya Dihantar'],
-                    3 => ['purple', 'search', 'Saringan'],
+                    3 => ['purple', 'search', 'Sedang Disaring'],
                     5 => ['amber', 'arrow-return-left', 'Dikembalikan'],
                     6 => ['green', 'check-lg', 'Berjaya'],
                     7 => ['red', 'x-lg', 'Tidak Layak'],
@@ -187,10 +187,18 @@
                         @forelse ($groups as $id => $events)
                             @php
                                 $isClaim = $key === 'tuntutan';
+                                // Susunan terkini dahulu. Kekalkan masa pertama setiap siri saringan.
+                                $events = $events->values();
+                                $events = $events->reject(fn ($event, $i) =>
+                                    (int) $event->kod_status === 3 &&
+                                    (int) $events->get($i + 1)?->kod_status === 3
+                                );
                                 $latest = $events->first();
                                 $application = $rekod->get($latest->permohonan_id);
                                 $reference = $isClaim ? $latest->no_rujukan_tuntutan : $application->no_rujukan_permohonan;
                                 $currentCode = (int) ($isClaim ? $latest->status_semasa : $application->status);
+                                $showReturn = !$isClaim && $loop->first && $currentCode === 5
+                                    && $application->id === $rekod->first()->id && isset($sebabDikembalikan);
                                 $resume = $loop->first && $application->id === $rekod->first()->id && $currentCode === 1;
                                 $fallback = ['gray', 'circle', ucwords(strtolower($latest->status))];
                                 [$tone, , $title] = $states[(int) $latest->kod_status] ?? $fallback;
@@ -226,8 +234,19 @@
                                                     {{ $event->created_at->locale('ms')->translatedFormat('d F Y') }} · {{ $event->created_at->format('H:i') }}
                                                 </time>
                                             @endif
+                                            @if ($loop->first && $showReturn)
+                                                <div class="d-flex flex-wrap gap-2 mt-3">
+                                                    <button type="button" class="btn btn-sm btn-light-primary"
+                                                            data-bs-toggle="modal" data-bs-target="#sebabDikembalikan">
+                                                        <i class="fas fa-eye" aria-hidden="true"></i> Lihat Sebab
+                                                    </button>
+                                                    <a class="btn btn-sm btn-primary" href="{{ route('permohonan') }}">
+                                                        <i class="fas fa-pencil-alt" aria-hidden="true"></i> Kemaskini Permohonan
+                                                    </a>
+                                                </div>
+                                            @endif
                                             @if ($loop->first && $resume)
-                                                <a class="resume" href="{{ route($isClaim ? 'tuntutan.baharu' : 'permohonan') }}">Sambung deraf →</a>
+                                                <a class="resume" href="{{ route($isClaim ? 'tuntutan.baharu' : 'permohonan') }}">Sambung draf →</a>
                                             @endif
                                         </li>
                                     @endforeach
@@ -243,6 +262,36 @@
     </div>
 </div>
 </div>
+@isset($sebabDikembalikan)
+    <div class="modal fade" id="sebabDikembalikan" tabindex="-1" aria-labelledby="tajukSebab" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-4" id="tajukSebab">Sebab Permohonan Dikembalikan</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body text-break">
+                    @if ($sebabDikembalikan->isNotEmpty())
+                        <p>Sila kemas kini maklumat berikut sebelum menghantar semula permohonan anda.</p>
+                        <ol class="mb-0">
+                            @foreach ($sebabDikembalikan as $sebab)
+                                <li class="py-1">{{ $sebab }}</li>
+                            @endforeach
+                        </ol>
+                    @else
+                        <p class="mb-0">Tiada catatan saringan. Sila hubungi sekretariat untuk maklumat lanjut.</p>
+                    @endif
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+                    <a class="btn btn-primary" href="{{ route('permohonan') }}">
+                        <i class="fas fa-pencil-alt" aria-hidden="true"></i> Kemaskini Permohonan
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+@endisset
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 <script>
 

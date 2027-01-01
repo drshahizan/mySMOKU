@@ -1,4 +1,5 @@
-<x-default-layout> 
+<x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
 
 <head>
 <!-- MAIN CSS -->
@@ -40,9 +41,9 @@
 		<div class="container-fluid">
 			<div class="block-header">
 				<div class="row clearfix">
-					<div class="card p-5">
+					<div class="card sispo-urus p-5">
 						<div class="header">
-							<h2>Maklumat Lejar<br><small>Sila pilih sesi salur.</small></h2>
+							<h2 class="tajuk-urus"><i class="fas fa-book me-3" aria-hidden="true"></i>Maklumat Lejar<br><small>Sila pilih sesi salur.</small></h2>
 						</div>
 
 						<!--begin::Card toolbar-->
@@ -73,13 +74,13 @@
 
 						<div class="body">
 							<div class="table-responsive" id="table-responsive">
-								<table id="sortTable1" class="table table-bordered table-striped">
+								<table id="sortTable1" class="table jadual-urus table-bordered table-striped">
 									<thead>
 										<tr>
-											<th class="text-center">No.</th>
-											<th class="text-center">Nama Institusi Pengajian</th>
-											<th class="text-center">Lejar Baharu (Permohonan)</th>
-											<th class="text-center">Lejar Sedia Ada (Tuntutan)</th>
+											<th style="width: 6%" class="text-center">No.</th>
+											<th style="width: 40%" class="text-center">Nama Institusi Pengajian</th>
+											<th style="width: 27%" class="text-center">Lejar Baharu (Permohonan)</th>
+											<th style="width: 27%" class="text-center">Lejar Sedia Ada (Tuntutan)</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -134,6 +135,7 @@
 			var sesiSalur = @json($sesiSalur);
 
 			var table = $('#sortTable1').DataTable({
+				autoWidth: false,
 				ordering: true, // Enable manual sorting
 				order: [], // Disable initial sorting
 				columnDefs: [

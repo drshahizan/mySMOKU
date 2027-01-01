@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
     <head>
         <!-- MAIN CSS -->
         <link rel="stylesheet" href="/assets/css/saringan.css">
@@ -38,7 +39,8 @@
             <!--begin::Content container-->
             <div id="kt_app_content_container" class="app-container container-xxl">
                 <!--begin::Card-->
-                <div class="card">
+                <div class="card sispo-urus">
+                    <h2 class="tajuk-urus mx-7 mt-6 d-print-none"><i class="fas fa-coins me-3" aria-hidden="true"></i>Peruntukan Tahunan</h2>
                     <!--begin::Card body-->
                     <div class="card-body pt-10">	
                         <!--begin::Form-->
@@ -110,14 +112,14 @@
                     <div class="card-body pt-10">
                         <!--begin::Table-->
                         <div class="table-responsive">
-                            <table class="table align-center table-row-dashed fs-6 gy-5" id="myTable">
+                            <table class="table jadual-urus align-center table-row-dashed fs-6 gy-5" id="myTable">
                                 <thead>
                                     <tr class="text-start align-center text-gray-400 fw-bold fs-7 gs-0">
-                                        <th class="min-w-125px align-center">Tarikh Mula</th>
-                                        <th class="min-w-125px align-center">Tarikh Tamat</th>
-                                        <th class="min-w-125px align-center">Jumlah Peruntukan Tahunan BKOKU</th>
-                                        <th class="min-w-125px align-center">Jumlah Peruntukan Tahunan PPK</th>
-                                        <th class="min-w-125px align-center">Tarikh Kemaskini</th>
+                                        <th style="width: 16%" class="min-w-125px align-center">Tarikh Mula</th>
+                                        <th style="width: 16%" class="min-w-125px align-center">Tarikh Tamat</th>
+                                        <th style="width: 25%" class="min-w-125px align-center">Jumlah Peruntukan Tahunan BKOKU</th>
+                                        <th style="width: 25%" class="min-w-125px align-center">Jumlah Peruntukan Tahunan PPK</th>
+                                        <th style="width: 18%" class="min-w-125px align-center">Tarikh Kemaskini</th>
                                     </tr>
                                 </thead>
                                 <tbody class="fw-semibold text-gray-600">

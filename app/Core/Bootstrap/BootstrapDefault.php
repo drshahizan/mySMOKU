@@ -24,6 +24,14 @@ class BootstrapDefault
 
     public function initAssets()
     {
+        // Student forms use the core plugins and their own stepper.
+        if (request()->routeIs('permohonan', 'profil.pelajar')) {
+            $key = 'settings.KT_THEME_ASSETS.global.js';
+            config([$key => array_values(array_diff(config($key), ['assets/js/widgets.bundle.js']))]);
+
+            return;
+        }
+
         # Include global vendors
         addVendors(['datatables']);
 

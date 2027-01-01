@@ -271,7 +271,7 @@ class KemaskiniController extends Controller
 
     public function senaraiProfilDiriPelajar()
     {
-        $institusiPengajian = InfoIpt::orderBy('nama_institusi')->get();
+        $institusiPengajian = InfoIpt::orderBy('nama_institusi')->get(['nama_institusi']);
         
         return view('kemaskini.sekretariat.pelajar.senarai_pelajar_institusi', compact('institusiPengajian'));
 
@@ -291,8 +291,14 @@ class KemaskiniController extends Controller
                 $query->orderByDesc('id');
             }])
             ->orderBy('nama')
-            ->get()
-            ->map(function ($item) use ($statusPermohonan) {
+            ->get();
+
+        $permohonanIds = $pelajar->map(fn ($item) => $item->permohonan->first()?->id)->filter();
+        $tamatMengikutPermohonan = TamatPengajian::whereIntegerInRaw('permohonan_id', $permohonanIds)
+            ->get(['smoku_id', 'permohonan_id', 'institusi', 'peringkat', 'kursus', 'peringkat_baharu'])
+            ->groupBy(fn ($row) => $row->smoku_id . ':' . $row->permohonan_id);
+
+        $pelajar = $pelajar->map(function ($item) use ($statusPermohonan, $tamatMengikutPermohonan) {
                 $hasPermohonan = $item->permohonan->isNotEmpty();
                 $permohonan = $item->permohonan->first();
 
@@ -300,9 +306,7 @@ class KemaskiniController extends Controller
                 $permohonanId = optional($permohonan)->id;
 
                 $tamatPengajian = $permohonanId
-                    ? TamatPengajian::where('smoku_id', $item->id)
-                        ->where('permohonan_id', $permohonanId)
-                        ->first()
+                    ? $tamatMengikutPermohonan->get($item->id . ':' . $permohonanId)?->first()
                     : null;
 
                 $tamat_pengajian = !is_null($tamatPengajian);
@@ -936,7 +940,7 @@ class KemaskiniController extends Controller
 
     public function senaraiSuratTawaran()
     {
-        $institusiPengajian = InfoIpt::orderBy('nama_institusi')->get();
+        $institusiPengajian = InfoIpt::orderBy('nama_institusi')->get(['nama_institusi']);
         
         return view('kemaskini.sekretariat.pelajar.senarai_surat_tawaran', compact('institusiPengajian'));
 
@@ -987,7 +991,7 @@ class KemaskiniController extends Controller
 
     public function senaraiKursus()
     {
-        $institusiPengajian = InfoIpt::orderBy('nama_institusi')->get();
+        $institusiPengajian = InfoIpt::orderBy('nama_institusi')->get(['nama_institusi']);
         
         return view('kemaskini.sekretariat.kursus.senarai_kursus', compact('institusiPengajian'));
 

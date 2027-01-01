@@ -45,19 +45,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
+use Illuminate\Support\Fluent;
 
 class PermohonanController extends Controller
 {
     public function permohonan()
     {
-        $smoku = Smoku::join('bk_jantina','bk_jantina.kod_jantina','=','smoku.jantina')
-            ->leftJoin('bk_keturunan', 'bk_keturunan.kod_keturunan', '=', 'smoku.keturunan')
-            ->leftJoin('bk_hubungan','bk_hubungan.kod_hubungan','=','smoku.hubungan_waris')
-            ->join('bk_jenis_oku','bk_jenis_oku.kod_oku','=','smoku.kategori')
-            ->get(['smoku.*', 'bk_jantina.*', 'bk_keturunan.*', 'bk_hubungan.*', 'bk_jenis_oku.*'])
-            ->where('no_kp', Auth::user()->no_kp);
-        
         $smoku_id = Smoku::where('no_kp',Auth::user()->no_kp)->first();
 
         $akademikmqa = Akademik::leftJoin('bk_info_institusi', 'bk_info_institusi.id_institusi', '=', 'smoku_akademik.id_institusi')
@@ -79,7 +75,6 @@ class PermohonanController extends Controller
         $infoipt = InfoIpt::all()->where('jenis_institusi','IPTS')->sortBy('nama_institusi');
 
         $baseViewData = compact('hubungan','negeri','bandar','agama','infoipt','mod','biaya','penaja','penajaArray','keturunan');
-        $baharuViewData = array_merge($baseViewData, compact('smoku','akademikmqa'));
 
         $peringkat_pengajian = $akademikmqa->peringkat_pengajian;
         $permohonan = Permohonan::where('smoku_id', $smoku_id->id)
@@ -98,59 +93,113 @@ class PermohonanController extends Controller
             PermohonanSemula::semakIklan('permohonan');
         }
 
-        if (!$permohonan || (int) $permohonan->status < 1 || in_array((int) $permohonan->status, [7, 9], true)) {
-            return view('permohonan.pelajar.permohonan_baharu', $baharuViewData);
+        $baharu = !$permohonan || (int) $permohonan->status < 1
+            || in_array((int) $permohonan->status, [7, 9], true);
+        $rekodDokumen = $permohonan;
+        $tamatPengajian = false;
+
+        if (!$baharu && !in_array((int) $permohonan->status, [2, 3, 4, 6, 8], true)
+            && TamatPengajian::where('permohonan_id', $permohonan->id)->exists()) {
+            $tamatPengajian = true;
+            $rekodDokumen = Permohonan::where('smoku_id', $smoku_id->id)
+                ->where('id', '!=', $permohonan->id)
+                ->latest('id')->first();
+            $baharu = $rekodDokumen === null;
         }
 
-        $tamat_pengajian = TamatPengajian::orderBy('id', 'desc')->where('permohonan_id', $permohonan->id)->first();
-
-        if ($tamat_pengajian) {
-            $permohonan_baru = Permohonan::orderBy('id', 'desc')
-                ->where('smoku_id', $smoku_id->id)
-                ->where('id','!=', $tamat_pengajian->permohonan_id)
-                ->first();
-
-            if ($permohonan_baru === null) {
-                return view('permohonan.pelajar.permohonan_baharu', $baharuViewData);
-            }
-
+        $dokumen = collect();
+        $saringan = null;
+        if ($baharu) {
+            $smoku = Smoku::join('bk_jantina','bk_jantina.kod_jantina','=','smoku.jantina')
+                ->leftJoin('bk_keturunan', 'bk_keturunan.kod_keturunan', '=', 'smoku.keturunan')
+                ->leftJoin('bk_hubungan','bk_hubungan.kod_hubungan','=','smoku.hubungan_waris')
+                ->join('bk_jenis_oku','bk_jenis_oku.kod_oku','=','smoku.kategori')
+                ->where('smoku.id', $smoku_id->id)
+                ->firstOrFail(['smoku.*', 'bk_jantina.*', 'bk_keturunan.*', 'bk_hubungan.*', 'bk_jenis_oku.*']);
+            $butiranPelajar = $this->butiranBaharu($smoku, $akademikmqa, $negeri);
+        } else {
             $butiranPelajar = ButiranPelajar::with([
-                    'smoku.jantinaRelation',
-                    'smoku.keturunanRelation',
-                    'smoku.okuRelation',
-                    'waris',
-                    'akademik',
-                    'parlimenRelation',
-                ])
+                'smoku.jantinaRelation', 'smoku.keturunanRelation', 'smoku.okuRelation',
+                'waris', 'akademik', 'parlimenRelation',
+            ])
                 ->where('smoku_id', $smoku_id->id)
                 ->whereHas('akademik')
-                ->whereHas('permohonan', function ($query) {
-                    $query->where('status', '!=', 6);
-                })
+                ->when($tamatPengajian, fn ($q) => $q->whereHas('permohonan', fn ($p) => $p->where('status', '!=', 6)))
                 ->first();
 
-            $dokumen = Dokumen::where('permohonan_id', $permohonan_baru->id)->get();
             $butiranPelajar = $this->hydrateButiranPelajarForView($butiranPelajar, $permohonan);
-            $viewData = array_merge($baseViewData, compact('butiranPelajar','dokumen','permohonan'));
-            return view('permohonan.pelajar.permohonan_view', $viewData);
+            $dokumen = Dokumen::where('permohonan_id', $rekodDokumen->id)->get();
+            $saringan = DB::table('permohonan_saringan')->where('permohonan_id', $permohonan->id)
+                ->latest('id')->value('catatan_salinan_dokumen');
         }
 
-        $butiranPelajar = ButiranPelajar::with([
-                'smoku.jantinaRelation',
-                'smoku.keturunanRelation',
-                'smoku.okuRelation',
-                'waris',
-                'akademik',
-                'parlimenRelation',
-            ])
-            ->where('smoku_id', $smoku_id->id)
-            ->whereHas('akademik')
-            ->first();
+        $dikunci = !$baharu && !in_array((int) $permohonan->status, [1, 5], true);
+        $bolehHantar = $baharu || in_array($permohonan->status, [1, 5, 9]);
 
-        $dokumen = Dokumen::where('permohonan_id', $permohonan->id)->get();
-        $butiranPelajar = $this->hydrateButiranPelajarForView($butiranPelajar, $permohonan);
-        $viewData = array_merge($baseViewData, compact('smoku','butiranPelajar','dokumen','permohonan'));
-        return view('permohonan.pelajar.permohonan_view', $viewData);
+        return view('permohonan.pelajar.permohonan', array_merge($baseViewData, compact(
+            'baharu', 'butiranPelajar', 'dokumen', 'permohonan', 'saringan', 'dikunci', 'bolehHantar'
+        )));
+    }
+
+    private function butiranBaharu(Smoku $smoku, Akademik $akademik, $negeri): Fluent
+    {
+        $tetap = $this->pecahAlamatSmoku($smoku->alamat_tetap, $negeri);
+        $surat = $this->pecahAlamatSmoku($smoku->alamat_surat_menyurat, $negeri);
+        $tahun = (int) substr($smoku->no_kp, 0, 2);
+        $kod = substr($smoku->no_kp, 6, 2);
+        $lahir = $negeri->first(fn ($item) => in_array($kod, explode(',', $item->kod_negeri)));
+
+        return new Fluent(array_merge($smoku->only([
+            'nama', 'no_kp', 'tarikh_lahir', 'kod_jantina', 'jantina', 'kod_keturunan',
+            'no_daftar_oku', 'kecacatan', 'kod_oku', 'nama_waris', 'hubungan_waris',
+            'tel_bimbit_waris', 'pekerjaan_waris',
+        ]), [
+            'umur' => now()->year - ($tahun <= 21 ? 2000 + $tahun : 1900 + $tahun),
+            'negeri_lahir' => $lahir?->id,
+            'alamat_tetap_baru' => $tetap['alamat'],
+            'alamat_tetap_negeri' => $tetap['negeri'],
+            'alamat_tetap_bandar' => $tetap['bandar'],
+            'bandar_asal' => $tetap['nama_bandar'],
+            'alamat_tetap_poskod' => $tetap['poskod'],
+            'alamat_surat_baru' => $surat['alamat'],
+            'alamat_surat_negeri' => $surat['negeri'],
+            'alamat_surat_bandar' => $surat['bandar'],
+            'alamat_surat_poskod' => $surat['poskod'],
+            'emel' => $smoku->email,
+            'tel_bimbit_baru' => $smoku->tel_bimbit,
+            'tel_rumah_baru' => $smoku->tel_rumah,
+            'status_pekerjaan_baru' => $smoku->status_pekerjaan,
+            'pekerjaan_baru' => $smoku->pekerjaan,
+            'pendapatan_baru' => $smoku->pendapatan,
+            'id_institusi' => $akademik->id_institusi,
+            'peringkat_pengajian' => $akademik->kod_peringkat,
+            'nama_kursus' => $akademik->nama_kursus,
+        ]));
+    }
+
+    private function pecahAlamatSmoku(?string $alamat, $negeri): array
+    {
+        $alamat ??= '';
+        $poskod = '';
+        $state = $city = null;
+        if (preg_match('/\b\d{5}\b/', $alamat, $padanan)) {
+            $poskod = $padanan[0];
+            $lokasi = explode($poskod, $alamat, 2)[1];
+            $state = $negeri->first(fn ($item) => stripos($lokasi, $item->negeri) !== false);
+            if ($state) {
+                $city = DB::table('bk_bandar')->where('negeri_id', $state->id)->orderBy('id')
+                    ->get(['id', 'bandar'])->first(fn ($item) => stripos($lokasi, $item->bandar) !== false);
+            }
+        }
+
+        $buang = array_filter([$poskod, $state?->negeri, $city?->bandar, 'W.P.', 'WILAYAH PERSEKUTUAN']);
+        return [
+            'alamat' => preg_replace('/\s+/', ' ', trim(str_replace($buang, '', $alamat))),
+            'negeri' => $state?->id,
+            'bandar' => $city?->id,
+            'nama_bandar' => $city?->bandar,
+            'poskod' => $poskod,
+        ];
     }
 
     private function hydrateButiranPelajarForView(?ButiranPelajar $butiranPelajar, ?Permohonan $permohonan): ?ButiranPelajar
@@ -494,6 +543,8 @@ class PermohonanController extends Controller
 
     private function simpanDeraf(Request $request, Smoku $smoku_id)
     {
+        $semasa = PermohonanSemula::terkini($smoku_id->id);
+        abort_if($semasa && !in_array((int) $semasa->status, [1, 5, 7, 9], true), 403);
 
         Smoku::updateOrCreate(
             ['id' => $smoku_id->id],
@@ -618,7 +669,8 @@ class PermohonanController extends Controller
             PermohonanSemula::semakIklan('permohonan');
         }
 
-        if (!$permohonan || in_array((int) $permohonan->status, [7, 9], true) || $permohonan->status == 8) {
+        abort_if($permohonan && !in_array((int) $permohonan->status, [1, 5, 7, 9], true), 403);
+        if (!$permohonan || in_array((int) $permohonan->status, [7, 9], true)) {
             $permohonan = Permohonan::create(
                 [   'smoku_id' => $smoku_id->id,
                     'no_rujukan_permohonan' => 'B'.'/'.$request->peringkat_pengajian.'/'.Auth::user()->no_kp,
@@ -655,88 +707,130 @@ class PermohonanController extends Controller
 
     }
 
-    public function hantarPermohonan(Request $request)
-    {   
-        $docRules = DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png');
-        $request->validate([
-            'akaunBank' => $docRules,
-            'suratTawaran' => $docRules,
-            'invoisResit' => $docRules,
-            'akuanPendapatan' => $docRules,
-            'dokumen' => 'sometimes|array',
-            'dokumen.*' => $docRules,
-        ]);
+    private const DOKUMEN = [
+        'akaunBank' => 1, 'suratTawaran' => 2, 'invoisResit' => 3, 'akuanPendapatan' => 5,
+    ];
 
-        $smoku_id = Smoku::where('no_kp',Auth::user()->no_kp)->first();
-        $permohonan_id = PermohonanSemula::hantarPermohonan($smoku_id->id, $request->perakuan);
-        $this->upsertButiranPelajar($request, $smoku_id->id);
+    private function semakDokumen(Request $request): void
+    {
+        $fail = DokumenUpload::rules('nullable|file|max:2048|mimes:pdf,jpg,jpeg,png');
+        $rules = ['dokumen' => 'sometimes|array', 'dokumen.*' => $fail];
+        foreach (self::DOKUMEN as $nama => $jenis) {
+            $rules[$nama] = $fail;
+            $rules["nota_$nama"] = 'nullable|string';
+        }
+        $request->validate($rules);
+    }
 
-        $runningNumber = rand(1000, 9999);
+    public function simpanDokumenDeraf(Request $request)
+    {
+        $this->semakDokumen($request);
+        $pautan = $this->prosesDokumen($request, false);
 
-        $documentTypes = [
-            'akaunBank' => 1,
-            'suratTawaran' => 2,
-            'invoisResit' => 3,
-            'akuanPendapatan' => 5,
-        ];
+        return response()->json(['dokumen' => $pautan]);
+    }
 
-        foreach ($documentTypes as $inputName => $idDokumen) {
-            $file = $request->file($inputName);
+    public function muatTurunDeraf(int $jenis)
+    {
+        $pelajar = Smoku::where('no_kp', Auth::user()->no_kp)->firstOrFail();
+        $deraf = PermohonanSemula::terkini($pelajar->id);
+        abort_unless((int) $deraf?->status === 1 && in_array($jenis, self::DOKUMEN, true), 404);
+        $dok = Dokumen::where('permohonan_id', $deraf->id)->where('id_dokumen', $jenis)->firstOrFail();
+        $path = "deraf-permohonan/{$deraf->id}/" . basename($dok->dokumen);
+        abort_unless(Storage::disk('local')->exists($path), 404);
 
-            if ($file) {
-                $extension = strtolower($file->getClientOriginalExtension());
-                $newFilename = Str::uuid()->toString() . '.' . $extension;
-                $file->move('assets/dokumen/permohonan', $newFilename);
+        return Storage::disk('local')->download($path, array_search($jenis, self::DOKUMEN) . '.' . pathinfo($path, PATHINFO_EXTENSION));
+    }
 
-                // Check if the document already exists
-                $existingDocument = Dokumen::where('permohonan_id', $permohonan_id->id)
-                    ->where('id_dokumen', $idDokumen)
-                    ->first();
+    private function prosesDokumen(Request $request, bool $hantar): array
+    {
+        $disk = Storage::disk('local');
+        $baru = [];
+        $lama = [];
+        $pautan = [];
 
-                if ($existingDocument) {
-                    // Update the existing document
-                    $existingDocument->dokumen = $newFilename;
-                    $existingDocument->catatan = $request->input("nota_$inputName");
-                    $existingDocument->jenis_dokumen = $inputName === 'akuanPendapatan' ? 'akuan_pendapatan' : $existingDocument->jenis_dokumen;
-                    $existingDocument->save();
-                } else {
-                    // Create a new instance of dokumen and set its properties
-                    $data = new Dokumen();
-                    $data->permohonan_id = $permohonan_id->id;
-                    $data->id_dokumen = $idDokumen;
-                    $data->jenis_dokumen = $inputName === 'akuanPendapatan' ? 'akuan_pendapatan' : null;
-                    $data->dokumen = $newFilename;
-                    $data->catatan = $request->input("nota_$inputName");
-
-                    // Save the new instance to the database
-                    $data->save();
+        try {
+            PermohonanSemula::simpanDeraf(Auth::user()->no_kp, function (Smoku $pelajar) use (
+                $request, $hantar, $disk, &$baru, &$lama, &$pautan
+            ) {
+                $rekod = PermohonanSemula::terkini($pelajar->id);
+                if (!$rekod || !in_array((int) $rekod->status, $hantar ? [1, 5] : [1], true)) {
+                    throw ValidationException::withMessages(['permohonan' => 'Draf tidak tersedia. Sila buka semula permohonan.']);
                 }
-            }
+
+                $folder = "deraf-permohonan/{$rekod->id}";
+                $deraf = (int) $rekod->status === 1;
+                $dokumen = Dokumen::where('permohonan_id', $rekod->id)->get()->keyBy('id_dokumen');
+                foreach (self::DOKUMEN as $nama => $jenis) {
+                    $dok = $dokumen->get($jenis);
+                    $fail = $request->file($nama);
+                    $asal = $dok ? $folder . '/' . basename($dok->dokumen) : null;
+                    $tersimpan = $asal && $disk->exists($asal);
+                    $wajib = $hantar && $deraf && !$rekod->data_migrate && in_array($jenis, [1, 2], true);
+                    if (!$fail && !$tersimpan) {
+                        if ($wajib || ($deraf && $dok)) {
+                            throw ValidationException::withMessages([$nama => "Sila muat naik semula dokumen $nama."]);
+                        }
+                        continue;
+                    }
+
+                    $dok ??= new Dokumen(['permohonan_id' => $rekod->id, 'id_dokumen' => $jenis]);
+                    if ($fail || $hantar) {
+                        $ext = strtolower($fail ? $fail->getClientOriginalExtension() : pathinfo($asal, PATHINFO_EXTENSION));
+                        $filename = Str::uuid() . '.' . $ext;
+                        if ($hantar) {
+                            $target = public_path('assets/dokumen/permohonan');
+                            $baru[] = $target . '/' . $filename;
+                            if ($fail) {
+                                $fail->move($target, $filename);
+                            } elseif (!copy($disk->path($asal), $target . '/' . $filename)) {
+                                throw new \RuntimeException('Gagal menyalin dokumen draf.');
+                            }
+                        } else {
+                            $baru[] = $disk->path("$folder/$filename");
+                            if (!$disk->putFileAs($folder, $fail, $filename)) {
+                                throw new \RuntimeException('Gagal menyimpan dokumen draf.');
+                            }
+                        }
+                        if ($tersimpan) {
+                            $lama[] = $asal;
+                        }
+                        $dok->dokumen = $filename;
+                    }
+                    if ($request->has("nota_$nama")) {
+                        $dok->catatan = $request->input("nota_$nama");
+                    }
+                    if ($jenis === 5) {
+                        $dok->jenis_dokumen = 'akuan_pendapatan';
+                    }
+                    $dok->save();
+                    if (!$hantar) {
+                        $pautan[$nama] = route('permohonan.dokumen.deraf', $jenis);
+                    }
+                }
+
+                if ($hantar) {
+                    PermohonanSemula::hantarPermohonan($pelajar->id, $request->perakuan);
+                    $this->upsertButiranPelajar($request, $pelajar->id);
+                }
+            });
+        } catch (\Throwable $e) {
+            // Perubahan fail tidak dipulihkan oleh transaksi pangkalan data.
+            File::delete($baru);
+            throw $e;
         }
 
-        //TAMBAHAN FILE - disembunyikan buat sementara
-        $dokumen = null;
-        $catatan = null;
-
-        if (is_array($dokumen) && is_array($catatan)) {
-            foreach ($dokumen as $key => $img) {
-                $extension = strtolower($img->getClientOriginalExtension());
-                $profileImage = Str::uuid()->toString() . '.' . $extension;
-                $img->move('assets/dokumen/permohonan/', $profileImage);
-                
-                $tambahan = new dokumen();
-                $tambahan->permohonan_id = $permohonan_id->id;
-                $tambahan->id_dokumen = 4;
-                $tambahan->dokumen = $profileImage;
-                
-                // Check if the corresponding catatan exists, otherwise, set it to null
-                $tambahan->catatan = isset($catatan[$key]) ? $catatan[$key] : null;
-                
-                $tambahan->save();
-            }
-        } else {
-            // Handle cases where $dokumen or $catatan are not valid arrays
+        if ($lama) {
+            $disk->delete($lama);
         }
+        return $pautan;
+    }
+
+    public function hantarPermohonan(Request $request)
+    {
+        $this->semakDokumen($request);
+        $this->prosesDokumen($request, true);
+        $smoku_id = Smoku::where('no_kp', Auth::user()->no_kp)->firstOrFail();
 
         //emel kepada sekretariat
         // $user_sekretariat = User::where('tahap',3)->first();
@@ -767,8 +861,18 @@ class PermohonanController extends Controller
     }
 
     public function kemaskiniPermohonan(Request $request)
-    {   
-        $smoku_id = Smoku::where('no_kp',Auth::user()->no_kp)->first();
+    {
+        return PermohonanSemula::simpanDeraf(Auth::user()->no_kp, function (Smoku $pelajar) use ($request) {
+            $semasa = PermohonanSemula::terkini($pelajar->id);
+            abort_unless($semasa, 403);
+            $rekod = Permohonan::lockForUpdate()->findOrFail($semasa->id);
+            abort_unless(in_array((int) $rekod->status, [1, 5], true), 403);
+            $this->kemaskiniButiranPermohonan($request, $pelajar, $rekod);
+        });
+    }
+
+    private function kemaskiniButiranPermohonan(Request $request, Smoku $smoku_id, Permohonan $rekod): void
+    {
         $this->upsertButiranPelajar($request, $smoku_id->id);
 
         Waris::where('smoku_id' ,$smoku_id->id)
@@ -811,8 +915,7 @@ class PermohonanController extends Controller
 
         ]);
 
-        Permohonan::where('smoku_id' ,$smoku_id->id)->where('status','!=',6)
-        ->update([
+        $rekod->update([
 
             'yuran' => $request->yuran,
             'amaun_yuran' => number_format($request->amaun_yuran, 2, '.', ''),
@@ -821,18 +924,8 @@ class PermohonanController extends Controller
             'perakuan' => $request->perakuan,
            
         ]);
-
-        /*$permohonan_id = Permohonan::where('smoku_id',$smoku_id->id)->first();
-        SejarahPermohonan::where('smoku_id' ,$smoku_id->id)
-        ->where('permohonan_id' ,$permohonan_id->id)
-        ->update([
-
-            'permohonan_id' => $permohonan_id->id,
-            'status' => '1',
-
-        ]);*/
     }
- 
+
     public function sejarahPermohonan()
     {
         $smoku_id = Smoku::where('no_kp', Auth::user()->no_kp)->first();
@@ -872,7 +965,13 @@ class PermohonanController extends Controller
     public function deletePermohonan($id)
     {
         
-        PermohonanSemula::padamDeraf($id);
+        $derafId = DB::transaction(function () use ($id) {
+            Smoku::where('no_kp', Auth::user()->no_kp)->whereKey($id)->lockForUpdate()->firstOrFail();
+            $deraf = PermohonanSemula::terkini($id);
+            PermohonanSemula::padamDeraf($id);
+            return $deraf->id;
+        });
+        Storage::disk('local')->deleteDirectory("deraf-permohonan/$derafId");
 
         return redirect()->route('pelajar.sejarah.permohonan');
         

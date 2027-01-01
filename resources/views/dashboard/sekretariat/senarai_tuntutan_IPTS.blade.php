@@ -194,7 +194,7 @@
                                     var statusText;
                                     switch (data) {
                                         case '1':
-                                            statusText = '<button class="btn bg-info text-white">Deraf</button>';
+                                            statusText = '<button class="btn bg-info text-white">Draf</button>';
                                             break;
                                         case '2':
                                             statusText = '<button class="btn bg-baharu text-white">Baharu</button>';
