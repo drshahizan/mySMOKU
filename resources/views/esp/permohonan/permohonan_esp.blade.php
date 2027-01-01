@@ -37,11 +37,11 @@
   <!--end::Page title-->
   <br>
   <div id="main-content">
-    <div class="container-fluid">
+    <div class="container-fluid px-0">
       <!--begin::Content-->
       <div class="block-header">
         <!--begin::Content container-->
-        <div class="row clearfix">
+        <div class="row clearfix gx-0">
           <!--begin::Card-->
           <div class="card senarai-sekretariat">
                             <div class="tajuk-senarai">
@@ -113,9 +113,9 @@
             <!--begin::Card title-->
 
             <!--begin::Card toolbar-->
-            <div class="card-toolbar" style="margin-bottom: 0px!important; margin-top: 10px!important;">
+            <div class="card-toolbar mt-0">
                 <!--begin::Toolbar-->
-                <div class="d-flex justify-content-between" style="margin-left: 20px;" data-kt-subscription-table-toolbar="base">
+                <div class="d-flex justify-content-between" data-kt-subscription-table-toolbar="base">
                     <!--begin::Filter-->
                     <!--begin::Content-->
                     <div data-kt-subscription-table-filter="form">
@@ -153,13 +153,13 @@
             <!--end::Card toolbar-->
 
             {{-- Content Navigation Bar --}}
-            <div class="tab-content" id="myTabContent">
+            <div class="tab-content p-0" id="myTabContent">
                 {{-- KESELURUHAN --}}
                 <div class="tab-pane fade show active" id="keseluruhan" role="tabpanel" aria-labelledby="keseluruhan-tab">
                     <!--begin::Card body-->
-                    <div class="card-body pt-0">
+                    <div class="card-body pt-0 px-0">
                       <!--begin::Table-->
-                      <div class="table-responsive">
+                      <div class="table-responsive px-0">
                         <table id="sortTable6" class="table">
                           <thead>
                             <tr>
@@ -187,9 +187,9 @@
                 {{-- BKOKU UA--}}
                 <div class="tab-pane fade" id="bkokuUA" role="tabpanel" aria-labelledby="bkokuUA-tab">
                     <!--begin::Card body-->
-                    <div class="card-body pt-0">
+                    <div class="card-body pt-0 px-0">
                       <!--begin::Table-->
-                      <div class="table-responsive">
+                      <div class="table-responsive px-0">
                         <table id="sortTable4" class="table">
                           <thead>
                             <tr>
@@ -216,9 +216,9 @@
                 {{-- BKOKU POLI --}}
                 <div class="tab-pane fade" id="bkokuPOLI" role="tabpanel" aria-labelledby="bkokuPOLI-tab">
                     <!--begin::Card body-->
-                    <div class="card-body pt-0">
+                    <div class="card-body pt-0 px-0">
                       <!--begin::Table-->
-                      <div class="table-responsive">
+                      <div class="table-responsive px-0">
                         <table id="sortTable2" class="table">
                           <thead>
                             <tr>
@@ -245,9 +245,9 @@
                 {{-- BKOKU KK --}}
                 <div class="tab-pane fade" id="bkokuKK" role="tabpanel" aria-labelledby="bkokuKK-tab">
                     <!--begin::Card body-->
-                    <div class="card-body pt-0">
+                    <div class="card-body pt-0 px-0">
                       <!--begin::Table-->
-                      <div class="table-responsive">
+                      <div class="table-responsive px-0">
                         <table id="sortTable3" class="table">
                           <thead>
                             <tr>
@@ -274,9 +274,9 @@
                 {{-- BKOKU IPTS --}}
                 <div class="tab-pane fade" id="bkokuIPTS" role="tabpanel" aria-labelledby="bkokuIPTS-tab">
                     <!--begin::Card body-->
-                    <div class="card-body pt-0">
+                    <div class="card-body pt-0 px-0">
                       <!--begin::Table-->
-                      <div class="table-responsive">
+                      <div class="table-responsive px-0">
                         <table id="sortTable1" class="table">
                           <thead>
                             <tr>
@@ -303,9 +303,9 @@
                 {{-- PKK --}}
                 <div class="tab-pane fade" id="ppk" role="tabpanel" aria-labelledby="ppk-tab">
                     <!--begin::Card body-->
-                    <div class="card-body pt-0">
+                    <div class="card-body pt-0 px-0">
                       <!--begin::Table-->
-                      <div class="table-responsive">
+                      <div class="table-responsive px-0">
                         <table id="sortTable5"  class="table table-bordered table-striped">
                           <thead>
                             <tr>

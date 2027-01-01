@@ -8,6 +8,22 @@
 
         <link rel="stylesheet" href="/css/senarai-sekretariat.css">
     <script defer src="/js/senarai-sekretariat.js"></script>
+    <style>
+        .senarai-sekretariat #myTabContent table[id^=sortTable] th[data-lajur] {
+            width: auto;
+            min-width: 0;
+            text-align: left;
+        }
+        .senarai-sekretariat #myTabContent table td.lajur-nama { min-width: 12rem; }
+        .senarai-sekretariat #myTabContent table td.lajur-ipt { min-width: 10rem; }
+        .senarai-sekretariat #myTabContent table td .status-pill {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            height: 2.2rem;
+            padding: 0 .5rem;
+        }
+    </style>
 </head>
 
     <body>
@@ -48,9 +64,9 @@
     {{-- end alert --}}
     <!-- Main body part  -->
         <div id="main-content">
-            <div class="container-fluid">
+            <div class="container-fluid px-0">
                 <!-- Page header section  -->
-                <div class="row clearfix">
+                <div class="row clearfix gx-0">
                     <div class="col-lg-12">
                         <div class="card senarai-sekretariat">
                             <div class="tajuk-senarai">
@@ -120,7 +136,7 @@
                             <!--begin::Card title-->
 
                             <!--begin::Card toolbar-->
-                            <div class="card-toolbar" style="margin-bottom: 0px!important; margin-top: 10px!important;">
+                            <div class="card-toolbar mt-0">
                                 <!--begin::Toolbar-->
                                 <div class="d-flex justify-content-between" style="margin-left: 20px;" data-kt-subscription-table-toolbar="base">
                                     <!--begin::Filter-->
@@ -160,11 +176,11 @@
                             </div>
                             <!--end::Card toolbar-->
 
-                            <div class="tab-content" id="myTabContent">
+                            <div class="tab-content p-0" id="myTabContent">
                                 {{-- KESELURUHAN --}}
                                 <div class="tab-pane fade show active" id="keseluruhan" role="tabpanel" aria-labelledby="keseluruhan-tab">
-                                    <div class="body">
-                                        <div class="table-responsive">
+                                    <div class="body p-0 mx-0">
+                                        <div class="table-responsive px-0">
                                             <table id="sortTable6" class="table">
                                                 <thead>
                                                 <tr>
@@ -185,8 +201,8 @@
 
                                 {{-- BKOKU UA --}}
                                 <div class="tab-pane fade" id="bkokuUA" role="tabpanel" aria-labelledby="bkokuUA-tab">
-                                    <div class="body">
-                                        <div class="table-responsive">
+                                    <div class="body p-0 mx-0">
+                                        <div class="table-responsive px-0">
                                             <table id="sortTable4" class="table">
                                                 <thead>
                                                 <tr>
@@ -206,8 +222,8 @@
 
                                 {{-- BKOKU POLI --}}
                                 <div class="tab-pane fade" id="bkokuPOLI" role="tabpanel" aria-labelledby="bkokuPOLI-tab">
-                                    <div class="body">
-                                    <div class="table-responsive">
+                                    <div class="body p-0 mx-0">
+                                    <div class="table-responsive px-0">
                                         <table id="sortTable2" class="table">
                                             <thead>
                                                 <tr>
@@ -227,8 +243,8 @@
 
                                 {{-- BKOKU KK --}}
                                 <div class="tab-pane fade" id="bkokuKK" role="tabpanel" aria-labelledby="bkokuKK-tab">
-                                    <div class="body">
-                                    <div class="table-responsive">
+                                    <div class="body p-0 mx-0">
+                                    <div class="table-responsive px-0">
                                         <table id="sortTable3" class="table">
                                             <thead>
                                                 <tr>
@@ -248,8 +264,8 @@
 
                                 {{-- BKOKU IPTS --}}
                                 <div class="tab-pane fade" id="bkokuIPTS" role="tabpanel" aria-labelledby="bkokuIPTS-tab">
-                                    <div class="body">
-                                    <div class="table-responsive">
+                                    <div class="body p-0 mx-0">
+                                    <div class="table-responsive px-0">
                                         <table id="sortTable1" class="table">
                                             <thead>
                                                 <tr>
@@ -269,8 +285,8 @@
 
                                 {{-- PPK--}}
                                 <div class="tab-pane fade" id="ppk" role="tabpanel" aria-labelledby="ppk-tab">
-                                    <div class="body">
-                                    <div class="table-responsive">
+                                    <div class="body p-0 mx-0">
+                                    <div class="table-responsive px-0">
                                         <table id="sortTable5" class="table">
                                            <thead>
                                                 <tr>

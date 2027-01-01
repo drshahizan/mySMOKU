@@ -42,7 +42,7 @@
     <body>
         <!-- Main body part  -->
         <div id="main-content">
-            <div class="container-fluid">
+            <div class="container-fluid px-0">
                 @if (session('kelulusan_message'))
                     @php
                         $isWarning = session('kelulusan_type') === 'warning';
@@ -54,7 +54,7 @@
                     </div>
                 @endif
                 <div class="block-header">
-                    <div class="row clearfix">
+                    <div class="row clearfix gx-0">
                         <div class="card senarai-sekretariat">
                             <div class="tajuk-senarai">
                                 <h2 class="fw-bold mb-2"><i class="fas fa-clipboard-check fs-2 me-2" aria-hidden="true"></i> Senarai Permohonan untuk Kelulusan Jawatankuasa Kerja BKOKU (JKBKOKU)</h2>
@@ -124,9 +124,9 @@
                             <!--begin::Card title-->
 
                             <!--begin::Card toolbar-->
-                            <div class="card-toolbar">
+                            <div class="card-toolbar mt-0">
                                 <!--begin::Toolbar-->
-                                <div class="d-flex justify-content-between mt-5 mb-0" data-kt-subscription-table-toolbar="base">
+                                <div class="d-flex justify-content-between mt-0 mb-0" data-kt-subscription-table-toolbar="base">
                                     <!--begin::Filter-->
                                     <div class="col-md-12" data-kt-subscription-table-filter="form">
                                         <!--begin::Input group-->
@@ -196,13 +196,13 @@
                             <!--end::Card toolbar-->
 
 
-                            <div class="tab-content mt-0" id="myTabContent">
+                            <div class="tab-content p-0" id="myTabContent">
                                 {{-- KESELURUHAN --}}
                                 <div class="tab-pane fade show active" id="keseluruhan" role="tabpanel" aria-labelledby="keseluruhan-tab">
-                                    <div class="body">
+                                    <div class="body p-0 mx-0">
                                         <form action="{{ route('bulk.approval') }}" method="POST">
                                             {{csrf_field()}}
-                                            <div class="table-responsive"><table id="sortTable6" class="table" style="margin-top: 0 !important;">
+                                            <div class="table-responsive px-0"><table id="sortTable6" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
                                                         <th class="text-center" data-lajur="lain"><input type="checkbox" name="select-all" id="select-all-keseluruhan" onclick="toggle(this);" /></th>
@@ -332,10 +332,10 @@
 
                                 {{-- BKOKU UA --}}
                                 <div class="tab-pane fade" id="bkokuUA" role="tabpanel" aria-labelledby="bkokuUA-tab">
-                                    <div class="body">
+                                    <div class="body p-0 mx-0">
                                         <form action="{{ route('bulk.approval') }}" method="POST">
                                             {{csrf_field()}}
-                                            <div class="table-responsive"><table id="sortTable4" class="table" style="margin-top: 0 !important;">
+                                            <div class="table-responsive px-0"><table id="sortTable4" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
                                                         <th class="text-center" data-lajur="lain"><input type="checkbox" name="select-all" id="select-all" onclick="toggle(this);" /></th>
@@ -479,10 +479,10 @@
 
                                 {{-- BKOKU POLI --}}
                                 <div class="tab-pane fade" id="bkokuPOLI" role="tabpanel" aria-labelledby="bkokuPOLI-tab">
-                                    <div class="body">
+                                    <div class="body p-0 mx-0">
                                         <form action="{{ route('bulk.approval') }}" method="POST">
                                             {{csrf_field()}}
-                                            <div class="table-responsive"><table id="sortTable2" class="table" style="margin-top: 0 !important;">
+                                            <div class="table-responsive px-0"><table id="sortTable2" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
                                                         <th class="text-center" data-lajur="lain"><input type="checkbox" name="select-all" id="select-all" onclick="toggle(this);" /></th>
@@ -627,10 +627,10 @@
 
                                 {{-- BKOKU KK --}}
                                 <div class="tab-pane fade" id="bkokuKK" role="tabpanel" aria-labelledby="bkokuKK-tab">
-                                    <div class="body">
+                                    <div class="body p-0 mx-0">
                                         <form action="{{ route('bulk.approval') }}" method="POST">
                                             {{csrf_field()}}
-                                            <div class="table-responsive"><table id="sortTable3" class="table" style="margin-top: 0 !important;">
+                                            <div class="table-responsive px-0"><table id="sortTable3" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
                                                         <th class="text-center" data-lajur="lain"><input type="checkbox" name="select-all" id="select-all" onclick="toggle(this);" /></th>
@@ -775,10 +775,10 @@
 
                                 {{-- BKOKU IPTS --}}
                                 <div class="tab-pane fade" id="bkokuIPTS" role="tabpanel" aria-labelledby="bkokuIPTS-tab">
-                                    <div class="body">
+                                    <div class="body p-0 mx-0">
                                         <form action="{{ route('bulk.approval') }}" method="POST">
                                             {{csrf_field()}}
-                                            <div class="table-responsive"><table id="sortTable1" class="table" style="margin-top: 0 !important;">
+                                            <div class="table-responsive px-0"><table id="sortTable1" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
                                                         <th class="text-center" data-lajur="lain"><input type="checkbox" name="select-all" id="select-all" onclick="toggle(this);" /></th>
@@ -924,10 +924,10 @@
 
                                 {{-- PPK --}}
                                 <div class="tab-pane fade " id="ppk" role="tabpanel" aria-labelledby="ppk-tab">
-                                    <div class="body">
+                                    <div class="body p-0 mx-0">
                                         <form action="{{ route('bulk.approval') }}" method="POST">
                                             {{csrf_field()}}
-                                            <div class="table-responsive"><table id="sortTable5" class="table" style="margin-top: 0 !important;">
+                                            <div class="table-responsive px-0"><table id="sortTable5" class="table" style="margin-top: 0 !important;">
                                                 <thead>
                                                     <tr>
                                                         <th class="text-center" data-lajur="lain"><input type="checkbox" name="select-all" id="select-all" onclick="toggle(this);" /></th>
