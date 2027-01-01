@@ -43,6 +43,16 @@
         <!-- Main body part  -->
         <div id="main-content">
             <div class="container-fluid">
+                @if (session('kelulusan_message'))
+                    @php
+                        $isWarning = session('kelulusan_type') === 'warning';
+                    @endphp
+                    <div class="d-flex align-items-center gap-3 rounded p-4 mb-5 fw-semibold" role="alert"
+                         style="{{ $isWarning ? 'color: #854D0E; background: #FEF9C3; border: 1px solid #EAB308;' : 'color: #065F46; background: #ECFDF5; border: 1px solid #34D399;' }}">
+                        <i class="fas {{ $isWarning ? 'fa-exclamation-triangle' : 'fa-check-circle' }} fs-4" style="color: inherit;" aria-hidden="true"></i>
+                        {{ session('kelulusan_message') }}
+                    </div>
+                @endif
                 <div class="block-header">
                     <div class="row clearfix">
                         <div class="card senarai-sekretariat">
@@ -1113,6 +1123,11 @@
                 const form = modal.querySelector('form');
                 const notes = document.getElementById('extraNotes');
 
+                function includeTab(event) {
+                    event.formData.set('tab_kelulusan', document.querySelector('#myTab .active').getAttribute('aria-controls'));
+                }
+                form.addEventListener('formdata', includeTab);
+
                 modal.addEventListener('show.bs.modal', event => {
                     const link = event.relatedTarget;
                     if (!link?.dataset.submitUrl) {
@@ -1134,8 +1149,9 @@
                 });
 
                 document.querySelectorAll('.modal[id^="pengesahanModal"]').forEach(dialog => {
+                    const group = dialog.closest('form');
+                    group.addEventListener('formdata', includeTab);
                     dialog.addEventListener('show.bs.modal', () => {
-                        const group = dialog.closest('form');
                         const count = group.querySelectorAll('input[name="selected_items[]"]:checked').length;
                         dialog.querySelector('.approval-count').textContent = count + ' permohonan dipilih';
                         dialog.querySelector('button[type="submit"]').disabled = count === 0;
@@ -1209,8 +1225,13 @@
                     }
                 });
 
-                // Trigger the function for the default active tab
-                updateInstitusiDropdown(keseluruhanList);
+                const previousTab = document.getElementById(@json(session('kelulusan_tab') ?? 'keseluruhan') + '-tab');
+                if (previousTab && !previousTab.classList.contains('active')) {
+                    bootstrap.Tab.getOrCreateInstance(previousTab).show();
+                } else {
+                    updateInstitusiDropdown(keseluruhanList);
+                    initKelulusan();
+                }
 
                 function updateExportContainers(activeTabId) {
                     // Hide all export containers initially
@@ -1267,7 +1288,7 @@
                     ]
                 });
             }
-            document.addEventListener('DOMContentLoaded', initKelulusan);
+
 
             function applyFilter() {
                 const el = document.querySelector('#myTabContent .tab-pane.active table[id^="sortTable"]');

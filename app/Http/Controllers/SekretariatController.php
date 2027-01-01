@@ -1339,25 +1339,7 @@ class SekretariatController extends Controller
         $emailTidakLulus = EmelKemaskini::where("emel_id",3)->first();
         Mail::to($studentEmail)->send($keputusan == "Lulus" ? new KeputusanLayak($emailLulus) : new KeputusanTidakLayak($emailTidakLulus,$catatanArray));
 
-        $kelulusan = Kelulusan::join('permohonan', 'permohonan_kelulusan.permohonan_id', '=', 'permohonan.id')
-                    ->leftJoin('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                    ->leftJoin('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-                    ->orderBy('permohonan_kelulusan.updated_at', 'desc')
-                    ->select('permohonan_kelulusan.*','smoku_akademik.id_institusi')
-                    ->get();
-
-        $institusiPengajianIPTS = InfoIpt::where('jenis_institusi', 'IPTS')->orderBy('nama_institusi')->get();
-        $institusiPengajianPOLI = InfoIpt::where('jenis_institusi','P')->orderBy('nama_institusi')->get();
-        $institusiPengajianKK = InfoIpt::where('jenis_institusi','KK')->orderBy('nama_institusi')->get();
-        $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get();
-        $institusiPengajianPPK = InfoIpt::where('id_institusi', '01055')->orWhere('jenis_permohonan', 'PPK')->orderBy('nama_institusi')->get(); 
-        $institusiPengajianALL = InfoIpt::where('jenis_institusi', '!=', 'KI')->orderBy('nama_institusi')->get();
-
-        // Pop up notification
-        $id_permohonan = Permohonan::where('id', $id)->value('no_rujukan_permohonan');
-        $notifikasi = "Emel notifikasi telah dihantar kepada " . $id_permohonan;
-
-        return view('permohonan.sekretariat.keputusan.keputusan', compact('keputusan', 'notifikasi', 'kelulusan', 'institusiPengajianIPTS', 'institusiPengajianPOLI', 'institusiPengajianKK', 'institusiPengajianUA','institusiPengajianPPK', 'institusiPengajianALL'));
+        return $this->kembaliKeKelulusan($request, 'Keputusan permohonan berjaya disimpan dan emel notifikasi telah dihantar.');
     }
 
     public function hantarSemuaKeputusanPermohonan(Request $request)
@@ -1492,27 +1474,28 @@ class SekretariatController extends Controller
             }
         }
 
-        $kelulusan = Kelulusan::join('permohonan', 'permohonan_kelulusan.permohonan_id', '=', 'permohonan.id')
-                    ->leftJoin('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                    ->leftJoin('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-                    ->orderBy('permohonan_kelulusan.updated_at', 'desc')
-                    ->select('permohonan_kelulusan.*','smoku_akademik.id_institusi')
-                    ->get();
+        if (!$selectedItemIds) {
+            return $this->kembaliKeKelulusan($request, 'Tiada permohonan dipilih.', 'warning');
+        }
 
-        $institusiPengajianIPTS = InfoIpt::where('jenis_institusi', 'IPTS')->orderBy('nama_institusi')->get();
-        $institusiPengajianPOLI = InfoIpt::where('jenis_institusi','P')->orderBy('nama_institusi')->get();
-        $institusiPengajianKK = InfoIpt::where('jenis_institusi','KK')->orderBy('nama_institusi')->get();
-        $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get();
-        $institusiPengajianPPK = InfoIpt::where('id_institusi', '01055')->orWhere('jenis_permohonan', 'PPK')->orderBy('nama_institusi')->get();
-        $institusiPengajianALL = InfoIpt::where('jenis_institusi', '!=', 'KI')->orderBy('nama_institusi')->get();
+        if ($failed) {
+            return $this->kembaliKeKelulusan($request,
+                "Keputusan telah disimpan, tetapi {$failed} emel gagal dihantar. Sila semak log sistem.", 'warning');
+        }
 
-        // Pop up notification
-        $keputusan = $request->get('keputusan');
-        $notifikasi = $failed
-            ? "Perhatian! Keputusan telah disimpan, tetapi {$failed} emel gagal dihantar. Sila semak log sistem."
-            : ($selectedItemIds ? "Emel notifikasi telah dihantar kepada semua pemohon." : "Tiada permohonan dipilih.");
+        return $this->kembaliKeKelulusan($request, 'Keputusan permohonan berjaya disimpan dan emel notifikasi telah dihantar.');
+    }
 
-        return view('permohonan.sekretariat.keputusan.keputusan', compact('keputusan','notifikasi','kelulusan','institusiPengajianIPTS', 'institusiPengajianPOLI', 'institusiPengajianKK' ,'institusiPengajianUA','institusiPengajianPPK', 'institusiPengajianALL'));
+    private function kembaliKeKelulusan(Request $request, string $message, string $type = 'success')
+    {
+        $tab = $request->input('tab_kelulusan');
+
+        return redirect('permohonan/sekretariat/kelulusan', 303)->with([
+            'kelulusan_message' => $message,
+            'kelulusan_type' => $type,
+            'kelulusan_tab' => in_array($tab, ['bkokuUA', 'bkokuPOLI', 'bkokuKK', 'bkokuIPTS', 'ppk'], true)
+                ? $tab : 'keseluruhan',
+        ]);
     }
 
     //PERMOHONAN - KEPUTUSAN
