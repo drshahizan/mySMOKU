@@ -171,7 +171,7 @@
                 $states = [
                     1 => ['gray', 'pencil', 'Draf'],
                     2 => ['blue', 'check2', 'Berjaya Dihantar'],
-                    3 => ['purple', 'search', 'Saringan'],
+                    3 => ['purple', 'search', 'Sedang Disaring'],
                     5 => ['amber', 'arrow-return-left', 'Dikembalikan'],
                     6 => ['green', 'check-lg', 'Berjaya'],
                     7 => ['red', 'x-lg', 'Tidak Layak'],
@@ -188,14 +188,11 @@
                             @php
                                 $isClaim = $key === 'tuntutan';
                                 // Susunan terkini dahulu. Kekalkan masa pertama setiap siri saringan.
-                                if (!$isClaim) {
-                                    $events = $events->values();
-                                    $events = $events->reject(fn ($event, $i) =>
-                                        (int) $event->kod_status === 3 &&
-                                        (int) $events->get($i + 1)?->kod_status === 3
-                                    );
-                                }
-                                $states[3][2] = $isClaim ? 'Saringan' : 'Sedang Disaring';
+                                $events = $events->values();
+                                $events = $events->reject(fn ($event, $i) =>
+                                    (int) $event->kod_status === 3 &&
+                                    (int) $events->get($i + 1)?->kod_status === 3
+                                );
                                 $latest = $events->first();
                                 $application = $rekod->get($latest->permohonan_id);
                                 $reference = $isClaim ? $latest->no_rujukan_tuntutan : $application->no_rujukan_permohonan;

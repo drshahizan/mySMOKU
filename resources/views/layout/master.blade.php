@@ -38,6 +38,7 @@
     @endforeach
     <!--end::Custom Stylesheets-->
 
+    <link rel="stylesheet" href="{{ asset('css/sispo-select2.css') }}">
     @livewireStyles
 </head>
 <!--end::Head-->
@@ -82,6 +83,7 @@
 </script>
 
 @livewireScripts
+<script src="{{ asset('js/sispo-select2.js') }}" defer></script>
 </body>
 <!--end::Body-->
 
