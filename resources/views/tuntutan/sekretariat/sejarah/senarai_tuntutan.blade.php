@@ -401,7 +401,7 @@
                 function renderHistoryStatus(data) {
                     switch (String(data)) {
                         case '1':
-                            return '<span class="history-status-pill history-status-info">Deraf</span>';
+                            return '<span class="history-status-pill history-status-info">Draf</span>';
                         case '2':
                             return '<span class="history-status-pill history-status-baharu">Baharu</span>';
                         case '3':

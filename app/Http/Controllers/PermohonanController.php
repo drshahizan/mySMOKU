@@ -751,7 +751,7 @@ class PermohonanController extends Controller
             ) {
                 $rekod = PermohonanSemula::terkini($pelajar->id);
                 if (!$rekod || !in_array((int) $rekod->status, $hantar ? [1, 5] : [1], true)) {
-                    throw ValidationException::withMessages(['permohonan' => 'Deraf tidak tersedia. Sila buka semula permohonan.']);
+                    throw ValidationException::withMessages(['permohonan' => 'Draf tidak tersedia. Sila buka semula permohonan.']);
                 }
 
                 $folder = "deraf-permohonan/{$rekod->id}";
@@ -780,12 +780,12 @@ class PermohonanController extends Controller
                             if ($fail) {
                                 $fail->move($target, $filename);
                             } elseif (!copy($disk->path($asal), $target . '/' . $filename)) {
-                                throw new \RuntimeException('Gagal menyalin dokumen deraf.');
+                                throw new \RuntimeException('Gagal menyalin dokumen draf.');
                             }
                         } else {
                             $baru[] = $disk->path("$folder/$filename");
                             if (!$disk->putFileAs($folder, $fail, $filename)) {
-                                throw new \RuntimeException('Gagal menyimpan dokumen deraf.');
+                                throw new \RuntimeException('Gagal menyimpan dokumen draf.');
                             }
                         }
                         if ($tersimpan) {

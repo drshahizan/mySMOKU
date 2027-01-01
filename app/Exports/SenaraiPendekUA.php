@@ -304,7 +304,7 @@ class SenaraiPendekUA extends DefaultValueBinder implements FromCollection, With
     private function statusLabel($status)
     {
         $statuses = [
-            '1' => 'DERAF',
+            '1' => 'DRAF',
             '2' => 'BARU',
             '3' => 'SEDANG DISARING',
             '4' => 'DISOKONG',

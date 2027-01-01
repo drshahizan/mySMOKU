@@ -58,7 +58,7 @@
                                     {{-- <div class="col-md-3">
                                         <select name="status" class="form-select">
                                             <option value="">Semua Status Permohonan</option>
-                                            <option value="1" {{Request::get('status') == '1' ? 'selected':'' }} >Deraf</option>
+                                            <option value="1" {{Request::get('status') == '1' ? 'selected':'' }} >Draf</option>
                                             <option value="2" {{Request::get('status') == '2' ? 'selected':'' }} >Baharu</option>
                                             <option value="3" {{Request::get('status') == '3' ? 'selected':'' }} >Saringan</option>
                                             <option value="4" {{Request::get('status') == '4' ? 'selected':'' }} >Disokong</option>

@@ -499,7 +499,7 @@
 
                 function renderStatusSaringan(data, type, row) {
                     switch (data) {
-                        case '1': return statusPill('Deraf', 'status-info');
+                        case '1': return statusPill('Draf', 'status-info');
                         case '2': return statusPill('Baharu', 'status-baharu');
                         case '3': return statusPill('Sedang Disaring', 'status-saringan');
                         case '4': return statusPill('Disokong', 'status-disokong');
@@ -672,7 +672,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = statusPill('Deraf', 'status-info');
+                                            status = statusPill('Draf', 'status-info');
                                             break;
                                         case '2':
                                             status = statusPill('Baharu', 'status-baharu');
@@ -865,7 +865,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = statusPill('Deraf', 'status-info');
+                                            status = statusPill('Draf', 'status-info');
                                             break;
                                         case '2':
                                             status = statusPill('Baharu', 'status-baharu');
@@ -1057,7 +1057,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = statusPill('Deraf', 'status-info');
+                                            status = statusPill('Draf', 'status-info');
                                             break;
                                         case '2':
                                             status = statusPill('Baharu', 'status-baharu');
@@ -1249,7 +1249,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = statusPill('Deraf', 'status-info');
+                                            status = statusPill('Draf', 'status-info');
                                             break;
                                         case '2':
                                             status = statusPill('Baharu', 'status-baharu');
@@ -1441,7 +1441,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = statusPill('Deraf', 'status-info');
+                                            status = statusPill('Draf', 'status-info');
                                             break;
                                         case '2':
                                             status = statusPill('Baharu', 'status-baharu');

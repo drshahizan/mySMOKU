@@ -490,7 +490,7 @@
             function renderPaymentStatus(data, row) {
                 switch (String(data)) {
                     case '1':
-                        return '<span class="payment-status-pill status-info">Deraf</span>';
+                        return '<span class="payment-status-pill status-info">Draf</span>';
                     case '2':
                         return '<span class="payment-status-pill status-baharu">Baharu</span>';
                     case '3':

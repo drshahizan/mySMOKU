@@ -531,7 +531,7 @@
                 function renderStatusPill(data) {
                     switch (data) {
                         case '1':
-                            return '<span class="status-pill status-deraf">Deraf</span>';
+                            return '<span class="status-pill status-deraf">Draf</span>';
                         case '2':
                             return '<span class="status-pill status-baharu">Baharu</span>';
                         case '3':
@@ -737,7 +737,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = '<span class="status-pill status-deraf">Deraf</span>';
+                                            status = '<span class="status-pill status-deraf">Draf</span>';
                                             break;
                                         case '2':
                                             status = '<span class="status-pill status-baharu">Baharu</span>';
@@ -934,7 +934,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = '<span class="status-pill status-deraf">Deraf</span>';
+                                            status = '<span class="status-pill status-deraf">Draf</span>';
                                             break;
                                         case '2':
                                             status = '<span class="status-pill status-baharu">Baharu</span>';
@@ -1131,7 +1131,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = '<span class="status-pill status-deraf">Deraf</span>';
+                                            status = '<span class="status-pill status-deraf">Draf</span>';
                                             break;
                                         case '2':
                                             status = '<span class="status-pill status-baharu">Baharu</span>';
@@ -1329,7 +1329,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = '<span class="status-pill status-deraf">Deraf</span>';
+                                            status = '<span class="status-pill status-deraf">Draf</span>';
                                             break;
                                         case '2':
                                             status = '<span class="status-pill status-baharu">Baharu</span>';
@@ -1526,7 +1526,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = '<span class="status-pill status-deraf">Deraf</span>';
+                                            status = '<span class="status-pill status-deraf">Draf</span>';
                                             break;
                                         case '2':
                                             status = '<span class="status-pill status-baharu">Baharu</span>';
@@ -1733,7 +1733,7 @@
                                     // Define the button HTML based on the status value
                                     switch (data) {
                                         case '1':
-                                            status = '<span class="status-pill status-deraf">Deraf</span>';
+                                            status = '<span class="status-pill status-deraf">Draf</span>';
                                             break;
                                         case '2':
                                             status = '<span class="status-pill status-baharu">Baharu</span>';

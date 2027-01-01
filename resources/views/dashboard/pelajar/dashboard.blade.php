@@ -169,7 +169,7 @@
             </ul>
             @php
                 $states = [
-                    1 => ['gray', 'pencil', 'Deraf'],
+                    1 => ['gray', 'pencil', 'Draf'],
                     2 => ['blue', 'check2', 'Berjaya Dihantar'],
                     3 => ['purple', 'search', 'Saringan'],
                     5 => ['amber', 'arrow-return-left', 'Dikembalikan'],
@@ -227,7 +227,7 @@
                                                 </time>
                                             @endif
                                             @if ($loop->first && $resume)
-                                                <a class="resume" href="{{ route($isClaim ? 'tuntutan.baharu' : 'permohonan') }}">Sambung deraf →</a>
+                                                <a class="resume" href="{{ route($isClaim ? 'tuntutan.baharu' : 'permohonan') }}">Sambung draf →</a>
                                             @endif
                                         </li>
                                     @endforeach

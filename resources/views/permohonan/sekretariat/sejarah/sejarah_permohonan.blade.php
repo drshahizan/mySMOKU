@@ -512,7 +512,7 @@
                         render: function(data, type, row) {
                             switch (String(data)) {
                                 case '1':
-                                    return statusBadge('Deraf', 'status-info');
+                                    return statusBadge('Draf', 'status-info');
                                 case '2':
                                     return statusBadge('Baharu', 'status-baharu');
                                 case '3':
@@ -630,7 +630,7 @@
                             // Define the button HTML based on the status value
                             switch (data) {
                                 case '1':
-                                    status = statusBadge('Deraf', 'status-info');
+                                    status = statusBadge('Draf', 'status-info');
                                     break;
                                 case '2':
                                     status = statusBadge('Baharu', 'status-baharu');
@@ -759,7 +759,7 @@
                             // Define the button HTML based on the status value
                             switch (data) {
                                 case '1':
-                                    status = statusBadge('Deraf', 'status-info');
+                                    status = statusBadge('Draf', 'status-info');
                                     break;
                                 case '2':
                                     status = statusBadge('Baharu', 'status-baharu');
@@ -888,7 +888,7 @@
                             // Define the button HTML based on the status value
                             switch (data) {
                                 case '1':
-                                    status = statusBadge('Deraf', 'status-info');
+                                    status = statusBadge('Draf', 'status-info');
                                     break;
                                 case '2':
                                     status = statusBadge('Baharu', 'status-baharu');
@@ -1017,7 +1017,7 @@
                             // Define the button HTML based on the status value
                             switch (data) {
                                 case '1':
-                                    status = statusBadge('Deraf', 'status-info');
+                                    status = statusBadge('Draf', 'status-info');
                                     break;
                                 case '2':
                                     status = statusBadge('Baharu', 'status-baharu');
@@ -1146,7 +1146,7 @@
                             // Define the button HTML based on the status value
                             switch (data) {
                                 case '1':
-                                    status = statusBadge('Deraf', 'status-info');
+                                    status = statusBadge('Draf', 'status-info');
                                     break;
                                 case '2':
                                     status = statusBadge('Baharu', 'status-baharu');

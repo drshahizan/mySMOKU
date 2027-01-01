@@ -174,7 +174,7 @@
                                         <td class="text-center">
                                             <a href="{{ route('penyelaras.permohonan.baharu', $smoku->smoku_id ?? $smoku->id) }}">
                                                 @if ($smoku->status == 1)
-                                                    <button class="btn bg-info text-white">Deraf</button>
+                                                    <button class="btn bg-info text-white">Draf</button>
                                                 @elseif ($smoku->status == 5)
                                                     <button class="btn bg-dikembalikan text-white">Dikembalikan</button>
                                                 @elseif ($smoku->status == 7)
@@ -189,7 +189,7 @@
                                     @else
                                         <td class="text-center">
                                             @if ($smoku->status == 1)
-                                                <button class="btn bg-info text-white" onclick="showAlert()">Deraf</button>
+                                                <button class="btn bg-info text-white" onclick="showAlert()">Draf</button>
                                             @elseif ($smoku->status == 5)
                                                 <button class="btn bg-dikembalikan text-white" onclick="showAlert()">Dikembalikan</button>
                                             @elseif ($smoku->status == 7)
