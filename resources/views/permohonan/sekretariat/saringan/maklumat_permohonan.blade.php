@@ -3,91 +3,31 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
     <!-- Main body part  -->
     <style>
-        .maklumat, .maklumat td{
-            border: none!important;
-            padding:2px 8px!important;
+        .tajuk-saringan { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 0; border-bottom:1px solid #e5ddef; margin-bottom:1.25rem; }
+        .tajuk-saringan h2 { margin:0; font-size:1.4rem; }
+        .tajuk-saringan h2 i, #saring td a i { color:#531780; margin-right:.6rem; }
+        .ringkasan-saringan { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem 2rem; margin:0; padding:1.25rem; border-radius:.75rem; background:#f8f6fb; }
+        .ringkasan-saringan div { display:grid; grid-template-columns:12rem 1fr; gap:.4rem; }
+        .ringkasan-saringan dt { color:#51455f; font-weight:600; }
+        .ringkasan-saringan dd { margin:0; overflow-wrap:anywhere; }
+        #saring .table-responsive { border-radius:.75rem; overflow-x:auto; }
+        #saring .table { min-width:760px; border-color:#e3dfeb; margin:0; }
+        #saring .table th { background:#390060; color:white; font-weight:600; }
+        #saring .table :is(th,td) { padding:1rem; vertical-align:top; }
+        #saring td a { display:inline-flex; align-items:baseline; font-weight:600; color:#1863b6; }
+        #saring td a:hover { text-decoration:underline; }
+        #saring select, #saring input[type=text] { border:1px solid #d9d2e5; border-radius:.55rem; padding:.6rem .8rem; }
+        #saring :is(select,input):focus-visible { outline:2px solid #7634a4; outline-offset:2px; }
+        #saring input[type=checkbox] { accent-color:#531780; width:1.15rem; height:1.15rem; vertical-align:middle; margin-right:.45rem; }
+        #saring td:last-child { line-height:2; }
+        #saring input[type=text] { width:65%; line-height:1.3; margin-top:.35rem; }
+        #saring input:disabled { background-color:#f4f4f7; }
+        @media (max-width:1100px) {
+            .ringkasan-saringan div { grid-template-columns:1fr; }
         }
-        td{
-            vertical-align: top!important;
+        @media (max-width:600px) {
+            .ringkasan-saringan { grid-template-columns:1fr; }
         }
-        .space{
-            width: 15%;
-        }
-        input[type=text]{
-            width: 65%;
-            display: inline-block;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-
-        @media (max-width: 768px) {
-            .page_menu {
-                flex-direction: column !important; /* stack items vertically */
-                align-items: flex-start !important; 
-                padding: 10px;
-            }
-
-            .page_menu .navbar-nav {
-                margin-bottom: 10px;
-            }
-
-            .page_menu .ml-auto {
-                width: 100%;
-                text-align: left; /* or center if you prefer */
-            }
-
-            .page_menu .btn {
-                width: 50%; /* make button full width */
-            }
-
-            .maklumat {
-                width: 100%;
-                border-collapse: collapse;
-            }
-
-            /* Each row stacks, but keeps label : value together */
-            .maklumat tr {
-                display: block;
-                margin-bottom: 10px;
-            }
-
-            /* Hide the spacer column */
-            .maklumat td.space {
-                display: none;
-            }
-
-            /* Group label, colon and value on the same line */
-            .maklumat td {
-                display: inline-block;
-                vertical-align: top;
-                padding: 2px 4px;
-            }
-
-            /* Ensure label stays bold, but not too wide */
-            .maklumat td:first-child strong,
-            .maklumat td:nth-child(5) strong {
-                display: inline-block;
-                min-width: 140px; /* adjust to your layout */
-            }
-
-            .table {
-                display: block;
-                width: 100%;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch; /* smooth scroll on iOS */
-            }
-
-            .table thead,
-            .table tbody,
-            .table tr,
-            .table th,
-            .table td {
-                white-space: nowrap; /* prevent text wrapping */
-            }
-        }
-
-
     </style>
 
     <!--begin::Page title-->
@@ -127,21 +67,13 @@
             <!-- Page header section  -->
             <div class="row clearfix">
                 <div class="col-12">
-                    <nav class="navbar navbar-expand-lg navbar-light bg-light page_menu">
-                        <ul class="navbar-nav mr-auto">
-                            <li class="nav-item vivify swoopInTop delay-150 active"><b>Maklumat Permohonan</b></li>
-                        </ul>
-                            <div class="ml-auto">
-                            <a href="{{ url('permohonan/sekretariat/saringan/set-semula-status/'.$permohonan->id) }}" class="btn btn-primary btn-sm">Set Semula Saringan</a>
-                        </div>
-                    </nav>
-                </div>
-
-                <div class="col-12">
                     <div class="card">
-                        <div class="body">
-                            <div class="col-md-6 col-sm-6">
-                                <br>
+                        <div class="card-body">
+                            <div class="tajuk-saringan">
+                                <h2><i class="fas fa-clipboard-list" aria-hidden="true"></i>Maklumat Permohonan</h2>
+                                <a href="{{ url('permohonan/sekretariat/saringan/set-semula-status/'.$permohonan->id) }}" class="btn btn-light-danger btn-sm"><i class="fas fa-undo me-1" aria-hidden="true"></i>Set Semula Saringan</a>
+                            </div>
+                            <div>
                                 @php
                                     // nama pemohon
                                     $text = ucwords(strtolower($smoku->nama)); // Assuming you're sending the text as a POST parameter
@@ -157,31 +89,13 @@
                                     }
                                     $pemohon = implode(' ', $result);
                                 @endphp
-                                <table class="maklumat">
-                                    <tr>
-                                        <td><strong>ID Permohonan</strong></td>
-                                        <td>:</td>
-                                        <td>{{$permohonan->no_rujukan_permohonan}}</td>
-                                        <td class="space">&nbsp;</td>
-                                        <td><strong>Tarikh Permohonan</strong></td>
-                                        <td>:</td>
-                                        <td>{{date('d/m/Y', strtotime($permohonan->tarikh_hantar))}}</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Nama</strong></td>
-                                        <td>:</td>
-                                        <td>{{$pemohon}}</td>
-                                        <td class="space">&nbsp;</td>
-                                        <td><strong>Sesi/Semester</strong></td>
-                                        <td>:</td>
-                                        <td>{{$akademik->sesi}}-0{{$akademik->sem_semasa}}</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>No. Kad Pengenalan</strong></td>
-                                        <td>:</td>
-                                        <td>{{$smoku->no_kp}}</td>
-                                    </tr>
-                                </table>
+                                <dl class="ringkasan-saringan">
+                                    <div><dt>ID Permohonan</dt><dd>{{$permohonan->no_rujukan_permohonan}}</dd></div>
+                                    <div><dt>Tarikh Permohonan</dt><dd>{{date('d/m/Y', strtotime($permohonan->tarikh_hantar))}}</dd></div>
+                                    <div><dt>Nama</dt><dd>{{$pemohon}}</dd></div>
+                                    <div><dt>Sesi/Semester</dt><dd>{{$akademik->sesi}}-0{{$akademik->sem_semasa}}</dd></div>
+                                    <div><dt>No. Kad Pengenalan</dt><dd>{{$smoku->no_kp}}</dd></div>
+                                </dl>
                             </div>
 
                             <br>
@@ -204,11 +118,11 @@
                                                 <tr>
                                                     <td style="text-align:right;">1</td>
                                                     <td>
-                                                        <span><a href="{{ url('permohonan/sekretariat/saringan/maklumat-profil-diri/'.$permohonan->id) }}" target="_blank">Maklumat Profil Diri</a></span>
+                                                        <span><a href="{{ url('permohonan/sekretariat/saringan/maklumat-profil-diri/'.$permohonan->id) }}" target="_blank" rel="noopener" title="Buka dalam tab baharu"><i aria-hidden="true" class="fas fa-user"></i>Maklumat Profil Diri</a></span>
                                                     </td>
                                                     <td class="hidden-sm-down">
                                                         <div class="form-group c_form_group">
-                                                            <select id="maklumat_profil_diri" name="maklumat_profil_diri" class="form-control" onchange="select1()" oninvalid="this.setCustomValidity('Sila pilih item dalam senarai')" oninput="setCustomValidity('')" required>
+                                                            <select id="maklumat_profil_diri" name="maklumat_profil_diri" class="form-select" onchange="select1()" oninvalid="this.setCustomValidity('Sila pilih item dalam senarai')" oninput="setCustomValidity('')" required>
                                                                 <option value="">Pilih</option>
                                                                 <option value="lengkap">Lengkap</option>
                                                                 <option value="tak_lengkap">Tidak Lengkap</option>
@@ -226,11 +140,11 @@
                                                 <tr>
                                                     <td style="text-align:right;">2</td>
                                                     <td>
-                                                        <span><a href="{{ url('permohonan/sekretariat/saringan/maklumat-akademik/'.$permohonan->id) }}" target="_blank">Maklumat Akademik</a></span>
+                                                        <span><a href="{{ url('permohonan/sekretariat/saringan/maklumat-akademik/'.$permohonan->id) }}" target="_blank" rel="noopener" title="Buka dalam tab baharu"><i aria-hidden="true" class="fas fa-graduation-cap"></i>Maklumat Akademik</a></span>
                                                     </td>
                                                     <td class="hidden-sm-down">
                                                         <div class="form-group c_form_group">
-                                                            <select id="maklumat_akademik" name="maklumat_akademik" class="form-control" onchange="select2()"  oninvalid="this.setCustomValidity('Sila tandakan sekurang-kurangnya satu kotak')" oninput="setCustomValidity('')" required>
+                                                            <select id="maklumat_akademik" name="maklumat_akademik" class="form-select" onchange="select2()"  oninvalid="this.setCustomValidity('Sila tandakan sekurang-kurangnya satu kotak')" oninput="setCustomValidity('')" required>
                                                                 {{-- oninvalid="this.setCustomValidity('Sila pilih item dalam senarai')" oninput="setCustomValidity('')"  --}}
                                                                 <option value="">Pilih</option>
                                                                 <option value="lengkap">Lengkap</option>
@@ -248,11 +162,11 @@
                                                 <tr>
                                                     <td style="text-align:right;">3</td>
                                                     <td>
-                                                        <span><a href="{{ url('permohonan/sekretariat/saringan/salinan-dokumen/'.$permohonan->id) }}" target="_blank">Salinan Dokumen</a></span>
+                                                        <span><a href="{{ url('permohonan/sekretariat/saringan/salinan-dokumen/'.$permohonan->id) }}" target="_blank" rel="noopener" title="Buka dalam tab baharu"><i aria-hidden="true" class="fas fa-file-alt"></i>Salinan Dokumen</a></span>
                                                     </td>
                                                     <td class="hidden-sm-down">
                                                         <div class="form-group c_form_group">
-                                                            <select id="salinan_dokumen" name="salinan_dokumen" class="form-control" onchange="select3()" oninvalid="this.setCustomValidity('Sila pilih item dalam senarai')" oninput="setCustomValidity('')" required>
+                                                            <select id="salinan_dokumen" name="salinan_dokumen" class="form-select" onchange="select3()" oninvalid="this.setCustomValidity('Sila pilih item dalam senarai')" oninput="setCustomValidity('')" required>
                                                                 <option value="">Pilih</option>
                                                                 <option value="lengkap">Lengkap</option>
                                                                 <option value="tak_lengkap">Tidak Lengkap</option>
@@ -275,7 +189,7 @@
                                     </div>
 
                                     <div class="col-md-12 text-right">
-                                        <button type="submit" name="submit" class="btn btn-primary theme-bg gradient action-btn" value="Simpan" id="check" style="margin-bottom: 10px;">Teruskan</button>
+                                        <button type="submit" name="submit" class="btn btn-primary theme-bg gradient action-btn" value="Simpan" id="check" style="margin-bottom: 10px;">Teruskan <i class="fas fa-arrow-right ms-2" aria-hidden="true"></i></button>
                                     </div>
                                 </div>
                             </form>
