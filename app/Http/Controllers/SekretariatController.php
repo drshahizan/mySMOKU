@@ -1468,7 +1468,8 @@ class SekretariatController extends Controller
                 }
 
                 if ($paceMailtrap && $sentBefore) {
-                    usleep(1100000);
+                    // Mailtrap Free accepts one message per 10 seconds.
+                    sleep(11);
                 }
                 $sentBefore = true;
 
@@ -1482,6 +1483,10 @@ class SekretariatController extends Controller
                     logger()->warning('Penghantaran emel keputusan gagal.', [
                         'permohonan_id' => $itemId,
                         'exception' => get_class($exception),
+                        // Avoid logging raw SMTP responses containing recipient details.
+                        'smtp_code' => $exception instanceof \Symfony\Component\Mailer\Exception\TransportExceptionInterface
+                            ? ($exception->getCode() ?: null) : null,
+                        'rate_limited' => stripos($exception->getMessage(), 'too many emails per second') !== false,
                     ]);
                 }
             }
