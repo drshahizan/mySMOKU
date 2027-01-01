@@ -255,7 +255,12 @@
 
                                                         <tr>
                                                             <td class="text-center"><input type="checkbox" name="selected_items[]" value="{{ $item->id }}" /></td>
-                                                            <td><a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}" target="_blank">{{$item['no_rujukan_permohonan']}}</a></td>
+                                                            <td>
+                                                                <a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}"
+                                                                   data-bs-toggle="modal" data-bs-target="#individualApproval"
+                                                                   data-applicant="{{ $pemohon }}"
+                                                                   data-submit-url="{{ url('permohonan/sekretariat/hantar/keputusan/'. $item['id']) }}">{{$item['no_rujukan_permohonan']}}</a>
+                                                            </td>
                                                             <td class="text-center">{{ strtoupper($item['program']) }}</td>
                                                             <td>{{$pemohon}}</td>
                                                             <td>{{$institusipengajian}}</td>
@@ -281,6 +286,7 @@
                                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                         </div>
                                                         <div class="modal-body">
+                                                            <div class="approval-count fw-semibold mb-3" style="color: #511780"></div>
                                                             <div class="mb-3">
                                                                 <label for="noMesyuaratKeseluruhan" class="col-form-label">No. Mesyuarat:</label>
                                                                 <input type="text" class="form-control" id="noMesyuaratKeseluruhan" name="noMesyuarat">
@@ -393,7 +399,12 @@
                                                             @if ($jenis_institusi == "UA")
                                                                 <tr>
                                                                     <td class="text-center"><input type="checkbox" name="selected_items[]" value="{{ $item->id }}" /></td>
-                                                                    <td><a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}" target="_blank">{{$item['no_rujukan_permohonan']}}</a></td>
+                                                                    <td>
+                                                                        <a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}"
+                                                                           data-bs-toggle="modal" data-bs-target="#individualApproval"
+                                                                           data-applicant="{{ $pemohon }}"
+                                                                           data-submit-url="{{ url('permohonan/sekretariat/hantar/keputusan/'. $item['id']) }}">{{$item['no_rujukan_permohonan']}}</a>
+                                                                    </td>
                                                                     <td>{{$pemohon}}</td>
                                                                     <td>{{$institusipengajian}}</td>
                                                                     <td>{{$peringkat_pengajian}}</td>
@@ -422,6 +433,7 @@
                                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                         </div>
                                                         <div class="modal-body">
+                                                            <div class="approval-count fw-semibold mb-3" style="color: #511780"></div>
                                                             <div class="mb-3">
                                                                 <label for="noMesyuarat" class="col-form-label">No. Mesyuarat:</label>
                                                                 <input type="text" class="form-control" id="noMesyuarat" name="noMesyuarat">
@@ -534,7 +546,12 @@
                                                             @if ($jenis_institusi == "P")
                                                                 <tr>
                                                                     <td class="text-center"><input type="checkbox" name="selected_items[]" value="{{ $item->id }}" /></td>
-                                                                    <td><a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}" target="_blank">{{$item['no_rujukan_permohonan']}}</a></td>
+                                                                    <td>
+                                                                        <a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}"
+                                                                           data-bs-toggle="modal" data-bs-target="#individualApproval"
+                                                                           data-applicant="{{ $pemohon }}"
+                                                                           data-submit-url="{{ url('permohonan/sekretariat/hantar/keputusan/'. $item['id']) }}">{{$item['no_rujukan_permohonan']}}</a>
+                                                                    </td>
                                                                     <td>{{$pemohon}}</td>
                                                                     <td>{{$institusipengajian}}</td>
                                                                     <td>{{$peringkat_pengajian}}</td>
@@ -564,6 +581,7 @@
                                                         </div>
 
                                                         <div class="modal-body">
+                                                            <div class="approval-count fw-semibold mb-3" style="color: #511780"></div>
                                                             <div class="mb-3">
                                                                 <label for="recipient-name" class="col-form-label">No. Mesyuarat:</label>
                                                                 <input type="text" class="form-control" id="noMesyuarat" name="noMesyuarat">
@@ -676,7 +694,12 @@
                                                             @if ($jenis_institusi == "KK")
                                                                 <tr>
                                                                     <td class="text-center"><input type="checkbox" name="selected_items[]" value="{{ $item->id }}" /></td>
-                                                                    <td><a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}" target="_blank">{{$item['no_rujukan_permohonan']}}</a></td>
+                                                                    <td>
+                                                                        <a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}"
+                                                                           data-bs-toggle="modal" data-bs-target="#individualApproval"
+                                                                           data-applicant="{{ $pemohon }}"
+                                                                           data-submit-url="{{ url('permohonan/sekretariat/hantar/keputusan/'. $item['id']) }}">{{$item['no_rujukan_permohonan']}}</a>
+                                                                    </td>
                                                                     <td>{{$pemohon}}</td>
                                                                     <td>{{$institusipengajian}}</td>
                                                                     <td>{{$peringkat_pengajian}}</td>
@@ -706,6 +729,7 @@
                                                         </div>
 
                                                         <div class="modal-body">
+                                                            <div class="approval-count fw-semibold mb-3" style="color: #511780"></div>
                                                             <div class="mb-3">
                                                                 <label for="recipient-name" class="col-form-label">No. Mesyuarat:</label>
                                                                 <input type="text" class="form-control" id="noMesyuarat" name="noMesyuarat">
@@ -818,7 +842,12 @@
                                                             @if ($jenis_institusi == "IPTS")
                                                                 <tr>
                                                                     <td class="text-center"><input type="checkbox" name="selected_items[]" value="{{ $item->id }}" /></td>
-                                                                    <td><a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}" target="_blank">{{$item['no_rujukan_permohonan']}}</a></td>
+                                                                    <td>
+                                                                        <a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}"
+                                                                           data-bs-toggle="modal" data-bs-target="#individualApproval"
+                                                                           data-applicant="{{ $pemohon }}"
+                                                                           data-submit-url="{{ url('permohonan/sekretariat/hantar/keputusan/'. $item['id']) }}">{{$item['no_rujukan_permohonan']}}</a>
+                                                                    </td>
                                                                     <td>{{$pemohon}}</td>
                                                                     <td>{{$institusipengajian}}</td>
                                                                     <td>{{$peringkat_pengajian}}</td>
@@ -848,6 +877,7 @@
                                                         </div>
 
                                                         <div class="modal-body">
+                                                            <div class="approval-count fw-semibold mb-3" style="color: #511780"></div>
                                                             <div class="mb-3">
                                                                 <label for="recipient-name" class="col-form-label">Bil. Mesyuarat:</label>
                                                                 <input type="text" class="form-control" id="noMesyuarat" name="noMesyuarat">
@@ -959,7 +989,12 @@
 
                                                             <tr>
                                                                 <td class="text-center"><input type="checkbox" name="selected_items[]" value="{{ $item->id }}" /></td>
-                                                                <td><a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}" target="_blank">{{$item['no_rujukan_permohonan']}}</a></td>
+                                                                <td>
+                                                                    <a href="{{ url('permohonan/sekretariat/kelulusan/'. $item['id']) }}"
+                                                                       data-bs-toggle="modal" data-bs-target="#individualApproval"
+                                                                       data-applicant="{{ $pemohon }}"
+                                                                       data-submit-url="{{ url('permohonan/sekretariat/hantar/keputusan/'. $item['id']) }}">{{$item['no_rujukan_permohonan']}}</a>
+                                                                </td>
                                                                 <td>{{$pemohon}}</td>
                                                                 <td>{{$institusipengajian}}</td>
                                                                 <td>{{$peringkat_pengajian}}</td>
@@ -988,6 +1023,7 @@
                                                         </div>
 
                                                         <div class="modal-body">
+                                                            <div class="approval-count fw-semibold mb-3" style="color: #511780"></div>
                                                             <div class="mb-3">
                                                                 <label for="recipient-name" class="col-form-label">No. Mesyuarat:</label>
                                                                 <input type="text" class="form-control" id="noMesyuarat" name="noMesyuarat">
@@ -1027,6 +1063,86 @@
             </div>
         </div>
 
+
+        <div class="modal fade" id="individualApproval" tabindex="-1" aria-labelledby="individualTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable">
+                <form class="modal-content" method="POST">
+                    @csrf
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="individualTitle">Rekod Keputusan Permohonan</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="rounded p-4 mb-5 text-break" style="background: #f6f2fb">
+                            <div class="fw-bold mb-1" id="individualName"></div>
+                            ID Permohonan <strong id="individualReference" style="color: #511780"></strong>
+                        </div>
+                        <label class="form-label required" for="individualMeeting">Bil. Mesyuarat</label>
+                        <input class="form-control mb-5" id="individualMeeting" name="noMesyuarat" required>
+                        <label class="form-label required" for="individualDate">Tarikh Mesyuarat</label>
+                        <input type="date" class="form-control mb-5" id="individualDate" name="tarikhMesyuarat" required>
+                        <label class="form-label required" for="individualDecision">Keputusan Permohonan</label>
+                        <select class="form-select mb-5" id="individualDecision" name="keputusan" required>
+                            <option value="">Pilih Keputusan</option>
+                            <option value="Lulus">Lulus</option>
+                            <option value="Tidak Lulus">Tidak Lulus</option>
+                        </select>
+                        <label class="form-label" for="individualNote">Catatan</label>
+                        <textarea class="form-control" id="individualNote" name="catatan[]" rows="2"></textarea>
+                        <div id="extraNotes"></div>
+                        <button type="button" class="btn btn-link btn-sm" id="addNote">+ Tambah catatan</button>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Hantar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <template id="extraNote">
+            <div class="d-flex gap-2 mt-3 align-items-center">
+                <textarea class="form-control" name="catatan[]" rows="2" aria-label="Catatan tambahan" required></textarea>
+                <button type="button" class="btn btn-light-danger btn-sm">Buang</button>
+            </div>
+        </template>
+
+        <script>
+            (() => {
+                const modal = document.getElementById('individualApproval');
+                const form = modal.querySelector('form');
+                const notes = document.getElementById('extraNotes');
+
+                modal.addEventListener('show.bs.modal', event => {
+                    const link = event.relatedTarget;
+                    if (!link?.dataset.submitUrl) {
+                        event.preventDefault();
+                        return;
+                    }
+                    notes.replaceChildren();
+                    form.reset();
+                    form.action = link.dataset.submitUrl;
+                    document.getElementById('individualName').textContent = link.dataset.applicant;
+                    document.getElementById('individualReference').textContent = link.textContent.trim();
+                });
+
+                document.getElementById('addNote').addEventListener('click', () => {
+                    const row = document.getElementById('extraNote').content.firstElementChild.cloneNode(true);
+                    row.querySelector('button').addEventListener('click', () => row.remove());
+                    notes.append(row);
+                    row.querySelector('textarea').focus();
+                });
+
+                document.querySelectorAll('.modal[id^="pengesahanModal"]').forEach(dialog => {
+                    dialog.addEventListener('show.bs.modal', () => {
+                        const group = dialog.closest('form');
+                        const count = group.querySelectorAll('input[name="selected_items[]"]:checked').length;
+                        dialog.querySelector('.approval-count').textContent = count + ' permohonan dipilih';
+                        dialog.querySelector('button[type="submit"]').disabled = count === 0;
+                    });
+                });
+            })();
+        </script>
 
         {{-- check all checkboxes at once for bulk approval "kelulusan" --}}
         <script>
