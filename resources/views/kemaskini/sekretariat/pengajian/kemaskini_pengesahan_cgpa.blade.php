@@ -83,7 +83,13 @@
                                     {{ $pelajar->semester}}
                                 </td>
                                 <td class="text-center">
-                                    <a href="{{ asset('assets/dokumen/peperiksaan/' . $pelajar->kepPeperiksaan) }}" target="_blank" class="btn btn-info btn-sm">{{ $pelajar->cgpa}}</a>
+                                    <button type="button" class="btn btn-info btn-sm w-auto h-auto px-3 py-2"
+                                            data-bs-toggle="modal" data-bs-target="#examPreview" aria-haspopup="dialog"
+                                            aria-label="Papar keputusan {{ $pemohon }}, semester {{ $pelajar->semester }}, GPA {{ $pelajar->cgpa }}"
+                                            data-name="{{ $pemohon }}" data-semester="{{ $pelajar->semester }}"
+                                            data-file="{{ filled($pelajar->kepPeperiksaan) ? asset('assets/dokumen/peperiksaan/' . $pelajar->kepPeperiksaan) : '' }}">
+                                        {{ $pelajar->cgpa }}
+                                    </button>
                                 </td>
                                 
                                
@@ -129,6 +135,90 @@
     </div>
     <!--end::Content-->
 </div>
+<div class="modal fade" id="examPreview" tabindex="-1" aria-labelledby="examPreviewTitle" aria-describedby="examStudent" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-md-down">
+        <div class="modal-content">
+            <div class="modal-header py-4">
+                <div>
+                    <h2 class="modal-title fs-4" id="examPreviewTitle">Keputusan Peperiksaan</h2>
+                    <p class="mb-0 mt-1 text-gray-700" id="examStudent"></p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body p-0 text-center">
+                <p class="py-10 mb-0" role="status"></p>
+                <iframe class="w-100 border-0 align-top" style="height: 70vh" title="Pratonton keputusan peperiksaan" hidden></iframe>
+                <img class="mw-100" style="max-height: 70vh" alt="Keputusan peperiksaan" hidden>
+            </div>
+            <div class="modal-footer py-3">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+                <a class="btn btn-primary" download hidden>
+                    <i class="fas fa-download" aria-hidden="true"></i> Muat Turun
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const modal = document.getElementById('examPreview');
+        const message = modal.querySelector('[role="status"]');
+        const download = modal.querySelector('a[download]');
+        const frame = modal.querySelector('iframe');
+        const image = modal.querySelector('img');
+        let request;
+        let previewUrl;
+
+        modal.addEventListener('show.bs.modal', async ({ relatedTarget: button }) => {
+            const { name, semester, file } = button.dataset;
+            modal.querySelector('#examStudent').textContent =
+                name + '  |  Semester ' + semester + '  |  GPA ' + button.textContent.trim();
+            message.hidden = false;
+            if (!file) {
+                message.textContent = 'Tiada dokumen keputusan peperiksaan untuk rekod ini.';
+                return;
+            }
+
+            message.textContent = 'Memuatkan dokumen...';
+            request = new AbortController();
+            const { signal } = request;
+            try {
+                const response = await fetch(file, { signal });
+                if (!response.ok) throw new Error('Document unavailable');
+                const documentFile = await response.blob();
+                if (signal.aborted) return;
+                if (!['application/pdf', 'image/jpeg', 'image/png'].includes(documentFile.type)) {
+                    message.textContent = 'Pratonton dokumen tidak tersedia.';
+                    return;
+                }
+
+                previewUrl = URL.createObjectURL(documentFile);
+                const viewer = documentFile.type === 'application/pdf' ? frame : image;
+                viewer.src = previewUrl;
+                viewer.hidden = false;
+                message.hidden = true;
+                download.href = file;
+                download.hidden = false;
+            } catch (error) {
+                if (!signal.aborted) message.textContent = 'Dokumen tidak dapat dimuatkan. Sila cuba lagi.';
+            }
+        });
+
+        modal.addEventListener('hidden.bs.modal', () => {
+            request?.abort();
+            for (const viewer of [frame, image]) {
+                viewer.hidden = true;
+                viewer.removeAttribute('src');
+            }
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+            download.hidden = true;
+            download.removeAttribute('href');
+        });
+    })();
+</script>
+
 <!--begin::Javascript-->
 <script>
     function submitForm(selectElement) {
