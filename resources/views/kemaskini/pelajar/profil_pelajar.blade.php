@@ -451,7 +451,7 @@
 										<!--begin::Label-->
 										<div class="me-5">
 											<!--begin::Input-->
-											<input class="form-check-input" id="sama" name="sama" onclick="myFunction()" type="checkbox" value="1" @if($butiranPelajar->alamat_surat_menyurat == $butiranPelajar->alamat_tetap) checked @endif/>
+											<input class="form-check-input" id="sama" name="sama" type="checkbox" value="1"/>
 											<!--end::Input-->
 											<!--begin::Label-->
 											<label class="form-label">Sama seperti Alamat Tetap</label>
@@ -779,7 +779,7 @@
 									<!--begin::Label-->
 									<div class="me-5">
 										<!--begin::Input-->
-										<input class="form-check-input" id="sama_waris" name="sama_waris" onclick="alamatWaris()" type="checkbox" value="1" @if($butiranPelajar->alamat_tetap == $waris->alamat_waris) checked @endif/>
+										<input class="form-check-input" id="sama_waris" name="sama_waris" type="checkbox" value="1"/>
 										<!--end::Input-->
 										<!--begin::Label-->
 										<label class="form-label">Sama seperti Alamat Tetap Pelajar</label>
@@ -1322,76 +1322,53 @@
 				});
 			});
 
-			function myFunction() {
-                var checkBox = document.getElementById("sama");  
-                var alamat_tetap = document.getElementById("alamat_tetap");
-                var alamat_tetap_negeri = document.getElementById("alamat_tetap_negeri");
-                var alamat_tetap_bandar = document.getElementById("alamat_tetap_bandar");
-                var alamat_tetap_poskod = document.getElementById("alamat_tetap_poskod");
+			$(function () {
+			    const medan = (...ids) => ids.map(id => document.getElementById(id));
+			    const tetap = medan('alamat_tetap', 'alamat_tetap_negeri', 'alamat_tetap_bandar', 'alamat_tetap_poskod');
+			    const nilai = fields => fields.map(field => field.value.trim());
 
-                var alamat_surat_menyurat = document.getElementById("alamat_surat_menyurat");
-                var alamat_surat_negeri = document.getElementById("alamat_surat_negeri");
-                var alamat_surat_bandar = document.getElementById("alamat_surat_bandar");
-                var alamat_surat_poskod = document.getElementById("alamat_surat_poskod");
-                if (checkBox.checked == true){
-                    alamat_surat_menyurat.value=alamat_tetap.value; 
-                    alamat_surat_negeri.value=alamat_tetap_negeri.value;
-                    alamat_surat_bandar.value=alamat_tetap_bandar.value;
-                    alamat_surat_poskod.value=alamat_tetap_poskod.value;
-                    // Trigger select2 update
-                    $(alamat_surat_negeri).trigger('change.select2');
-                    $(alamat_surat_bandar).trigger('change.select2');
-                } else {
-                    alamat_surat_menyurat.value="";
-                    alamat_surat_negeri.value="";
-                    alamat_surat_bandar.value="";
-                    alamat_surat_poskod.value="";
-                    // Trigger select2 update
-                    $(alamat_surat_negeri).trigger('change.select2');
-                    $(alamat_surat_bandar).trigger('change.select2');
-                }
-            }	
+			    function pautAlamat(id, tujuan, pulihAsal = false) {
+			        const kotak = document.getElementById(id);
+			        if (!kotak || !tetap.every(Boolean) || !tujuan.every(Boolean)) return;
 
-			function alamatWaris() {
-				var checkBox = document.getElementById("sama_waris");  
-				var alamat_tetap = document.getElementById("alamat_tetap");
-				var alamat_tetap_negeri = document.getElementById("alamat_tetap_negeri");
-				var alamat_tetap_bandar = document.getElementById("alamat_tetap_bandar");
-				var alamat_tetap_poskod = document.getElementById("alamat_tetap_poskod");
-				console.log('negeri_p:', alamat_tetap_negeri);
-				console.log('bandar_p:', alamat_tetap_bandar);
+			        const asal = tujuan.map(field => field.value);
+			        const bandar = tujuan[2];
+			        const pilihanAsal = bandar.cloneNode(true);
+			        function semak() {
+			            const sumber = nilai(tetap);
+			            kotak.checked = /^\d{5}$/.test(sumber[3]) &&
+			                nilai(tujuan).every((v, i) => v !== '' && v === sumber[i]);
+			        }
 
-				var alamat_waris = document.getElementById("alamat_waris");
-				var alamat_negeri_waris = document.getElementById("alamat_negeri_waris");
-				var alamat_bandar_waris = document.getElementById("alamat_bandar_waris");
-				var alamat_poskod_waris = document.getElementById("alamat_poskod_waris");
-				console.log('negeri_w:', alamat_negeri_waris);
-				console.log('bandar_w:', alamat_bandar_waris);
+			        $(tetap.concat(tujuan)).on('input change semakAlamat', semak);
+			        semak();
 
-				if (checkBox.checked == true){
-					alamat_waris.value=alamat_tetap.value; 
-					alamat_negeri_waris.value=alamat_tetap_negeri.value;
-					alamat_bandar_waris.value=alamat_tetap_bandar.value;
-					console.log('negeri:', alamat_negeri_waris.value);
-					console.log('bandar:', alamat_bandar_waris.value);
-					alamat_poskod_waris.value=alamat_tetap_poskod.value;
-					
-					// Trigger select2 update
-					$(alamat_negeri_waris).trigger('change.select2');
-					$(alamat_bandar_waris).trigger('change.select2');
-				} else {
-					alamat_waris.value = '';
-					alamat_negeri_waris.value = '';
-					alamat_bandar_waris.value = '';
-					alamat_poskod_waris.value = '';
+			        $(kotak).on('change', function () {
+			            const salin = this.checked;
+			            if (salin && (nilai(tetap).includes('') || !/^\d{5}$/.test(tetap[3].value.trim()))) {
+			                this.checked = false;
+			                return;
+			            }
 
-					// Trigger select2 update.
-					$(alamat_negeri_waris).trigger('change.select2');
-					$(alamat_bandar_waris).trigger('change.select2');
-				}
-			}	
+			            // Senarai bandar bergantung pada negeri yang dipilih.
+			            const senarai = salin ? tetap[2] : pilihanAsal;
+			            bandar.replaceChildren(...Array.from(senarai.options, option => option.cloneNode(true)));
+			            if (!Array.from(bandar.options).some(option => option.value === '')) {
+			                bandar.prepend(new Option('Pilih', ''));
+			            }
+			            tujuan.forEach((field, i) => {
+			                field.value = salin ? tetap[i].value : (pulihAsal ? asal[i] : '');
+			            });
+			            $(tujuan.slice(1, 3)).trigger('change.select2');
+			            if (salin) semak();
+			        });
+			    }
 
-            //NEGERI ALAMAT TETAP
+			    pautAlamat('sama', medan('alamat_surat_menyurat', 'alamat_surat_negeri', 'alamat_surat_bandar', 'alamat_surat_poskod'));
+			    pautAlamat('sama_waris', medan('alamat_waris', 'alamat_negeri_waris', 'alamat_bandar_waris', 'alamat_poskod_waris'));
+			});
+
+			//NEGERI ALAMAT TETAP
 			$(document).ready(function(){
 				$('#alamat_tetap_negeri').on('change', function() {
 					var idnegeri = $(this).val();
@@ -1423,6 +1400,7 @@
 
 											$("#alamat_tetap_bandar").append(option); 
 										}
+										$('#alamat_tetap_bandar').trigger('semakAlamat');
 									}
 							}, 
 							error: function(){
