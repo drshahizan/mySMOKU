@@ -3187,7 +3187,7 @@ class PenyelarasController extends Controller
         if ((string) $user->tahap === '3') {
             $institusiPengajian = InfoIpt::whereIn('jenis_institusi', ['UA', 'P', 'KK'])
                 ->orderBy('nama_institusi')
-                ->get();
+                ->get(['id_institusi', 'nama_institusi']);
         } else {
             $infoipt = InfoIpt::where('id_institusi', $user->id_institusi)->first();
 
@@ -3198,16 +3198,14 @@ class PenyelarasController extends Controller
             }
 
             $idInstitusiList = $infoiptCollection->pluck('id_institusi');
-            $institusiPengajian = InfoIpt::whereIn('id_institusi', $idInstitusiList)->orderBy('nama_institusi')->get();
+            $institusiPengajian = InfoIpt::whereIn('id_institusi', $idInstitusiList)->orderBy('nama_institusi')->get(['id_institusi', 'nama_institusi']);
         }
 
         $tahap = Role::all()->sortBy('id');
-        $infoipt = InfoIpt::where('jenis_institusi','!=', 'IPTS')->orderBy('nama_institusi')->get();
-        $infoppk = InfoIpt::whereIn('id_institusi', ['01055','00938','01127','00933','00031','00331'])->orderBy('nama_institusi')->get();
         $getSenaraiPenyelarasRoute = (string) $user->tahap === '3' ? 'sekretariat.getSenaraiPenyelaras' : 'penyelaras.getSenaraiPenyelaras';
         $kemaskiniPenyelarasRoute = (string) $user->tahap === '3' ? 'sekretariat.kemaskini.penyelaras' : 'penyelaras.kemaskini.penyelaras';
 
-        return view('kemaskini.penyelaras.senarai_penyelaras_institusi', compact('institusiPengajian', 'tahap', 'infoipt', 'infoppk', 'getSenaraiPenyelarasRoute', 'kemaskiniPenyelarasRoute'));
+        return view('kemaskini.penyelaras.senarai_penyelaras_institusi', compact('institusiPengajian', 'tahap', 'getSenaraiPenyelarasRoute', 'kemaskiniPenyelarasRoute'));
     }
 
     public function getSenaraiPenyelaras()

@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
     <head>
        <!-- Javascript -->
         <script src="https://cdn.tiny.cloud/1/v736541al0ntzh14edk63z19dzyqs1xn2bkc5em78rv1yeis/tinymce/5/tinymce.min.js" referrerpolicy="origin"></script>
@@ -69,7 +70,8 @@
             <div class="container-fluid">
                 <div class="block-header">
                     <div class="row clearfix">
-                        <div class="card">
+                        <div class="card sispo-urus">
+                    <h2 class="tajuk-urus mx-7 mt-6 d-print-none"><i class="fas fa-file-signature me-3" aria-hidden="true"></i>Surat Tawaran PPK</h2>
                             <div class="parentSpace">
                                 <div class="left">
                                     <div class="logo" style="padding-top:5px; float: left;">

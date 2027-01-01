@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
     <head>
         <title>Sekretariat BKOKU KPT</title>
         <meta charset="utf-8">
@@ -49,24 +50,24 @@
             <div class="container-fluid">
                 <div class="block-header">
                     <div class="row clearfix">
-                        <div class="card">
+                        <div class="card sispo-urus">
                             <div class="header">
-                                <h2>Senarai Permohonan BKOKU untuk Dikemaskini Permohonan Penangguhan / Perlanjutan Pengajian<br><small>Sila lihat dokumen yang dimuat naik sebagai pengesahan sebelum mengemaskini permohonan penangguhan / perlanjutan pengajian pemohon.</small></h2>
+                                <h2 class="tajuk-urus"><i class="fas fa-calendar-check me-3" aria-hidden="true"></i>Senarai Permohonan BKOKU untuk Dikemaskini Permohonan Penangguhan / Perlanjutan Pengajian<br><small>Sila lihat dokumen yang dimuat naik sebagai pengesahan sebelum mengemaskini permohonan penangguhan / perlanjutan pengajian pemohon.</small></h2>
                             </div>
 
                             <div class="body">
                                 <div class="table-responsive" id="table-responsive">
-                                    <table id="sortTable1" class="table table-bordered table-striped">
+                                    <table id="sortTable1" class="table jadual-urus jadual-lebar table-bordered table-striped">
                                         <thead>
                                             <tr style="color: white; background-color:rgb(35, 58, 108);">
-                                                <th class="text-center no-sort"><b>No.</b></th>                                        
-                                                <th class="text-center" style="width: 25%"><b>Nama</b></th>
-                                                <th class="text-center"><b>Peringkat Pengajian</b></th>
-                                                <th class="text-center"><b>Surat Kelulusan</b></th>
-                                                <th class="text-center"><b>Cadangan Jadual Pengajian Baharu</b></th>
-                                                <th class="text-center"><b>Dokumen Sokongan</b></th> 
-                                                <th class="text-center">Kemaskini Tarikh Baru Tamat Pengajian</th>
-                                                <th class="text-center" style="width: 15%">Status</th>
+                                                <th style="width: 4%" class="text-center no-sort"><b>No.</b></th>
+                                                <th style="width: 19%" class="text-center"><b>Nama</b></th>
+                                                <th style="width: 14%" class="text-center"><b>Peringkat Pengajian</b></th>
+                                                <th style="width: 12%" class="text-center"><b>Surat Kelulusan</b></th>
+                                                <th style="width: 14%" class="text-center"><b>Cadangan Jadual Pengajian Baharu</b></th>
+                                                <th style="width: 12%" class="text-center"><b>Dokumen Sokongan</b></th>
+                                                <th style="width: 14%" class="text-center">Kemaskini Tarikh Baru Tamat Pengajian</th>
+                                                <th style="width: 11%" class="text-center">Status</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -177,6 +178,7 @@
         <script>
             $(document).ready(function() {
                 var table = $('#sortTable1').DataTable({
+                    autoWidth: false,
                     "columnDefs": [
                         {
                             "targets": 'no-sort',

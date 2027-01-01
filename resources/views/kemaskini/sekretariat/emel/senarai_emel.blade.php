@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
@@ -41,7 +42,7 @@
         <div class="container-fluid">
             <div class="block-header">
                 <div class="row clearfix">
-                    <div class="card">
+                    <div class="card sispo-urus">
 
                         {{-- top nav bar --}}
 						<ul class="nav nav-tabs mt-5" id="myTab" role="tablist">
@@ -58,7 +59,7 @@
 							<div class="tab-pane fade show active" id="bkoku" role="tabpanel" aria-labelledby="bkoku-tab">
 								{{-- Permohonan --}}
 								<div class="header">
-									<h2>Permohonan</h2>
+									<h2 class="tajuk-urus"><i class="fas fa-envelope-open-text me-3" aria-hidden="true"></i>Permohonan</h2>
 								</div>
                                 <div class="body">
                                     <!--begin::First Row-->
@@ -125,7 +126,7 @@
 
                                 {{-- Tuntutan --}}
                                 <div class="header">
-                                    <h2>Tuntutan</h2>
+                                    <h2 class="tajuk-urus"><i class="fas fa-envelope-open-text me-3" aria-hidden="true"></i>Tuntutan</h2>
                                 </div>
                                 <div class="body">
                                     <!--begin::First Row-->
@@ -193,7 +194,7 @@
 
                             <div class="tab-pane fade" id="ppk" role="tabpanel" aria-labelledby="ppk-tab">
 								<div class="header">
-									<h2>Permohonan</h2>
+									<h2 class="tajuk-urus"><i class="fas fa-envelope-open-text me-3" aria-hidden="true"></i>Permohonan</h2>
 								</div>
                                 {{-- Permohonan --}}
                                 <div class="body">
@@ -261,7 +262,7 @@
 
                                 {{-- Tuntutan --}}
                                 <div class="header">
-                                    <h2>Tuntutan</h2>
+                                    <h2 class="tajuk-urus"><i class="fas fa-envelope-open-text me-3" aria-hidden="true"></i>Tuntutan</h2>
                                 </div>
                                 <div class="body">
                                     <!--begin::Second Row-->

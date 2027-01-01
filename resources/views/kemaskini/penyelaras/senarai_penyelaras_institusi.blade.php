@@ -1,4 +1,7 @@
 <x-default-layout>
+    @if(request()->routeIs('sekretariat.senarai.penyelaras'))
+        @include('kemaskini.sekretariat._paparan')
+    @endif
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -52,10 +55,10 @@
                 <!--begin::Content container-->
                 <div class="row clearfix">
                     <!--begin::Card-->
-                    <div class="card">
+                    <div class="card {{ request()->routeIs('sekretariat.senarai.penyelaras') ? 'sispo-urus' : '' }}">
                         <!--begin::Header-->
                         <div class="header">
-                            <h2>Senarai Penyelaras Institusi<br><small>Sila klik pada ikon pensil di kolum "Tindakan" untuk memaparkan profil diri bagi penyelaras tersebut.</small></h2>
+                            <h2 class="tajuk-urus"><i class="fas fa-user-tie me-3" aria-hidden="true"></i>Senarai Penyelaras Institusi<br><small>Sila klik pada ikon pensil di kolum "Tindakan" untuk memaparkan profil diri bagi penyelaras tersebut.</small></h2>
                         </div>
                         <!--end::Header-->
                         <!--begin::Card title-->
@@ -92,7 +95,7 @@
 
                                         <div class="col-md-2 fv-row">
                                             <!--begin::Actions-->
-                                            <button type="submit" class="btn btn-primary fw-semibold" data-kt-menu-dismiss="true" data-kt-subscription-table-filter="filter" onclick="applyFilter()">
+                                            <button aria-label="Tapis" title="Tapis" type="submit" class="btn btn-primary fw-semibold" data-kt-menu-dismiss="true" data-kt-subscription-table-filter="filter" onclick="applyFilter()">
                                                 <i class="ki-duotone ki-filter fs-2">
                                                     <span class="path1"></span>
                                                     <span class="path2"></span>
@@ -122,17 +125,17 @@
                         <div class="card-body pt-0">
                             <!--begin::Table-->
                             <div class="table-responsive">
-                                <table id="sortTable1" class="table table-bordered table-striped">
+                                <table id="sortTable1" class="table jadual-urus jadual-penyelaras jadual-lebar table-bordered table-striped">
                                     <thead>
                                         <tr>
-                                            <th><b>Nama</b></th>                                        
-                                            <th><b>No. Kad Pengenalan</b></th>
-                                            <th><b>E-mel</b></th>
-                                            <th><b>Institusi</b></th>
-                                            <th><b>Peranan</b></th>
-                                            <th><b>Tarikh Daftar</b></th>
-                                            <th><b>Status</b></th>
-                                            <th><b>Tindakan</b></th>
+                                            <th style="width: 15%"><b>Nama</b></th>
+                                            <th style="width: 12%"><b>No. Kad Pengenalan</b></th>
+                                            <th style="width: 24%"><b>E-mel</b></th>
+                                            <th style="width: 16%"><b>Institusi</b></th>
+                                            <th style="width: 9%"><b>Peranan</b></th>
+                                            <th style="width: 9%"><b>Tarikh Daftar</b></th>
+                                            <th style="width: 7%"><b>Status</b></th>
+                                            <th style="width: 8%"><b>Tindakan</b></th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -156,7 +159,7 @@
                     @csrf
                     <input type="hidden" name="status" value="1">
                     <div class="modal-header" id="kt_modal_add_customer_header">
-                        <h2 class="fw-bold">Daftar Penyelaras</h2>
+                        <h2 class="tajuk-urus fw-bold"><i class="fas fa-user-tie me-3" aria-hidden="true"></i>Daftar Penyelaras</h2>
                         <div id="kt_modal_add_customer_close" class="btn btn-icon btn-sm btn-active-icon-primary" data-dismiss="modal" data-bs-dismiss="modal">
                             <i class="ki-duotone ki-cross fs-1">
                                 <span class="path1"></span>
@@ -229,7 +232,7 @@
         <div class="modal-dialog modal-dialog-centered mw-650px">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2>Kemaskini Maklumat</h2>
+                    <h2 class="tajuk-urus"><i class="fas fa-user-tie me-3" aria-hidden="true"></i>Kemaskini Maklumat</h2>
                     <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal" data-dismiss="modal">
                         <i class="ki-duotone ki-cross fs-1">
                             <span class="path1"></span><span class="path2"></span>
@@ -355,6 +358,7 @@
             updateInstitusiDropdown(institusiList);
 
             datatable1 = $('#sortTable1').DataTable({
+                autoWidth: false,
                 ordering: true,
                 order: [],
                 columnDefs: [

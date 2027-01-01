@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
     <head>
         <!-- Include your CSS and JS dependencies -->
         <link rel="stylesheet" href="/assets/css/saringan.css">
@@ -38,25 +39,25 @@
     <!--begin::Content-->
     <div class="col-lg-12">
         <!--begin::Card-->
-        <div class="card">
+        <div class="card sispo-urus">
             <!--begin::Header-->
             <div class="header">
-                <h2>Senarai Pelajar</h2>
+                <h2 class="tajuk-urus"><i class="fas fa-clipboard-check me-3" aria-hidden="true"></i>Pengesahan CGPA</h2>
             </div>
             <!--end::Header-->
             <!--begin::Card body-->
             <div class="body">
                 <!--begin::Table-->
                 <div class="table-responsive">
-                    <table id="sortTable2" class="table table-striped table-hover dataTable js-exportable">
+                    <table id="sortTable2" class="table jadual-urus table-striped table-hover dataTable js-exportable">
                         <thead>
                             <tr>
-                                <th class="text-center"><b>Nama</b></th>                                        
-								<th class="text-center"><b>No. Kad Pengenalan</b></th>
-								<th class="text-center"><b>Semester</b></th>
-                                <th class="text-center"><b>GPA</b></th>
-                                <th class="text-center"><b>Status</b></th>
-                                <th class="text-center"><b>Pengesahan</b></th>
+                                <th style="width: 30%" class="text-center"><b>Nama</b></th>
+								<th style="width: 20%" class="text-center"><b>No. Kad Pengenalan</b></th>
+								<th style="width: 12%" class="text-center"><b>Semester</b></th>
+                                <th style="width: 10%" class="text-center"><b>GPA</b></th>
+                                <th style="width: 14%" class="text-center"><b>Status</b></th>
+                                <th style="width: 14%" class="text-center"><b>Pengesahan</b></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -164,6 +165,7 @@
 </script>
 <script>
 	$('#sortTable2').DataTable({
+            autoWidth: false,
             ordering: true, // Enable manual sorting
             order: [], // Disable initial sorting
             language: {

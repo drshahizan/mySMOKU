@@ -824,7 +824,8 @@ class SekretariatController extends Controller
     //KEMASKINI PERINGKAT PENGAJIAN
     public function peringkatPengajian()
     {
-        $peringkatPengajian = PeringkatPengajian::all();
+        $namaPeringkat = DB::table('bk_peringkat_pengajian')->pluck('peringkat', 'kod_peringkat');
+        $namaInstitusi = DB::table('bk_info_institusi')->pluck('nama_institusi', 'id_institusi');
         
         // Step 1: Get the latest tamat_pengajian.id per student (smoku_id)
         $latestIds = DB::table('tamat_pengajian')
@@ -838,18 +839,14 @@ class SekretariatController extends Controller
             ->orderBy('tamat_pengajian.id', 'desc')
             ->get();
 
-        $recordsTerdahulu = TamatPengajian::select('tamat_pengajian.*', 'smoku_akademik.*')
-            ->join('smoku_akademik', 'smoku_akademik.smoku_id', '=', 'tamat_pengajian.smoku_id')
-            ->where('smoku_akademik.status', 0)
-            ->get();
+        $akademik = DB::table('smoku_akademik')
+            ->whereIn('smoku_id', $recordsTerkini->pluck('smoku_id'))
+            ->whereIn('status', [0, 1])
+            ->get(['smoku_id', 'status', 'peringkat_pengajian', 'id_institusi', 'nama_kursus']);
+        $recordsTerdahulu = $akademik->where('status', 0)->groupBy('smoku_id');
+        $recordsBaru = $akademik->where('status', 1)->groupBy('smoku_id');
 
-        //untuk pelajar yang tak guna flow baru
-        $recordsBaru = TamatPengajian::select('tamat_pengajian.*', 'smoku_akademik.*')
-            ->join('smoku_akademik', 'smoku_akademik.smoku_id', '=', 'tamat_pengajian.smoku_id')
-            ->where('smoku_akademik.status', 1)
-            ->get();    
-
-        return view('kemaskini.sekretariat.pengajian.kemaskini_peringkat_pengajian', compact('recordsTerkini', 'recordsTerdahulu', 'recordsBaru',));
+        return view('kemaskini.sekretariat.pengajian.kemaskini_peringkat_pengajian', compact('recordsTerkini', 'recordsTerdahulu', 'recordsBaru', 'namaPeringkat', 'namaInstitusi'));
     }
 
     public function kemaskiniPeringkatPengajian(Request $request, $id)
@@ -1853,7 +1850,7 @@ class SekretariatController extends Controller
     //draf
     public function muatTurunDrafSPPB()
     {
-        $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get();
+        $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get(['id_institusi', 'nama_institusi']);
         
         return view('spbb.sekretariat.draf_spbb', compact('institusiPengajianUA'));
     }
@@ -3933,7 +3930,12 @@ class SekretariatController extends Controller
         // $infoiptKK = InfoIpt::where('jenis_institusi', 'KK')->orderBy('nama_institusi')->get();
         // dd($infoipt); 
 
-        return view('kemaskini.sekretariat.pengajian.kemaskini_tukar_institusi', compact('tukar_institusi'));
+        $namaInstitusi = DB::table('bk_info_institusi')
+            ->whereIn('id_institusi', $tukar_institusi->pluck('id_institusi')
+                ->concat($tukar_institusi->pluck('id_institusi_baru'))->unique())
+            ->pluck('nama_institusi', 'id_institusi');
+
+        return view('kemaskini.sekretariat.pengajian.kemaskini_tukar_institusi', compact('tukar_institusi', 'namaInstitusi'));
     }
 
     public function kemaskiniTukarInstitusi(Request $request, $id)
@@ -4006,7 +4008,7 @@ class SekretariatController extends Controller
 
     public function sesiSalur()
     {
-        $sesi = SesiSalur::orderBy('created_at', 'desc')->get(); 
+        $sesi = SesiSalur::with('user:id,nama')->orderBy('created_at', 'desc')->get();
         return view('kemaskini.sekretariat.salur.sesi_salur', compact('sesi'));
     }
 
@@ -4032,7 +4034,7 @@ class SekretariatController extends Controller
     public function muatTurunLejar()
     {
         $sesiSalur = SesiSalur::orderBy('id', 'desc')->get();
-        $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get();
+        $institusiPengajianUA = InfoIpt::where('jenis_institusi','UA')->orderBy('nama_institusi')->get(['id_institusi', 'nama_institusi']);
         
         return view('spbb.sekretariat.muat_turun_lejar', compact('institusiPengajianUA','sesiSalur'));
     }

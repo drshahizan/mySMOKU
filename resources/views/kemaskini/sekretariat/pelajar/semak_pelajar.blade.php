@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
@@ -41,7 +42,7 @@
         <div class="container-fluid">
             <div class="block-header">
                 <div class="row clearfix">
-                    <div class="card align-items-center">
+                    <div class="card sispo-urus align-items-center">
                         <div class="tab-content" id="myTabContent">
 							<!--begin::Body-->
                             <div class="card-body">
@@ -51,7 +52,7 @@
                                     <form action="{{ route('kemaskini.sekretariat.pelajar.semak') }}" method="POST">
                                         @csrf
                                         <div class="text-center mb-4">
-                                            <h2>Semak No. Kad Pengenalan Pelajar</h2>
+                                            <h2 class="tajuk-urus"><i class="fas fa-user-circle me-3" aria-hidden="true"></i>Semak No. Kad Pengenalan Pelajar</h2>
                                             <input type="text" name="no_kp" maxlength="12" class="form-control text-center mx-auto" style="max-width: 300px;" placeholder="No Kad Pengenalan">
                                             <button type="submit" class="btn btn-primary mt-3">Semak</button>
                                         </div>

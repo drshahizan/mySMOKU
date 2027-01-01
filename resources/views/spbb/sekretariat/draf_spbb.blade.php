@@ -1,4 +1,5 @@
-<x-default-layout> 
+<x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
 
 <head>
 <!-- MAIN CSS -->
@@ -40,19 +41,19 @@
 		<div class="container-fluid">
 			<div class="block-header">
 				<div class="row clearfix">
-					<div class="card p-5">
+					<div class="card sispo-urus p-5">
 						<div class="header">
-							<h2>Draf Borang Salur Peruntukan Bantuan BKOKU<br><small>Sila klik nama borang untuk semak dokumen.</small></h2>
+							<h2 class="tajuk-urus"><i class="fas fa-file-alt me-3" aria-hidden="true"></i>Draf Borang Salur Peruntukan Bantuan BKOKU<br><small>Sila klik nama borang untuk semak dokumen.</small></h2>
 						</div>
 
 						<div class="body">
 							<div class="table-responsive" id="table-responsive">
-								<table id="sortTable1" class="table table-bordered table-striped">
+								<table id="sortTable1" class="table jadual-urus table-bordered table-striped">
 									<thead>
 										<tr>
-											<th class="text-center" style="width: 5%">No.</th>
-											<th class="text-center" style="width: 70%">Nama Institusi Pengajian</th>
-											<th class="text-center" style="width: 25%">Draf SPBB</th>
+											<th style="width: 7%" class="text-center">No.</th>
+											<th style="width: 63%" class="text-center">Nama Institusi Pengajian</th>
+											<th style="width: 30%" class="text-center">Draf SPBB</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -85,6 +86,7 @@
 	<script>
 		$(document).ready(function() {
 			var table = $('#sortTable1').DataTable({
+				autoWidth: false,
 				ordering: true, // Enable manual sorting
                 order: [], // Disable initial sorting
 				columnDefs: [

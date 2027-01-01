@@ -1,4 +1,5 @@
 <x-default-layout>
+    @include('kemaskini.sekretariat._paparan')
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -47,10 +48,10 @@
                 <!--begin::Content container-->
                 <div class="row clearfix">
                     <!--begin::Card-->
-                    <div class="card">
+                    <div class="card sispo-urus">
                         <!--begin::Header-->
                         <div class="header">
-                            <h2>Senarai Pelajar<br><small>Sila klik pada ikon pensil di kolum "Tindakan" untuk memaparkan profil diri bagi pelajar tersebut.</small></h2>
+                            <h2 class="tajuk-urus"><i class="fas fa-users me-3" aria-hidden="true"></i>Senarai Pelajar<br><small>Sila klik pada ikon pensil di kolum "Tindakan" untuk memaparkan profil diri bagi pelajar tersebut.</small></h2>
                         </div>
                         <!--end::Header-->
                         <!--begin::Card title-->
@@ -82,7 +83,7 @@
 
                                         <div class="col-md-2 fv-row">
                                             <!--begin::Actions-->
-                                            <button type="submit" class="btn btn-primary fw-semibold" data-kt-menu-dismiss="true" data-kt-subscription-table-filter="filter" onclick="applyFilter()">
+                                            <button aria-label="Tapis" title="Tapis" type="submit" class="btn btn-primary fw-semibold" data-kt-menu-dismiss="true" data-kt-subscription-table-filter="filter" onclick="applyFilter()">
                                                 <i class="ki-duotone ki-filter fs-2">
                                                     <span class="path1"></span>
                                                     <span class="path2"></span>
@@ -112,20 +113,20 @@
                         <div class="card-body pt-0">
                             <!--begin::Table-->
                             <div class="table-responsive">
-                                <table id="sortTable1" class="table table-bordered table-striped">
+                                <table id="sortTable1" class="table jadual-urus jadual-pelajar jadual-lebar table-bordered table-striped">
                                     <thead>
                                         <tr>
-                                            <th><b>Program</b></th>
-                                            <th><b>Nama</b></th>
-                                            <th><b>No. KP</b></th>
-                                            <th><b>No. Kad JKM</b></th>
-                                            <th><b>Nama Institusi</b></th>
-                                            <th><b>Peringkat Pengajian</b></th>
-                                            <th><b>Tarikh Mula</b></th>
-                                            <th><b>Tarikh Tamat</b></th>
-                                            <th><b>Status Pengajian</b></th>
-                                            <th><b>Status Permohonan</b></th>
-                                            <th><b>Tindakan</b></th>
+                                            <th style="width: 6%"><b>Program</b></th>
+                                            <th style="width: 14%"><b>Nama</b></th>
+                                            <th style="width: 9%"><b>No. KP</b></th>
+                                            <th style="width: 9%"><b>No. Kad JKM</b></th>
+                                            <th style="width: 13%"><b>Nama Institusi</b></th>
+                                            <th style="width: 8%"><b>Peringkat Pengajian</b></th>
+                                            <th style="width: 7%"><b>Tarikh Mula</b></th>
+                                            <th style="width: 7%"><b>Tarikh Tamat</b></th>
+                                            <th style="width: 10%"><b>Status Pengajian</b></th>
+                                            <th style="width: 10%"><b>Status Permohonan</b></th>
+                                            <th style="width: 7%"><b>Tindakan</b></th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -173,8 +174,7 @@
                       autoWidth: false,
                       order: [], // Disable initial sorting
                       columnDefs: [
-                          { orderable: false, targets: [0] },
-                          { width: '220px', targets: [1] }
+                          { orderable: false, targets: [0] }
                       ],
                   ajax: {
                       url: '{{ route("kemaskini.getSenaraiPelajar") }}', // URL to fetch data from
@@ -306,22 +306,9 @@
                                     return data;
                                 }
 
-                                var badgeClass = 'badge-light-primary';
-                                var statusCode = String(row.kod_status_permohonan ?? '');
-
-                                if (statusCode === '6') {
-                                    badgeClass = 'badge-light-success';
-                                } else if (statusCode === '7') {
-                                    badgeClass = 'badge-light-danger';
-                                } else if (statusCode === '5') {
-                                    badgeClass = 'badge-light-warning';
-                                } else if (statusCode === '8') {
-                                    badgeClass = 'badge-light-info';
-                                } else if (statusCode === '9' || statusCode === '') {
-                                    badgeClass = 'badge-light-secondary';
-                                }
-
-                                return '<div class="badge ' + badgeClass + ' fw-bold">' + (data || '-') + '</div>';
+                                const code = String(row.kod_status_permohonan ?? '');
+                              const badgeClass = 'status-mohon status-' + (['1','2','3','4','5','6','7','8'].includes(code) ? code : 'lain');
+                              return '<div class="badge ' + badgeClass + ' fw-bold">' + (data || '-') + '</div>';
                             },
                             className: 'text-center'
                     },
@@ -330,10 +317,10 @@
                             render: function (data, type, row) {
                                 var url = "{{ route('kemaskini.sekretariat.profil', ['id' => '__id__']) }}".replace('__id__', data);
                                 var deleteUrl = "{{ route('pelajar.delete', ['id' => '__id__']) }}".replace('__id__', data);
-                                return '<a href="' + url + '" class="btn btn-icon btn-active-light-primary w-30px h-30px me-3" title="Kemaskini Profil">' +
+                                return '<a href="' + url + '" class="btn btn-icon btn-active-light-primary w-30px h-30px" title="Kemaskini Profil">' +
                                         '<i class="ki-solid ki-pencil text-dark fs-2"></i>' +
                                     '</a>' +
-                                    '<a href="' + deleteUrl + '" class="btn btn-icon btn-active-light-danger w-30px h-30px me-3" title="Padam Pelajar" onclick="return confirm(\'Padam akaun pelajar, profil, semua permohonan dan tuntutan berkaitan secara kekal?\')">' +
+                                    '<a href="' + deleteUrl + '" class="btn btn-icon btn-active-light-danger w-30px h-30px" title="Padam Pelajar" onclick="return confirm(\'Padam akaun pelajar, profil, semua permohonan dan tuntutan berkaitan secara kekal?\')">' +
                                         '<i class="fa fa-trash fa-sm text-dark"></i>' +
                                     '</a>';
                             },
@@ -404,8 +391,7 @@
                 autoWidth: false,
                 order: [], // Disable initial sorting
                 columnDefs: [
-                    { orderable: false, targets: [0] },
-                    { width: '220px', targets: [1] }
+                    { orderable: false, targets: [0] }
                 ]
             });
         }
@@ -435,8 +421,7 @@
                         url: "/assets/lang/Malay.json"
                     },
                     columnDefs: [
-                        { orderable: false, targets: [0] },
-                        { width: '220px', targets: [1] }
+                        { orderable: false, targets: [0] }
                     ]
                 });
             }
