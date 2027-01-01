@@ -103,285 +103,111 @@ class SekretariatController extends Controller
         return view('dashboard.sekretariat.dashboard');
     }
 
+    public function statistikDashboard()
+    {
+        return response()->json($this->kiraanDashboard());
+    }
+
+    private function kiraanDashboard(): array
+    {
+        return Cache::remember('sekretariat.dashboard.statistik.v1', 60, function () {
+            $data = [];
+            foreach (['permohonan', 'tuntutan'] as $jenis) {
+                $base = DB::table('permohonan as m');
+                if ($jenis === 'tuntutan') {
+                    $base->join('tuntutan as t', 't.permohonan_id', '=', 'm.id');
+                }
+                $status = $jenis === 'tuntutan' ? 't.status' : 'm.status';
+                // PPK dikira mengikut program sahaja, tanpa padanan akademik.
+                $data['P'][$jenis] = (clone $base)->where('m.program', 'PPK')
+                    ->selectRaw("$status as kod, COUNT(*) as jumlah")
+                    ->groupBy($status)->pluck('jumlah', 'kod')->all();
+
+                $kategori = ['UA' => 'UA', 'P' => 'POLI', 'KK' => 'KK', 'IPTS' => 'IPTS'];
+                $institusi = DB::table('bk_info_institusi')
+                    ->select('id', 'id_institusi', 'jenis_institusi')
+                    ->whereIn('jenis_institusi', array_keys($kategori))->distinct();
+                $rows = $base->join('smoku_akademik as a', 'a.smoku_id', '=', 'm.smoku_id')
+                    ->joinSub($institusi, 'i', 'i.id_institusi', '=', 'a.id_institusi')
+                    ->where('m.program', 'BKOKU')
+                    ->selectRaw("i.jenis_institusi, $status as kod, COUNT(*) as jumlah")
+                    ->groupBy('i.jenis_institusi', $status)->get();
+                foreach ($rows as $row) {
+                    $data[$kategori[$row->jenis_institusi]][$jenis][$row->kod] = $row->jumlah;
+                }
+                foreach (['UA', 'POLI', 'KK', 'IPTS', 'P'] as $tab) {
+                    $counts = collect($data[$tab][$jenis] ?? []);
+                    $data[$tab][$jenis] = [0 => $counts->except([9, 10])->sum()];
+                    foreach (range(1, 8) as $kod) {
+                        $data[$tab][$jenis][$kod] = $counts[$kod] ?? 0;
+                    }
+                }
+            }
+            return $data;
+        });
+    }
+
+    // Kekalkan nama medan bagi pengguna endpoint terdahulu.
+    private function statistikTab(string $tab, string $jenis)
+    {
+        $suffix = $jenis === 'permohonan' ? $tab : ($tab === 'P' ? 'TP' : 'Tuntutan'.$tab);
+        $keys = ['keseluruhan', 'deraf', 'baharu', 'saringan', 'disokong', 'dikembalikan', 'layak', 'tidaklayak', 'dibayar'];
+        $counts = $this->kiraanDashboard()[$tab][$jenis];
+        $result = [];
+        foreach ($keys as $kod => $key) {
+            $result[$key.$suffix] = $counts[$kod];
+        }
+        return response()->json($result);
+    }
+
     public function getPermohonanUA()
     {
-        // Cache for 1 minute (optional but recommended for dashboard)
-        $response = Cache::remember('permohonanUA_counts', 60, function () {
-            $counts = DB::table('permohonan')
-                ->join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                ->join('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-                ->where('program', 'BKOKU')
-                ->where('bk_info_institusi.jenis_institusi', 'UA')
-                ->select('permohonan.status', DB::raw('COUNT(*) as total'))
-                ->groupBy('permohonan.status')
-                ->pluck('total','permohonan.status'); // returns [status => total]
-
-            return [
-                'keseluruhanUA' => $counts->except([9,10])->sum(), // exclude status 9 & 10
-                'derafUA'       => $counts[1] ?? 0,
-                'baharuUA'      => $counts[2] ?? 0,
-                'saringanUA'    => $counts[3] ?? 0,
-                'disokongUA'    => $counts[4] ?? 0,
-                'dikembalikanUA'=> $counts[5] ?? 0,
-                'layakUA'       => $counts[6] ?? 0,
-                'tidaklayakUA'  => $counts[7] ?? 0,
-                'dibayarUA'     => $counts[8] ?? 0,
-            ];
-        });
-
-        return response()->json($response);
+        return $this->statistikTab('UA', 'permohonan');
     }
 
     public function getTuntutanUA()
     {
-        // Cache for 1 minute (optional for dashboard)
-        $response = Cache::remember('tuntutanUA_counts', 60, function () {
-            $counts = DB::table('tuntutan')
-                ->join('permohonan', 'permohonan.id', '=', 'tuntutan.permohonan_id')
-                ->join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                ->join('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-                ->where('permohonan.program','=','BKOKU')
-                ->where('bk_info_institusi.jenis_institusi', 'UA')
-                ->select('tuntutan.status', DB::raw('COUNT(*) as total'))
-                ->groupBy('tuntutan.status')
-                ->pluck('total','tuntutan.status'); // returns [status => total]
-
-            return [
-                'keseluruhanTuntutanUA' => $counts->except([9,10])->sum(), // exclude 9 & 10
-                'derafTuntutanUA'       => $counts[1] ?? 0,
-                'baharuTuntutanUA'      => $counts[2] ?? 0,
-                'saringanTuntutanUA'    => $counts[3] ?? 0,
-                'disokongTuntutanUA'    => $counts[4] ?? 0,
-                'dikembalikanTuntutanUA'=> $counts[5] ?? 0,
-                'layakTuntutanUA'       => $counts[6] ?? 0,
-                'tidaklayakTuntutanUA'  => $counts[7] ?? 0,
-                'dibayarTuntutanUA'     => $counts[8] ?? 0,
-            ];
-        });
-
-        return response()->json($response);
+        return $this->statistikTab('UA', 'tuntutan');
     }
 
     public function getPermohonanPOLI()
     {
-        $response = Cache::remember('permohonanPOLI_counts', 60, function () {
-            $counts = DB::table('permohonan')
-                ->join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                ->join('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-                ->where('program', 'BKOKU')
-                ->where('bk_info_institusi.jenis_institusi', 'P')
-                ->select('permohonan.status', DB::raw('COUNT(*) as total'))
-                ->groupBy('permohonan.status')
-                ->pluck('total', 'permohonan.status');
-
-            return [
-                'keseluruhanPOLI' => $counts->except([9,10])->sum(),
-                'derafPOLI'       => $counts[1] ?? 0,
-                'baharuPOLI'      => $counts[2] ?? 0,
-                'saringanPOLI'    => $counts[3] ?? 0,
-                'disokongPOLI'    => $counts[4] ?? 0,
-                'dikembalikanPOLI'=> $counts[5] ?? 0,
-                'layakPOLI'       => $counts[6] ?? 0,
-                'tidaklayakPOLI'  => $counts[7] ?? 0,
-                'dibayarPOLI'     => $counts[8] ?? 0,
-            ];
-        });
-
-        return response()->json($response);
+        return $this->statistikTab('POLI', 'permohonan');
     }
 
     public function getTuntutanPOLI()
     {
-        $response = Cache::remember('tuntutanPOLI_counts', 60, function () {
-            $counts = DB::table('tuntutan')
-                ->join('permohonan', 'permohonan.id', '=', 'tuntutan.permohonan_id')
-                ->join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                ->join('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-                ->where('permohonan.program', 'BKOKU')
-                ->where('bk_info_institusi.jenis_institusi', 'P')
-                ->select('tuntutan.status', DB::raw('COUNT(*) as total'))
-                ->groupBy('tuntutan.status')
-                ->pluck('total', 'tuntutan.status');
-
-            return [
-                'keseluruhanTuntutanPOLI' => $counts->except([9,10])->sum(),
-                'derafTuntutanPOLI'       => $counts[1] ?? 0,
-                'baharuTuntutanPOLI'      => $counts[2] ?? 0,
-                'saringanTuntutanPOLI'    => $counts[3] ?? 0,
-                'disokongTuntutanPOLI'    => $counts[4] ?? 0,
-                'dikembalikanTuntutanPOLI'=> $counts[5] ?? 0,
-                'layakTuntutanPOLI'       => $counts[6] ?? 0,
-                'tidaklayakTuntutanPOLI'  => $counts[7] ?? 0,
-                'dibayarTuntutanPOLI'     => $counts[8] ?? 0,
-            ];
-        });
-
-        return response()->json($response);
+        return $this->statistikTab('POLI', 'tuntutan');
     }
 
     public function getPermohonanKK()
     {
-        $response = Cache::remember('permohonanKK_counts', 60, function () {
-            $counts = DB::table('permohonan')
-                ->join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                ->join('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-                ->where('program', 'BKOKU')
-                ->where('bk_info_institusi.jenis_institusi', 'KK')
-                ->select('permohonan.status', DB::raw('COUNT(*) as total'))
-                ->groupBy('permohonan.status')
-                ->pluck('total', 'permohonan.status');
-
-            return [
-                'keseluruhanKK' => $counts->except([9,10])->sum(),
-                'derafKK'       => $counts[1] ?? 0,
-                'baharuKK'      => $counts[2] ?? 0,
-                'saringanKK'    => $counts[3] ?? 0,
-                'disokongKK'    => $counts[4] ?? 0,
-                'dikembalikanKK'=> $counts[5] ?? 0,
-                'layakKK'       => $counts[6] ?? 0,
-                'tidaklayakKK'  => $counts[7] ?? 0,
-                'dibayarKK'     => $counts[8] ?? 0,
-            ];
-        });
-
-        return response()->json($response);
+        return $this->statistikTab('KK', 'permohonan');
     }
 
     public function getTuntutanKK()
     {
-        $response = Cache::remember('tuntutanKK_counts', 60, function () {
-            $counts = DB::table('tuntutan')
-                ->join('permohonan', 'permohonan.id', '=', 'tuntutan.permohonan_id')
-                ->join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                ->join('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-                ->where('permohonan.program', 'BKOKU')
-                ->where('bk_info_institusi.jenis_institusi', 'KK')
-                ->select('tuntutan.status', DB::raw('COUNT(*) as total'))
-                ->groupBy('tuntutan.status')
-                ->pluck('total', 'tuntutan.status');
-
-            return [
-                'keseluruhanTuntutanKK' => $counts->except([9,10])->sum(),
-                'derafTuntutanKK'       => $counts[1] ?? 0,
-                'baharuTuntutanKK'      => $counts[2] ?? 0,
-                'saringanTuntutanKK'    => $counts[3] ?? 0,
-                'disokongTuntutanKK'    => $counts[4] ?? 0,
-                'dikembalikanTuntutanKK'=> $counts[5] ?? 0,
-                'layakTuntutanKK'       => $counts[6] ?? 0,
-                'tidaklayakTuntutanKK'  => $counts[7] ?? 0,
-                'dibayarTuntutanKK'     => $counts[8] ?? 0,
-            ];
-        });
-
-        return response()->json($response);
+        return $this->statistikTab('KK', 'tuntutan');
     }
 
     public function getPermohonanIPTS()
     {
-        $response = Cache::remember('permohonanIPTS_counts', 60, function () {
-            $counts = DB::table('permohonan')
-                ->join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                ->join('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-                ->where('program', 'BKOKU')
-                ->where('bk_info_institusi.jenis_institusi', 'IPTS')
-                ->select('permohonan.status', DB::raw('COUNT(*) as total'))
-                ->groupBy('permohonan.status')
-                ->pluck('total', 'permohonan.status');
-
-            return [
-                'keseluruhanIPTS' => $counts->except([9,10])->sum(),
-                'derafIPTS'       => $counts[1] ?? 0,
-                'baharuIPTS'      => $counts[2] ?? 0,
-                'saringanIPTS'    => $counts[3] ?? 0,
-                'disokongIPTS'    => $counts[4] ?? 0,
-                'dikembalikanIPTS'=> $counts[5] ?? 0,
-                'layakIPTS'       => $counts[6] ?? 0,
-                'tidaklayakIPTS'  => $counts[7] ?? 0,
-                'dibayarIPTS'     => $counts[8] ?? 0,
-            ];
-        });
-
-        return response()->json($response);
+        return $this->statistikTab('IPTS', 'permohonan');
     }
 
     public function getTuntutanIPTS()
     {
-        $response = Cache::remember('tuntutanIPTS_counts', 60, function () {
-            $counts = DB::table('tuntutan')
-                ->join('permohonan', 'permohonan.id', '=', 'tuntutan.permohonan_id')
-                ->join('smoku_akademik', 'permohonan.smoku_id', '=', 'smoku_akademik.smoku_id')
-                ->join('bk_info_institusi', 'smoku_akademik.id_institusi', '=', 'bk_info_institusi.id_institusi')
-                ->where('permohonan.program', 'BKOKU')
-                ->where('bk_info_institusi.jenis_institusi', 'IPTS')
-                ->select('tuntutan.status', DB::raw('COUNT(*) as total'))
-                ->groupBy('tuntutan.status')
-                ->pluck('total', 'tuntutan.status');
-
-            return [
-                'keseluruhanTuntutanIPTS' => $counts->except([9,10])->sum(),
-                'derafTuntutanIPTS'       => $counts[1] ?? 0,
-                'baharuTuntutanIPTS'      => $counts[2] ?? 0,
-                'saringanTuntutanIPTS'    => $counts[3] ?? 0,
-                'disokongTuntutanIPTS'    => $counts[4] ?? 0,
-                'dikembalikanTuntutanIPTS'=> $counts[5] ?? 0,
-                'layakTuntutanIPTS'       => $counts[6] ?? 0,
-                'tidaklayakTuntutanIPTS'  => $counts[7] ?? 0,
-                'dibayarTuntutanIPTS'     => $counts[8] ?? 0,
-            ];
-        });
-
-        return response()->json($response);
+        return $this->statistikTab('IPTS', 'tuntutan');
     }
 
     public function getPermohonanP()
     {
-        $response = Cache::remember('permohonanP_counts', 60, function () {
-            $counts = DB::table('permohonan')
-                ->where('program', 'PPK')
-                ->select('status', DB::raw('COUNT(*) as total'))
-                ->groupBy('status')
-                ->pluck('total', 'status'); // returns [status => total]
-
-            return [
-                'keseluruhanP' => $counts->except([9,10])->sum(), // exclude status 9 & 10
-                'derafP'       => $counts[1] ?? 0,
-                'baharuP'      => $counts[2] ?? 0,
-                'saringanP'    => $counts[3] ?? 0,
-                'disokongP'    => $counts[4] ?? 0,
-                'dikembalikanP'=> $counts[5] ?? 0,
-                'layakP'       => $counts[6] ?? 0,
-                'tidaklayakP'  => $counts[7] ?? 0,
-                'dibayarP'     => $counts[8] ?? 0,
-            ];
-        });
-
-        return response()->json($response);
+        return $this->statistikTab('P', 'permohonan');
     }
 
     public function getTuntutanP()
     {
-        $response = Cache::remember('tuntutanP_counts', 60, function () {
-            $counts = DB::table('tuntutan')
-                ->join('permohonan', 'permohonan.id', '=', 'tuntutan.permohonan_id')
-                ->where('permohonan.program', 'PPK')
-                ->select('tuntutan.status', DB::raw('COUNT(*) as total'))
-                ->groupBy('tuntutan.status')
-                ->pluck('total', 'tuntutan.status');
-
-            return [
-                'keseluruhanTP' => $counts->except([9,10])->sum(), // exclude 9 & 10
-                'derafTP'       => $counts[1] ?? 0,
-                'baharuTP'      => $counts[2] ?? 0,
-                'saringanTP'    => $counts[3] ?? 0,
-                'disokongTP'    => $counts[4] ?? 0,
-                'dikembalikanTP'=> $counts[5] ?? 0,
-                'layakTP'       => $counts[6] ?? 0,
-                'tidaklayakTP'  => $counts[7] ?? 0,
-                'dibayarTP'     => $counts[8] ?? 0,
-            ];
-        });
-
-        return response()->json($response);
+        return $this->statistikTab('P', 'tuntutan');
     }
 
     //BKOKU IPTS

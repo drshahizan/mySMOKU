@@ -336,6 +336,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('dashboard/sekretariat/getTuntutanPOLI', [SekretariatController::class, 'getTuntutanPOLI'])->name('dashboard.getTuntutanPOLI');
         Route::get('dashboard/sekretariat/getPermohonanKK', [SekretariatController::class, 'getPermohonanKK'])->name('dashboard.getPermohonanKK');
         Route::get('dashboard/sekretariat/getTuntutanKK', [SekretariatController::class, 'getTuntutanKK'])->name('dashboard.getTuntutanKK');
+        Route::get('dashboard/sekretariat/statistik', [SekretariatController::class, 'statistikDashboard'])->name('sekretariat.statistik');
         Route::get('dashboard/sekretariat/getPermohonanUA', [SekretariatController::class, 'getPermohonanUA'])->name('dashboard.getPermohonanUA');
         Route::get('dashboard/sekretariat/getTuntutanUA', [SekretariatController::class, 'getTuntutanUA'])->name('dashboard.getTuntutanUA');
         Route::get('dashboard/sekretariat/getPermohonanP', [SekretariatController::class, 'getPermohonanP'])->name('dashboard.getPermohonanP');
