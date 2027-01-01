@@ -87,6 +87,22 @@ class PelajarController extends Controller
             ])
             ->groupBy('id');
 
+        $sebabDikembalikan = null;
+        if ((int) $permohonan_id?->status === 5) {
+            $catatan = Saringan::where('permohonan_id', $permohonan_id->id)
+                ->latest('id')
+                ->first(['catatan_profil_diri', 'catatan_akademik', 'catatan_salinan_dokumen']);
+
+            $sebabDikembalikan = collect([
+                $catatan?->catatan_profil_diri,
+                $catatan?->catatan_akademik,
+                $catatan?->catatan_salinan_dokumen,
+            ])->flatMap(fn ($teks) => explode(',', (string) $teks))
+                ->map(fn ($sebab) => trim($sebab))
+                ->reject(fn ($sebab) => $sebab === '')
+                ->values();
+        }
+
         $rekod = $rekod->keyBy('id');
 
         if($akademik)
@@ -113,7 +129,7 @@ class PelajarController extends Controller
             }
         }
 
-        return view('dashboard.pelajar.dashboard', compact('user', 'rekod', 'permohonan', 'akademik', 'tuntutan'));
+        return view('dashboard.pelajar.dashboard', compact('user', 'rekod', 'permohonan', 'akademik', 'tuntutan', 'sebabDikembalikan'));
     }
 
     public function tamatPengajian()

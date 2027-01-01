@@ -150,7 +150,11 @@
 					@endif
 				@endif
 
-				@if((!$akademik || $akademik->tarikh_tamat == null || $akademik->tarikh_tamat >= today()) && ($permohonan == null || in_array($permohonan->status, [1, 2, 5, 7, 9])))
+				@php
+					$statusPermohonan = (int) ($permohonan->status ?? 0);
+					$lihatPermohonan = in_array($statusPermohonan, [2, 3, 4, 6, 8], true);
+				@endphp
+				@if($lihatPermohonan || ((!$akademik || !$akademik->tarikh_tamat || $akademik->tarikh_tamat >= today()) && in_array($statusPermohonan, [0, 1, 5, 7, 9], true)))
 					@if($institusi && in_array($institusi->jenis_institusi, ['IPTS', 'UA', 'KK', 'P']))
 						<div class="menu-item pt-5">
 							<div class="menu-content">
@@ -158,8 +162,8 @@
 							</div>
 						</div>
 
-							@if($isWithinRange && ($bk_tarikh_iklan->permohonan == 1))
-								@if($institusi->jenis_institusi === 'IPTS')
+							@if($lihatPermohonan || ($isWithinRange && $bk_tarikh_iklan->permohonan == 1))
+								@if($lihatPermohonan || $institusi->jenis_institusi === 'IPTS')
 									<div class="menu-item">
 										<a class="menu-link {{ request()->routeIs('permohonan') ? 'active' : '' }}" href="{{ route('permohonan') }}">
 											<span class="menu-icon">{!! getIcon('book', 'fs-2') !!}</span>

@@ -1284,27 +1284,29 @@
 						</div>
 						<!--end::Heading-->
 						@php
-
-							$saring_bank = Str::contains($saringan ?? '', 'Ralat pada penyata bank');
-							$saring_surat = Str::contains($saringan ?? '', 'Ralat pada surat tawaran');
-
-
-						@endphp
+								$dikembalikan = !$dokumenDeraf && (int) $permohonan->status === 5;
+								$paparTukarFail = $dikembalikan && filled($saringan);
+								$failDitegur = [
+									1 => Str::contains($saringan ?? '', 'Ralat pada penyata bank') ? 'akaunBank' : null,
+									2 => Str::contains($saringan ?? '', 'Ralat pada surat tawaran') ? 'suratTawaran' : null,
+									5 => Str::contains($saringan ?? '', 'Ralat pada akuan pendapatan', true) ? 'akuanPendapatan' : null,
+								];
+							@endphp
 						<!--begin::Table-->
 						<div class="doc-grid">
 						<table class="table fs-6{{ $dokumenDeraf ? ' doc-draft' : '' }}" aria-label="Senarai dokumen">
 							<thead>
 								<tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
 									<th scope="col">Nama dokumen</th>
-									<th scope="col">{{ $butiranPelajar->status == 5 && $saringan != null ? 'Tukar fail' : 'Fail' }}</th>
-									@if($butiranPelajar->status == 5 && $saringan !=null)
+									<th scope="col">{{ $paparTukarFail ? 'Tukar fail' : 'Fail' }}</th>
+									@if ($paparTukarFail)
 									<th scope="col">Fail tersimpan</th>
 									@endif
 									<th scope="col">Catatan</th>
 								</tr>
 							</thead>
 							<tbody class="fw-semibold text-gray-600">
-								@if (!$dokumenDeraf && $dokumen->count() >= 2)
+								@if ($dikembalikan || (!$dokumenDeraf && $dokumen->count() >= 2))
 									@foreach($dokumen as $dok)
 										@if(in_array($dok->id_dokumen, ['3', '4']))
 											@continue
@@ -1321,35 +1323,17 @@
 													Dokumen Tambahan
 												@endif
 											</td>
-											@if($dok->id_dokumen == '1' || $dok->id_dokumen == '2' || $dok->id_dokumen == '5')
-												@if($butiranPelajar->status == 5 && $saringan !=null)
-													@php
-													$id = ''; // Initialize $id variable
-													@endphp
-
-													@if($dok->id_dokumen == '1')
-														@php
-															$id='akaunBank';
-														@endphp
-													@elseif($dok->id_dokumen == '2')
-														@php
-															$id='suratTawaran';
-														@endphp
-													@elseif($dok->id_dokumen == '5')
-														@php
-															$id='akuanPendapatan';
-														@endphp
-													@endif
-													@if($id == 'akaunBank' && $saring_bank)
-														<td class="fv-row"><input type="file" class="form-control form-control-sm" id="{{$id}}" name="{{$id}}"/></td>
-													@elseif($id == 'suratTawaran' && $saring_surat)
-														<td class="fv-row"><input type="file" class="form-control form-control-sm" id="{{$id}}" name="{{$id}}"/></td>
-													@elseif($id == 'akuanPendapatan')
-														<td class="fv-row"><input type="file" class="form-control form-control-sm" id="{{$id}}" name="{{$id}}"/></td>
+											@if ($paparTukarFail)
+												@php
+													$id = $failDitegur[$dok->id_dokumen] ?? null;
+												@endphp
+												<td class="fv-row">
+													@if ($id)
+														<input type="file" class="form-control form-control-sm" id="{{ $id }}" name="{{ $id }}">
 													@else
-														<td class="fv-row"></td>
+														&mdash;
 													@endif
-												@endif
+												</td>
 											@endif
 											<td>
 												<a class="doc-link" href="/assets/dokumen/permohonan/{{ $dok->dokumen }}" target="_blank" rel="noopener">

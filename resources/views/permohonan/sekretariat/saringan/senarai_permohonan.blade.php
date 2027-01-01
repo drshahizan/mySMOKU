@@ -26,8 +26,19 @@
         .saringan .nama { min-width: 12rem; }
         .saringan .ipt { min-width: 10rem; }
         .saringan tbody tr:hover { background: #f9f6fd; }
-        .saringan .status-pill { display: inline-block; white-space: nowrap; font-weight: 600; font-size: .93rem;
-            border-radius: 1rem; padding: .35rem .75rem;  }
+        .saringan table td .status-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            width: 100%;
+            height: 2.2rem;
+            padding: 0 .5rem;
+            white-space: nowrap;
+            font-weight: 600;
+            font-size: .93rem;
+            border-radius: 1rem;
+        }
         .saringan .page-item.active .page-link { background: var(--ungu); }
         @media (max-width: 576px) {
             .saringan .institusi { flex-basis: 100%; }

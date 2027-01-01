@@ -98,7 +98,8 @@ class PermohonanController extends Controller
         $rekodDokumen = $permohonan;
         $tamatPengajian = false;
 
-        if (!$baharu && TamatPengajian::where('permohonan_id', $permohonan->id)->exists()) {
+        if (!$baharu && !in_array((int) $permohonan->status, [2, 3, 4, 6, 8], true)
+            && TamatPengajian::where('permohonan_id', $permohonan->id)->exists()) {
             $tamatPengajian = true;
             $rekodDokumen = Permohonan::where('smoku_id', $smoku_id->id)
                 ->where('id', '!=', $permohonan->id)
@@ -132,7 +133,7 @@ class PermohonanController extends Controller
                 ->latest('id')->value('catatan_salinan_dokumen');
         }
 
-        $dikunci = !$baharu && in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]);
+        $dikunci = !$baharu && !in_array((int) $permohonan->status, [1, 5], true);
         $bolehHantar = $baharu || in_array($permohonan->status, [1, 5, 9]);
 
         return view('permohonan.pelajar.permohonan', array_merge($baseViewData, compact(
@@ -542,6 +543,8 @@ class PermohonanController extends Controller
 
     private function simpanDeraf(Request $request, Smoku $smoku_id)
     {
+        $semasa = PermohonanSemula::terkini($smoku_id->id);
+        abort_if($semasa && !in_array((int) $semasa->status, [1, 5, 7, 9], true), 403);
 
         Smoku::updateOrCreate(
             ['id' => $smoku_id->id],
@@ -666,7 +669,8 @@ class PermohonanController extends Controller
             PermohonanSemula::semakIklan('permohonan');
         }
 
-        if (!$permohonan || in_array((int) $permohonan->status, [7, 9], true) || $permohonan->status == 8) {
+        abort_if($permohonan && !in_array((int) $permohonan->status, [1, 5, 7, 9], true), 403);
+        if (!$permohonan || in_array((int) $permohonan->status, [7, 9], true)) {
             $permohonan = Permohonan::create(
                 [   'smoku_id' => $smoku_id->id,
                     'no_rujukan_permohonan' => 'B'.'/'.$request->peringkat_pengajian.'/'.Auth::user()->no_kp,
@@ -857,8 +861,18 @@ class PermohonanController extends Controller
     }
 
     public function kemaskiniPermohonan(Request $request)
-    {   
-        $smoku_id = Smoku::where('no_kp',Auth::user()->no_kp)->first();
+    {
+        return PermohonanSemula::simpanDeraf(Auth::user()->no_kp, function (Smoku $pelajar) use ($request) {
+            $semasa = PermohonanSemula::terkini($pelajar->id);
+            abort_unless($semasa, 403);
+            $rekod = Permohonan::lockForUpdate()->findOrFail($semasa->id);
+            abort_unless(in_array((int) $rekod->status, [1, 5], true), 403);
+            $this->kemaskiniButiranPermohonan($request, $pelajar, $rekod);
+        });
+    }
+
+    private function kemaskiniButiranPermohonan(Request $request, Smoku $smoku_id, Permohonan $rekod): void
+    {
         $this->upsertButiranPelajar($request, $smoku_id->id);
 
         Waris::where('smoku_id' ,$smoku_id->id)
@@ -901,8 +915,7 @@ class PermohonanController extends Controller
 
         ]);
 
-        Permohonan::where('smoku_id' ,$smoku_id->id)->where('status','!=',6)
-        ->update([
+        $rekod->update([
 
             'yuran' => $request->yuran,
             'amaun_yuran' => number_format($request->amaun_yuran, 2, '.', ''),
@@ -911,18 +924,8 @@ class PermohonanController extends Controller
             'perakuan' => $request->perakuan,
            
         ]);
-
-        /*$permohonan_id = Permohonan::where('smoku_id',$smoku_id->id)->first();
-        SejarahPermohonan::where('smoku_id' ,$smoku_id->id)
-        ->where('permohonan_id' ,$permohonan_id->id)
-        ->update([
-
-            'permohonan_id' => $permohonan_id->id,
-            'status' => '1',
-
-        ]);*/
     }
- 
+
     public function sejarahPermohonan()
     {
         $smoku_id = Smoku::where('no_kp', Auth::user()->no_kp)->first();

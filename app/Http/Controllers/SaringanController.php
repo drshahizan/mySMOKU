@@ -149,25 +149,32 @@ class SaringanController extends Controller
         );
     }
 
+    private function tukarStatusSaringan($id, int $status): Permohonan
+    {
+        return DB::transaction(function () use ($id, $status) {
+            $permohonan = Permohonan::lockForUpdate()->findOrFail($id);
+            $semasa = (int) $permohonan->status;
+            abort_unless(in_array($semasa, [2, 3], true), 409, 'Status permohonan telah berubah.');
+
+            if ($semasa !== $status) {
+                $permohonan->status = $status;
+                $permohonan->save();
+                SejarahPermohonan::create([
+                    'smoku_id' => $permohonan->smoku_id,
+                    'permohonan_id' => $permohonan->id,
+                    'status' => $status,
+                    'dilaksanakan_oleh' => Auth::id(),
+                ]);
+            }
+
+            return $permohonan;
+        });
+    }
+
     public function maklumatPermohonan($id)
     {
-        Permohonan::where('id', $id)
-            ->update([
-            'status'   =>  3,
-        ]);
-
-        $smoku_id = Permohonan::where('id', $id)->value('smoku_id');
-
-        $status_rekod = new SejarahPermohonan([
-            'smoku_id'          =>  $smoku_id,
-            'permohonan_id'     =>  $id,
-            'status'            =>  3,
-            'dilaksanakan_oleh'    =>  Auth::user()->id,
-        ]);
-        $status_rekod->save();
-
-        $permohonan = Permohonan::where('id', $id)->first();
-
+        $permohonan = $this->tukarStatusSaringan($id, 3);
+        $smoku_id = $permohonan->smoku_id;
         $pelajar = ButiranPelajar::where('smoku_id', $smoku_id)->first();
 
         $rujukan = explode("/", $permohonan->no_rujukan_permohonan);
@@ -180,22 +187,8 @@ class SaringanController extends Controller
 
     public function maklumatPermohonanDiperbaharui($id)
     {
-        Permohonan::where('id', $id)
-            ->update([
-                'status'   =>  3,
-            ]);
-
-        $smoku_id = Permohonan::where('id', $id)->value('smoku_id');
-
-        $status_rekod = new SejarahPermohonan([
-            'smoku_id'          =>  $smoku_id,
-            'permohonan_id'     =>  $id,
-            'status'            =>  3,
-            'dilaksanakan_oleh'    =>  Auth::user()->id,
-        ]);
-        $status_rekod->save();
-
-        $permohonan = Permohonan::where('id', $id)->first();
+        $permohonan = $this->tukarStatusSaringan($id, 3);
+        $smoku_id = $permohonan->smoku_id;
         $pelajar = ButiranPelajar::where('smoku_id', $smoku_id)->first();
         $rujukan = explode("/", $permohonan->no_rujukan_permohonan);
         $peringkat = $rujukan[1];
@@ -204,19 +197,9 @@ class SaringanController extends Controller
         return view('permohonan.sekretariat.saringan.maklumat_permohonan_diperbaharui',compact('permohonan','pelajar','akademik','smoku'));
     }
 
-    public function setSemulaStatus(Request $request, $id){
-        Permohonan::where('id', $id)
-            ->update([
-                'status'   =>  2,
-            ]);
-
-        $permohonan = Permohonan::where('id',$id)->first();
-        $status_rekod = new SejarahPermohonan([
-            'smoku_id'          =>  $permohonan->smoku_id,
-            'permohonan_id'     =>  $id,
-            'status'            =>  2,
-        ]);
-        $status_rekod->save();
+    public function setSemulaStatus(Request $request, $id)
+    {
+        $permohonan = $this->tukarStatusSaringan($id, 2);
 
         $status_kod=0;
         $status = null;
