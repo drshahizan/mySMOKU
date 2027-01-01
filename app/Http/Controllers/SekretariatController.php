@@ -1362,23 +1362,25 @@ class SekretariatController extends Controller
 
     public function hantarSemuaKeputusanPermohonan(Request $request)
     {
-        // Get the selected item IDs from the form
-        $selectedItemIds = $request->input('selected_items');
+        $selectedItemIds = array_unique($request->input('selected_items') ?? []);
+        $failed = 0;
 
-        if ($selectedItemIds !== null){
+        if ($selectedItemIds) {
+            $approved = $request->get('keputusan') === 'Lulus';
+            $template = EmelKemaskini::where('emel_id', $approved ? 2 : 3)->first();
+            $paceMailtrap = app()->environment('local')
+                && config('mail.default') === 'smtp'
+                && str_ends_with((string) config('mail.mailers.smtp.host'), '.mailtrap.io');
+            $sentBefore = false;
 
-            // Initialize an array to store student email addresses
-            $studentEmails = [];
-
-            foreach ($selectedItemIds as $itemId)
-            {
+            foreach ($selectedItemIds as $itemId) {
                 // item is find the permohonan id
                 $item = Permohonan::find($itemId);
                 // Retrieve the item and existing record
                 $existingRecord = Kelulusan::where('permohonan_id', $itemId)->first();
 
                 // 1) Lulus
-                if($request->get('keputusan')=="Lulus")
+                if ($approved)
                 {
                     // Update the 'Permohonan' model's status
                     $item->update([
@@ -1417,18 +1419,6 @@ class SekretariatController extends Controller
                     }
 
                     $this->applyPpkKelulusanAmount($item, $request->input('tarikhMesyuarat'));
-
-                    // COMMENT PROD
-                    // Send email notifications to all student email addresses
-                    $studentEmail = ButiranPelajar::where('smoku_id',  $item->smoku_id)->value('emel');
-                    $emailLulus = EmelKemaskini::where("emel_id",2)->first();
-                    if ($studentEmail) {
-                        $studentEmails[] = $studentEmail;
-                    }
-
-                    foreach ($studentEmails as $studentEmail) {
-                        Mail::to($studentEmail)->send(new KeputusanLayak($emailLulus));
-                    }
                 }
                 // 2) Tidak Lulus
                 else
@@ -1468,28 +1458,31 @@ class SekretariatController extends Controller
                             'catatan' => $request->input('catatan'),
                         ]);
                     }
+                }
 
-                    // Send email notifications to all student email addresses
-                    $studentEmail = ButiranPelajar::where('smoku_id',  $item->smoku_id)->value('emel');
-                    if ($studentEmail) {
-                        $studentEmails[] = $studentEmail;
-                    }
+                $studentEmail = ButiranPelajar::where('smoku_id', $item->smoku_id)->value('emel');
+                if (!$studentEmail) {
+                    $failed++;
+                    logger()->warning('Alamat emel pelajar tiada.', ['permohonan_id' => $itemId]);
+                    continue;
+                }
 
-                    // Set a default value
-                    $catatan = '';
+                if ($paceMailtrap && $sentBefore) {
+                    usleep(1100000);
+                }
+                $sentBefore = true;
 
-                    // Check if $existingRecord is defined and not null
-                    if ($existingRecord) {
-                        $catatan = $existingRecord->catatan;
-                    }
-
-                    // Split the comma-separated string into an array
-                    $catatanArray = explode(', ', $catatan);
-
-                    foreach ($studentEmails as $studentEmail) {
-                        $emailTidakLulus = EmelKemaskini::where("emel_id",3)->first();
-                        Mail::to($studentEmail)->send(new KeputusanTidakLayak($emailTidakLulus, $catatanArray));
-                    }
+                try {
+                    $message = $approved
+                        ? new KeputusanLayak($template)
+                        : new KeputusanTidakLayak($template, explode(', ', (string) $request->input('catatan')));
+                    Mail::to($studentEmail)->send($message);
+                } catch (\Throwable $exception) {
+                    $failed++;
+                    logger()->warning('Penghantaran emel keputusan gagal.', [
+                        'permohonan_id' => $itemId,
+                        'exception' => get_class($exception),
+                    ]);
                 }
             }
         }
@@ -1510,7 +1503,9 @@ class SekretariatController extends Controller
 
         // Pop up notification
         $keputusan = $request->get('keputusan');
-        $notifikasi = "Emel notifikasi telah dihantar kepada semua pemohon.";
+        $notifikasi = $failed
+            ? "Perhatian! Keputusan telah disimpan, tetapi {$failed} emel gagal dihantar. Sila semak log sistem."
+            : ($selectedItemIds ? "Emel notifikasi telah dihantar kepada semua pemohon." : "Tiada permohonan dipilih.");
 
         return view('permohonan.sekretariat.keputusan.keputusan', compact('keputusan','notifikasi','kelulusan','institusiPengajianIPTS', 'institusiPengajianPOLI', 'institusiPengajianKK' ,'institusiPengajianUA','institusiPengajianPPK', 'institusiPengajianALL'));
     }
