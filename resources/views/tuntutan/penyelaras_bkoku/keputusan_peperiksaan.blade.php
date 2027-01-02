@@ -1,54 +1,38 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" {!! printHtmlAttributes('html') !!}>
-<!--begin::Head-->
-<head>
-    <title>{{ config('app.name', 'SistemBKOKU') }}</title>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta property="og:type" content="article"/>
-    <link rel="stylesheet" href="/assets/css/style.bundle.css">
-    <link rel="stylesheet" href="/assets/css/saringan.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
-</head>
-<style>
-    .nav, h3{
-        margin: 10px!important;
-    }
-    body{
-        margin: 10px;
-    }
-    .border{
-        border: 1px solid black!important;
-    }
-</style>
-<body>
-    <h3>Keputusan Peperiksaan Mengikut Sesi/Semester</h3>
-    <div class="border">
-        <ul class="nav nav-tabs" id="myTab" role="tablist">
-            @foreach($peperiksaan as $exam)
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="exam-tab-{{$exam->id}}" data-toggle="tab" data-target="#exam-{{$exam->id}}" type="button" role="tab" aria-controls="exam-{{$exam->id}}" aria-selected="true">
-                    {{$exam->sesi}}-0{{$exam->semester}}
-                </button>
-            </li>
-            @endforeach
-        </ul>
-        <div class="tab-content" id="myTabContent">
-            @foreach($peperiksaan as $exam)
-            <div class="tab-pane fade show active" id="exam-{{$exam->id}}" role="tabpanel" aria-labelledby="exam-tab-{{$exam->id}}">
-                <div style="text-align: center">
-                    <embed src="/assets/dokumen/peperiksaan/{{$exam->kepPeperiksaan}}#zoom=90" width="70%" height="605px"/>
-                </div>
+@unless ($previewOnly ?? false)
+    <details class="border rounded p-4">
+        <summary class="fw-bold text-primary" style="cursor:pointer">Keputusan Peperiksaan</summary>
+        @forelse ($peperiksaan as $exam)
+            <div class="d-flex flex-wrap align-items-center justify-content-between border-top mt-3 pt-3">
+                <span>{{ $exam->sesi }} · Sesi {{ $exam->semester }} · {{ $exam->cgpa }}</span>
+                @if ($exam->kepPeperiksaan)
+                    <button type="button" class="btn btn-sm btn-light-primary" data-copy="{{ asset('assets/dokumen/peperiksaan/'.$exam->kepPeperiksaan) }}">Papar</button>
+                @else
+                    Tiada salinan
+                @endif
             </div>
-            @endforeach
-        </div>
-        
+        @empty
+            <p class="mt-3 mb-0">Tiada keputusan peperiksaan.</p>
+        @endforelse
+    </details>
+@endunless
+<dialog id="claim-preview" aria-labelledby="preview-title" style="width:min(95vw,1100px);border:none;border-radius:1rem;padding:1rem">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 id="preview-title" style="margin:0">Pratonton Dokumen</h2>
+        <button type="button" class="btn btn-sm btn-light" onclick="this.closest('dialog').close()">Tutup</button>
     </div>
-</body>
-</html>
+    <iframe title="Salinan dokumen" style="width:100%;height:75vh;border:0"></iframe>
+</dialog>
+<style>#claim-preview::backdrop { background:rgba(22,13,39,.55); }</style>
+<script>
+    (() => {
+        const dialog = document.getElementById('claim-preview');
+        const frame = dialog.querySelector('iframe');
+        document.addEventListener('click', event => {
+            const button = event.target.closest('button[data-copy]');
+            if (!button) return;
+            frame.src = button.dataset.copy;
+            dialog.showModal();
+        });
+        dialog.addEventListener('close', () => frame.removeAttribute('src'));
+    })();
+</script>

@@ -1065,7 +1065,7 @@ class PenyelarasController extends Controller
 
     public function kemaskiniKeputusan($id)
     {   
-        $permohonan = Permohonan::all()->where('smoku_id', '=', $id)->first();
+        $permohonan = Permohonan::where('smoku_id', $id)->latest('id')->first();
         $smoku_id = $id;
         $smoku = Smoku::where('id',$id)->first(); 
 
@@ -1207,13 +1207,9 @@ class PenyelarasController extends Controller
 
         if ($permohonan) 
         {
-            $peperiksaan = Peperiksaan::where('permohonan_id', $permohonan->id)->get();
-            $result = Peperiksaan::where('permohonan_id', $permohonan->id)
-									->where('sesi', $previousSesi)
-                                    ->where('semester', $sesiLepas)
-									->first();
-
-            return view('tuntutan.penyelaras_bkoku.kemaskini_keputusan_peperiksaan', compact('peperiksaan','smoku_id','permohonan','previousSesi','sesiLepas','sesiSemasa','result','smoku','akademik'));
+            $peperiksaan = Peperiksaan::where('permohonan_id', $permohonan->id)->latest('id')->get();
+            return view('tuntutan.penyelaras_bkoku.kemaskini_keputusan_peperiksaan',
+                compact('peperiksaan','smoku_id','permohonan','previousSesi','sesiLepas','sesiSemasa','smoku','akademik'));
         } 
         else 
         {
@@ -1711,26 +1707,55 @@ class PenyelarasController extends Controller
 
     public function rekodTuntutan($id)
     {
-        $tuntutan = Tuntutan::where('id', $id)->first();
-        $permohonan = Permohonan::where('id', $tuntutan->permohonan_id)->first();
-        $smoku_id = $tuntutan->smoku_id;
-        $smoku = Smoku::where('id', $smoku_id)->first();
-        $akademik = Akademik::where('smoku_id', $smoku_id)->first();
-        $sejarah_t = SejarahTuntutan::where('tuntutan_id', $id)->where('status', '!=','4')->orderBy('created_at', 'desc')->get();
-        return view('tuntutan.penyelaras_bkoku.rekod_tuntutan',compact('tuntutan','akademik','smoku','sejarah_t','permohonan'));
+        $tuntutan = Tuntutan::findOrFail($id);
+        $permohonan = Permohonan::where('program', 'BKOKU')->findOrFail($tuntutan->permohonan_id);
+        $peringkat = explode('/', $permohonan->no_rujukan_permohonan)[1] ?? null;
+        $akademik = Akademik::leftJoin('bk_info_institusi as i', 'i.id_institusi', '=', 'smoku_akademik.id_institusi')
+            ->leftJoin('bk_peringkat_pengajian as p', 'p.kod_peringkat', '=', 'smoku_akademik.peringkat_pengajian')
+            ->leftJoin('bk_penaja as b', 'b.id', '=', 'smoku_akademik.nama_penaja')
+            ->where('smoku_akademik.smoku_id', $permohonan->smoku_id)
+            ->where('smoku_akademik.peringkat_pengajian', (int) $peringkat)
+            ->whereIn('smoku_akademik.id_institusi', $this->institusiPenyelarasBkoku())
+            ->latest('smoku_akademik.id')
+            ->firstOrFail(['smoku_akademik.*', 'i.nama_institusi', 'p.peringkat', 'b.penaja']);
+        $smoku = Smoku::findOrFail($permohonan->smoku_id);
+        $sejarah = SejarahTuntutan::where('tuntutan_id', $id)->where('status', '!=', 4)
+            ->orderBy('created_at')->orderBy('id')->get()
+            ->chunkWhile(fn ($item, $key, $group) => $item->status == 3 && $group->last()->status == 3)
+            ->map(fn ($group) => $group->first())->reverse()->values();
+        $status = DB::table('bk_status')->pluck('status', 'kod_status');
+        $status[2] = 'Berjaya Dihantar';
+        $status[3] = 'Sedang Disaring';
+        $tuntutan_item = TuntutanItem::where('tuntutan_id', $id)->get();
+        $peperiksaan = Peperiksaan::where('permohonan_id', $permohonan->id)->latest('id')->get();
+        $saringan = SaringanTuntutan::where('tuntutan_id', $id)->latest('id')->first();
+        $baki_terdahulu = $saringan && $tuntutan->yuran == 1
+            ? $this->bakiSejarahTuntutan($tuntutan, $permohonan) : 0;
+
+        return view('tuntutan.penyelaras_bkoku.rekod_tuntutan', compact(
+            'tuntutan', 'permohonan', 'akademik', 'smoku', 'sejarah', 'status',
+            'tuntutan_item', 'peperiksaan', 'saringan', 'baki_terdahulu'
+        ));
+    }
+
+    private function bakiSejarahTuntutan($tuntutan, $permohonan)
+    {
+        if ((explode('/', $tuntutan->no_rujukan_tuntutan)[3] ?? null) == 1) {
+            return $permohonan->baki_dibayar ?? JumlahTuntutan::where('jenis', 'Yuran')->value('jumlah');
+        }
+        $sebelum = Tuntutan::where('permohonan_id', $permohonan->id)->where('status', 8)
+            ->where('id', '<', $tuntutan->id)->latest('id')->first(['sesi', 'baki_dibayar']);
+        if (!$sebelum) {
+            return $permohonan->baki_dibayar;
+        }
+        return $sebelum->sesi == $tuntutan->sesi
+            ? $sebelum->baki_dibayar : JumlahTuntutan::where('jenis', 'Yuran')->value('jumlah');
     }
 
     public function paparRekodTuntutan($id)
     {
-        $sejarah_t = SejarahTuntutan::where('id', $id)->first();
-        $tuntutan_item = TuntutanItem::where('tuntutan_id', $sejarah_t->tuntutan_id)->get();
-        $tuntutan = Tuntutan::where('id', $sejarah_t->tuntutan_id)->first();
-        $permohonan = Permohonan::where('id', $tuntutan->permohonan_id)->first();
-        $smoku_id = $tuntutan->smoku_id;
-        $smoku = Smoku::where('id', $smoku_id)->first();
-        $akademik = Akademik::where('smoku_id', $smoku_id)->first();
-    
-        return view('tuntutan.penyelaras_bkoku.papar_tuntutan',compact('permohonan','tuntutan','tuntutan_item','smoku','akademik','sejarah_t'));
+        $rekod = SejarahTuntutan::findOrFail($id);
+        return redirect()->route('bkoku.rekod.tuntutan', [$rekod->tuntutan_id, 'rekod' => $id]);
     }
 
     public function keputusanPeperiksaan($id)
@@ -1744,58 +1769,7 @@ class PenyelarasController extends Controller
 
     public function paparRekodSaringanTuntutan($id)
     {
-        $sejarah_t = SejarahTuntutan::where('id', $id)->first();
-        $tuntutan = Tuntutan::where('id', $sejarah_t->tuntutan_id)->first();
-        $permohonan = Permohonan::where('id', $tuntutan->permohonan_id)->first();
-        $saringan = SaringanTuntutan::where('tuntutan_id', $sejarah_t->tuntutan_id)->first();
-        $tuntutan_item = TuntutanItem::where('tuntutan_id', $sejarah_t->tuntutan_id)->get();
-        $smoku_id = $tuntutan->smoku_id;
-        $smoku = Smoku::where('id', $smoku_id)->first();
-
-        $rujukan = explode("/", $tuntutan->no_rujukan_tuntutan);
-        $peringkat = $rujukan[1];
-        $no_tuntutan = $rujukan[3];
-
-        $tuntutan_sebelum = Tuntutan::where('permohonan_id',$tuntutan->permohonan_id)
-        ->where('status', '8')
-        ->where('id', '<', $sejarah_t->tuntutan_id)
-        ->orderBy('id','desc')->first();
-
-        if($tuntutan_sebelum!=null){
-            $sesi_sebelum = $tuntutan_sebelum->sesi;
-        }
-        else{
-            $sesi_sebelum = null;
-        }
-
-        $baki_terdahulu = 0;
-        $sama_semester = false;
-        if($no_tuntutan == 1){
-            $baki_terdahulu = $permohonan->baki_dibayar;
-            if ($baki_terdahulu == null){
-                $j_tuntutan = JumlahTuntutan::where('jenis',"Yuran")->first();
-                $baki_terdahulu = $j_tuntutan->jumlah;
-            }
-        }
-        elseif ($tuntutan_sebelum==null){
-            $baki_terdahulu = $permohonan->baki_dibayar;
-        }
-        elseif($tuntutan->sesi == $sesi_sebelum){
-            $baki_terdahulu = $tuntutan_sebelum->baki_dibayar;
-            if ($tuntutan_sebelum->semester != $tuntutan->semester){
-                $sama_semester = true;
-            }
-        }
-        elseif($tuntutan->sesi != $sesi_sebelum){
-            $j_tuntutan = JumlahTuntutan::where('jenis',"Yuran")->first();
-            $baki_terdahulu = $j_tuntutan->jumlah;
-        }
-
-        // dd($baki_terdahulu);
-
-
-        $akademik = Akademik::where('smoku_id', $smoku_id)->first();
-        return view('tuntutan.penyelaras_bkoku.papar_saringan',compact('sama_semester','baki_terdahulu','permohonan','tuntutan','tuntutan_item','smoku','akademik','sejarah_t','saringan'));
+        return $this->paparRekodTuntutan($id);
     }
 
     public function sejarahPermohonan()
