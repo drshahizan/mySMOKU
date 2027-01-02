@@ -289,7 +289,7 @@
 						<!--begin::Heading-->
 						<div class="pb-8 pb-lg-10">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Permohonan anda telah dihantar.</h2>
+							<h2 class="fw-bold text-dark">Permohonan pelajar telah berjaya dihantar kepada pihak sekretariat untuk semakan selanjutnya.</h2>
 							<!--end::Title-->
 						</div>
 						<!--end::Heading-->

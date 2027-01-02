@@ -68,7 +68,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="jantina" name="jantina" class="form-select form-select-lg form-select-solid" data-control="select2" data-placeholder="Pilih" data-hide-search="true">
+									<select id="jantina" name="jantina" class="form-select form-select-lg form-select-solid" data-control="select2" data-placeholder="Pilih">
 										<option value="{{ $smoku->kod_jantina }}">{{ $smoku->jantina }}</option>
 									</select>
 									<!--end::Input-->
@@ -130,7 +130,7 @@
 									@endphp
 									<div class="col-12">
 										<!--begin::Input-->
-										<select id="negeri_lahir" name="negeri_lahir" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+										<select id="negeri_lahir" name="negeri_lahir" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-placeholder="Pilih">
 											<option></option>
 											@foreach ($negeri as $negerilahir)
 												@php
@@ -153,7 +153,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="keturunan" name="keturunan" class="form-select form-select-lg form-select-solid" data-control="select2" data-placeholder="Pilih" data-hide-search="true">
+									<select id="keturunan" name="keturunan" class="form-select form-select-lg form-select-solid" data-control="select2" data-placeholder="Pilih">
 										<option></option>
 										@foreach ($keturunan as $keturunan)
 											<option value="{{$keturunan->kod_keturunan}}" {{$smoku->kod_keturunan == $keturunan->id ? 'selected' : ''}}>{{ $keturunan->keturunan}}</option>
@@ -170,7 +170,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="agama" name="agama" class="form-select form-select-lg form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+									<select id="agama" name="agama" class="form-select form-select-lg form-select-solid" data-control="select2" data-placeholder="Pilih">
 										<option></option>
 										@foreach ($agama as $agama)
 										<option value="{{ $agama->id}}">{{ $agama->agama}}</option>
@@ -271,7 +271,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="alamat_tetap_negeri" name="alamat_tetap_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+									<select id="alamat_tetap_negeri" name="alamat_tetap_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-placeholder="Pilih">
 										<option></option>
 										@foreach ($negeri as $negeritetap)
 										<option value="{{$negeritetap->id}}" {{$negeritetap->negeri == $selectedState ? 'selected' : ''}}>{{ $negeritetap->negeri}}</option>
@@ -289,7 +289,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id='alamat_tetap_bandar' name='alamat_tetap_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+									<select id='alamat_tetap_bandar' name='alamat_tetap_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-placeholder="Pilih">
                                         <option value="">Pilih</option>
                                         @foreach ($bandar->get($stateID ?? null, []) as $cityOption)
                                             <option value="{{ $cityOption->id }}" @selected($cityOption->id == ($cityID ?? null))>{{ $cityOption->bandar }}</option>
@@ -321,7 +321,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id='parlimen' name='parlimen' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+									<select id='parlimen' name='parlimen' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-placeholder="Pilih">
 										<option></option>
 										@foreach ($parlimen as $parlimen)
 										<option value="{{$parlimen->id}}">{{ $parlimen->kod_parlimen}} - {{ strtoupper($parlimen->parlimen)}}</option>
@@ -338,7 +338,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="dun" name="dun" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+									<select id="dun" name="dun" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-placeholder="Pilih">
 										<option></option>
 										@foreach ($dun as $dun)
 										<option value="{{$dun->id}}">{{ $dun->kod_dun}} - {{ strtoupper($dun->dun)}}</option>
@@ -460,7 +460,7 @@
 									<!--begin::Input wrapper-->
 									<div class="col-12">
 										<!--begin::Input-->
-										<select id="alamat_surat_negeri" name="alamat_surat_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+										<select id="alamat_surat_negeri" name="alamat_surat_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-placeholder="Pilih">
 											<option></option>
 											@foreach ($negeri as $negerisurat)
 											<option value="{{$negerisurat->id}}" {{$negerisurat->negeri == $selectedState_surat ? 'selected' : ''}}>{{ $negerisurat->negeri}}</option>
@@ -477,7 +477,7 @@
 									<!--begin::Input wrapper-->
 									<div class="col-12">
 										<!--begin::Input-->
-										<select id='alamat_surat_bandar' name='alamat_surat_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+										<select id='alamat_surat_bandar' name='alamat_surat_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-placeholder="Pilih">
                                         <option value="">Pilih</option>
                                         @foreach ($bandar->get($stateID_surat, []) as $cityOption)
                                             <option value="{{ $cityOption->id }}" @selected($cityOption->id == ($cityID_surat))>{{ $cityOption->bandar }}</option>
@@ -550,7 +550,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="status_pekerjaan" name="status_pekerjaan" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih" required>
+									<select id="status_pekerjaan" name="status_pekerjaan" class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih" required>
 										<option></option>
 										<option value="TIDAK BEKERJA" {{$smoku->status_pekerjaan == "TIDAK BEKERJA" ? 'selected' : ''}}>TIDAK BEKERJA</option>
 										<option value="BEKERJA" {{$smoku->status_pekerjaan == "BEKERJA" ? 'selected' : ''}}>BEKERJA</option>
@@ -792,7 +792,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="alamat_negeri_waris" name="alamat_negeri_waris" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+									<select id="alamat_negeri_waris" name="alamat_negeri_waris" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-placeholder="Pilih">
 										<option></option>
 										@foreach ($negeri as $negeri)
 										<option value="{{ $negeri->id}}">{{ $negeri->negeri}}</option>
@@ -809,7 +809,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id='alamat_bandar_waris' name='alamat_bandar_waris' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+									<select id='alamat_bandar_waris' name='alamat_bandar_waris' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-placeholder="Pilih">
                                         <option value="">Pilih</option>
                                     </select>
 									<!--end::Input-->
@@ -891,7 +891,7 @@
 								<span class="">Nama Pusat Pengajian</span>
 							</label>
 							<!--end::Label-->
-							<select id="id_institusi" name="id_institusi" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+							<select id="id_institusi" name="id_institusi" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-placeholder="Pilih">
 								@foreach ($infoipt as $infoipt)
 									<option value="{{ $infoipt->id_institusi}}">{{ strtoupper($infoipt->nama_institusi)}}</option>
 								@endforeach
@@ -915,7 +915,7 @@
 								<!--begin::Row-->
 								<div class="row fv-row">
 									<!--begin::Input wrapper-->
-									<select id="peringkat_pengajian" name="peringkat_pengajian" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+									<select id="peringkat_pengajian" name="peringkat_pengajian" class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih">
 										<option></option>
 									</select>
 									<!--end::Input wrapper-->
@@ -930,7 +930,7 @@
 								<span class="">Nama Kursus</span>
 							</label>
 							<!--end::Label-->
-							<select id="nama_kursus" name="nama_kursus" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" data-placeholder="Pilih" >
+							<select id="nama_kursus" name="nama_kursus" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-placeholder="Pilih" >
 								<option></option>
 							</select>
 						</div>
@@ -941,7 +941,7 @@
 								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">Tempoh Pengajian (Tahun)</label>
 								<!--end::Label-->
 									<!--begin::Input wrapper-->
-									<select id="tempoh_pengajian" name="tempoh_pengajian" onchange=dateCheck() class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih" required>
+									<select id="tempoh_pengajian" name="tempoh_pengajian" onchange=dateCheck() class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih" required>
 										<option></option>
 										@for($i = 1; $i <= 4; $i += 0.5)
 											<option value="{{ ($i == (int)$i) ? (int)$i : $i }}">{{ ($i == (int)$i) ? (int)$i : number_format($i, 1) }}</option>
@@ -956,7 +956,7 @@
 								<!--begin::Row-->
 								<div class="row fv-row">
 									<!--begin::Input wrapper-->
-										<select id="bil_bulan_per_sem" name="bil_bulan_per_sem" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+										<select id="bil_bulan_per_sem" name="bil_bulan_per_sem" class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih">
 											<option></option>
 											<option value="4">4</option>
 											<option value="6">6</option>
@@ -979,7 +979,7 @@
 								</label>
 								<!--end::Label-->
 									<!--begin::Input wrapper-->
-									<select id="sesi" name="sesi" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+									<select id="sesi" name="sesi" class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih">
 										<option></option>
 											@php
 												$currentYear = date('Y');
@@ -1000,7 +1000,7 @@
 								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">Mod Pengajian</label>
 								<!--end::Label-->
 								<!--begin::Input wrapper-->
-								<select name="mod" id="mod" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+								<select name="mod" id="mod" class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih">
 									@foreach ($mod as $mod)
 									<option></option>
 									<option value="{{$mod->kod_mod}}">{{$mod->mod}}</option>
@@ -1052,7 +1052,7 @@
 								<!--begin::Row-->
 								<div class="row fv-row">
 									<!--begin::Input wrapper-->
-										<select id="sem_semasa" name="sem_semasa" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+										<select id="sem_semasa" name="sem_semasa" class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih">
 											<option></option>
 											@for ($i = 1; $i <= 12; $i++)
 												<option value="<?= $i ?>"><?= $i ?></option>
@@ -1082,7 +1082,7 @@
 								<!--begin::Row-->
 								<div class="row fv-row">
 									<!--begin::Input wrapper-->
-										<select id="sumber_biaya" name="sumber_biaya" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+										<select id="sumber_biaya" name="sumber_biaya" class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih">
 											@foreach ($biaya as $biaya)
 											<option></option>
 											<option value="{{ $biaya->kod_biaya}}">{{ $biaya->biaya}}</option>
@@ -1113,7 +1113,7 @@
 									<span class="">Nama Penaja</span>
 								</label>
 								<!--end::Label-->
-								<select id="nama_penaja" name="nama_penaja" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Pilih">
+								<select id="nama_penaja" name="nama_penaja" class="form-select form-select-solid" data-control="select2" data-placeholder="Pilih">
 									@foreach ($penaja as $penaja)
 										<option></option>
 										<option value="{{ $penaja->id}}">{{ $penaja->penaja}}</option>

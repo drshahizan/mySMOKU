@@ -352,6 +352,16 @@ class PenyelarasController extends Controller
         return redirect()->route('penyelaras.dashboard')->with('success', 'Pendaftaran pelajar telah di padam.');
     }
 
+    private function permohonanUntukBorang($id, ?Akademik $akademik)
+    {
+        $query = Permohonan::where('smoku_id', $id)->latest('id');
+        if ($akademik) {
+            $kod = "NULLIF(SUBSTRING_INDEX(SUBSTRING_INDEX(no_rujukan_permohonan,'/',2),'/',-1), '')";
+            $query->whereRaw("(CAST($kod AS UNSIGNED) = ? OR $kod IS NULL)", [$akademik->peringkat_pengajian]);
+        }
+        return $query->first();
+    }
+
     public function permohonanBaharu($id)
     {
         set_time_limit(1200);
@@ -385,22 +395,7 @@ class PenyelarasController extends Controller
             ->where('smoku_id', $id)
             ->where('status', 1)
             ->first();
-        if ($akademik) {
-        $permohonan = Permohonan::orderBy('id', 'desc')
-            ->where('smoku_id', $id)
-            ->where(function ($q) use ($akademik) {
-                $q->whereRaw("
-                    CAST(NULLIF(SUBSTRING_INDEX(SUBSTRING_INDEX(no_rujukan_permohonan,'/',2),'/',-1), '') AS UNSIGNED) = ?
-                ", [$akademik->peringkat_pengajian])
-
-                ->orWhereRaw("
-                    NULLIF(SUBSTRING_INDEX(SUBSTRING_INDEX(no_rujukan_permohonan,'/',2),'/',-1), '') IS NULL
-                ");
-            })
-            ->first();
-        }else{
-            $permohonan = Permohonan::orderby("id","desc")->where('smoku_id', $id)->first();
-        }
+        $permohonan = $this->permohonanUntukBorang($id, $akademik);
 
         $butiranPelajar = Smoku::orderBy('permohonan.id', 'desc')
         ->leftJoin('smoku_butiran_pelajar','smoku_butiran_pelajar.smoku_id','=','smoku.id')
@@ -431,7 +426,7 @@ class PenyelarasController extends Controller
                 $address = trim((string) $address);
 
                 if ($address === '') {
-                    return [$negeriId, $bandarId, $poskod];
+                    return [$negeriId, $bandarId, $poskod, $address];
                 }
 
                 if (empty($poskod) && preg_match('/\b(\d{5})\b/', $address, $matches)) {
@@ -462,13 +457,28 @@ class PenyelarasController extends Controller
                     }
                 }
 
-                return [$negeriId, $bandarId, $poskod];
+                // Buang hanya akhiran lengkap yang sepadan dengan ketiga-tiga medan.
+                $state = trim((string) $negeri->firstWhere('id', $negeriId)?->negeri);
+                $city = trim((string) $bandar->get($negeriId)?->firstWhere('id', $bandarId)?->bandar);
+                if ($state !== '' && $city !== '' && preg_match('/^\d{5}$/D', (string) $poskod)) {
+                    $state = preg_quote($state, '~');
+                    $city = preg_quote($city, '~');
+                    $sep = '[\s,]+';
+                    $suffix = "~{$sep}(?:{$city}{$sep}{$poskod}|{$poskod}{$sep}{$city}){$sep}{$state}[\s,.]*$~iu";
+                    $street = preg_replace($suffix, '', $address);
+                    if ($street !== null && trim($street) !== '') {
+                        $address = $street;
+                    }
+                }
+
+                return [$negeriId, $bandarId, $poskod, $address];
             };
 
             [
                 $butiranPelajar->alamat_tetap_negeri,
                 $butiranPelajar->alamat_tetap_bandar,
                 $butiranPelajar->alamat_tetap_poskod,
+                $butiranPelajar->alamat_tetap_baru,
             ] = $fillAddressParts(
                 $butiranPelajar->alamat_tetap_baru,
                 $butiranPelajar->alamat_tetap_negeri,
@@ -480,6 +490,7 @@ class PenyelarasController extends Controller
                 $butiranPelajar->alamat_surat_negeri,
                 $butiranPelajar->alamat_surat_bandar,
                 $butiranPelajar->alamat_surat_poskod,
+                $butiranPelajar->alamat_surat_baru,
             ] = $fillAddressParts(
                 $butiranPelajar->alamat_surat_baru,
                 $butiranPelajar->alamat_surat_negeri,
@@ -1845,43 +1856,102 @@ class PenyelarasController extends Controller
 
     public function rekodPermohonan($id)
     {
-        $permohonan = Permohonan::where('id', $id)->first();
-        $smoku_id = $permohonan->smoku_id;
-        $smoku = Smoku::where('id', $smoku_id)->first();
-        $akademik = Akademik::where('smoku_id', $smoku_id)->first();
-        $sejarah_p = SejarahPermohonan::where('permohonan_id', $id)->orderBy('created_at', 'desc')->get();
-        return view('permohonan.penyelaras_bkoku.rekod_permohonan',compact('permohonan','akademik','smoku','sejarah_p'));
+        $permohonan = Permohonan::where('program', 'BKOKU')->findOrFail($id);
+        $peringkat = explode('/', $permohonan->no_rujukan_permohonan)[1] ?? null;
+        $akademik = Akademik::leftJoin('bk_peringkat_pengajian as bpp', 'bpp.kod_peringkat', '=', 'smoku_akademik.peringkat_pengajian')
+            ->leftJoin('bk_penaja as bp', 'bp.id', '=', 'smoku_akademik.nama_penaja')
+            ->select('smoku_akademik.*', 'bpp.peringkat', 'bp.penaja')
+            ->where('smoku_akademik.smoku_id', $permohonan->smoku_id)
+            ->whereRaw('peringkat_pengajian + 0 = ?', [(int) $peringkat])
+            ->latest('smoku_akademik.id')->firstOrFail();
+        $institusi = InfoIpt::whereIn('id_institusi', $this->institusiPenyelarasBkoku())
+            ->where('id_institusi', $akademik->id_institusi)->firstOrFail();
+        $smoku = Smoku::findOrFail($permohonan->smoku_id);
+        $status = DB::table('bk_status')->pluck('status', 'kod_status');
+        $status[2] = 'Berjaya Dihantar';
+        $status[3] = 'Sedang Disaring';
+
+        $rekod = SejarahPermohonan::where('permohonan_id', $id)
+            ->orderBy('created_at')->orderBy('id')->get();
+        // Set semula saringan juga merekodkan status 2. Papar kali pertama
+        // setiap status dalam satu pusingan, tanpa mengubah sejarah asal.
+        $dipaparkan = [];
+        $kronologi = $rekod->filter(function ($item) use (&$dipaparkan) {
+            $kod = (int) $item->status;
+            if ($kod === 5) {
+                $dipaparkan = [];
+            }
+            if (!in_array($kod, [2, 3], true)) {
+                return true;
+            }
+            if (isset($dipaparkan[$kod])) {
+                return false;
+            }
+            $dipaparkan[$kod] = true;
+            return true;
+        })->reverse()->values();
+
+        $saringan = Saringan::where('permohonan_id', $id)->orderBy('id')->get();
+        $keputusan = Kelulusan::where('permohonan_id', $id)->orderBy('id')->get();
+
+        // Tiada kunci sejarah pada jadual saringan dan kelulusan.
+        // Padankan dalam pusingan yang sama sahaja jika ada beberapa rekod.
+        $bilSaringan = $rekod->where('status', 5)->count();
+        $bilKeputusan = $rekod->whereIn('status', [6, 7])->count();
+        $butiran = [];
+        foreach ($rekod as $i => $item) {
+            $kod = (int) $item->status;
+            if (!in_array($kod, [5, 6, 7], true)) {
+                continue;
+            }
+            $calon = $kod === 5 ? $saringan : $keputusan;
+            $bil = $kod === 5 ? $bilSaringan : $bilKeputusan;
+            if ($calon->count() === 1 && $bil === 1) {
+                $butiran[$item->id] = $calon->first();
+                continue;
+            }
+            $mula = $rekod->get($i - 1)?->created_at;
+            $akhir = $rekod->get($i + 1)?->created_at;
+            $padanan = $calon->filter(fn ($row) => $row->created_at && $item->created_at
+                && (!$mula || $row->created_at->gt($mula))
+                && (!$akhir || $row->created_at->lt($akhir)));
+            if ($padanan->count() === 1) {
+                $butiran[$item->id] = $padanan->first();
+            }
+        }
+
+        $bolehKemaskini = false;
+        if ((int) $permohonan->status === 5) {
+            $aktif = Akademik::where('smoku_id', $permohonan->smoku_id)->where('status', 1)->latest('id')->first();
+            $bolehKemaskini = (!$aktif || $aktif->is($akademik))
+                && $permohonan->is($this->permohonanUntukBorang($permohonan->smoku_id, $aktif));
+        }
+
+        return view('permohonan.penyelaras_bkoku.rekod_permohonan', compact(
+            'bolehKemaskini',
+            'permohonan', 'akademik', 'institusi', 'smoku', 'status', 'kronologi', 'butiran'
+        ));
+    }
+
+    private function bukaKronologi($id)
+    {
+        $rekod = SejarahPermohonan::findOrFail($id);
+        return redirect()->route('bkoku.rekod.permohonan', [$rekod->permohonan_id, 'rekod' => $rekod->id]);
     }
 
     public function paparRekodPermohonan($id)
     {
-        $sejarah_p = SejarahPermohonan::where('id', $id)->first();
-        $permohonan = Permohonan::where('id', $sejarah_p->permohonan_id)->first();
-        $smoku_id = $permohonan->smoku_id;
-        $smoku = Smoku::where('id', $smoku_id)->first();
-        $akademik = Akademik::where('smoku_id', $smoku_id)->first();
-        return view('permohonan.penyelaras_bkoku.papar_permohonan',compact('permohonan','smoku','akademik','sejarah_p'));
+        return $this->bukaKronologi($id);
     }
 
     public function paparRekodSaringan($id)
     {
-        $sejarah_p = SejarahPermohonan::where('id', $id)->first();
-        $permohonan = Permohonan::where('id', $sejarah_p->permohonan_id)->first();
-        $smoku_id = $permohonan->smoku_id;
-        $smoku = Smoku::where('id', $smoku_id)->first();
-        $catatan = Saringan::where('permohonan_id', $sejarah_p->permohonan_id)->first();
-        $akademik = Akademik::where('smoku_id', $smoku_id)->first();
-        return view('permohonan.penyelaras_bkoku.papar_saringan',compact('permohonan','catatan','smoku','akademik','sejarah_p'));
+        return $this->bukaKronologi($id);
     }
 
     public function paparRekodKelulusan($id)
     {
-        $sejarah_p = SejarahPermohonan::where('id', $id)->first();
-        $permohonan = Permohonan::where('id', $sejarah_p->permohonan_id)->first();
-        $smoku_id = $permohonan->smoku_id;
-        $smoku = Smoku::where('id', $smoku_id)->first();
-        $kelulusan = Kelulusan::where('permohonan_id', $sejarah_p->permohonan_id)->first();
-        return view('permohonan.penyelaras_bkoku.papar_kelulusan',compact('permohonan','kelulusan','smoku','sejarah_p'));
+        return $this->bukaKronologi($id);
     }
 
     //DOKUMEN SPBB

@@ -342,7 +342,7 @@
 				@endif
 					
 				<div class="menu-item">
-					<a class="menu-link" href="{{ route('bkoku.sejarah.permohonan')}}">
+					<a class="menu-link {{ request()->routeIs('bkoku.sejarah.permohonan', 'bkoku.rekod.permohonan') ? 'active' : '' }}" href="{{ route('bkoku.sejarah.permohonan')}}">
 						<span class="menu-icon">{!! getIcon('search-list', 'fs-2') !!}</span>
 						<span class="menu-title">Sejarah</span>
 					</a>

@@ -1,191 +1,106 @@
 <x-default-layout>
-    <head>
-        <title>Sekretariat BKOKU KPT</title>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
-
-        <!-- MAIN CSS -->
-        <link rel="stylesheet" href="/assets/css/saringan.css">
-        <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-        <script src="/assets/lang/Malay.json"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
-    </head>
-
     <style>
-        .nav{
-            margin-left: 10px!important;
-        }
-    
-        .status-pill {
-            align-items: center;
-            border: 0;
-            border-radius: 8px;
-            color: #fff;
-            display: inline-flex;
-            font-weight: 700;
-            justify-content: center;
-            min-height: 34px;
-            padding: 8px 14px;
-            text-align: center;
-            text-decoration: none;
-            white-space: nowrap;
-            width: 156px;
-        }
-
-        .status-pill:hover {
-            color: #fff;
-            text-decoration: none;
-        }
-
-        .status-pill-button {
-            cursor: pointer;
-        }
-
-        .status-pill-link i {
-            margin-right: 0.35rem;
-        }
-
-        .status-deraf { background-color: #7239ea; }
-        .status-baharu { background-color: #1f73e8; }
-        .status-sedang-disaring { background-color: #ea4fb5; }
-        .status-disokong { background-color: #ffb800; }
-        .status-dikembalikan { background-color: #e65f4f; }
-        .status-layak { background-color: #50cd89; }
-        .status-tidak-layak { background-color: #f1416c; }
-        .status-dibayar { background-color: #10a4ad; }
-        .status-batal { background-color: #6c757d; }
-        .status-berhenti { background-color: #488BCD; }</style>
-
-    <!--begin::Page title-->
-    <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
-        <!--begin::Title-->
-        <h1 class="page-heading d-flex text-dark fw-bold fs-3 flex-column justify-content-center my-0">Permohonan</h1>
-        <!--end::Title-->
-        <!--begin::Breadcrumb-->
-        <ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-0 pt-1">
-            <!--begin::Item-->
-            <li class="breadcrumb-item text-dark" style="color:darkblue">Permohonan</li>
-            <!--end::Item-->
-            <!--begin::Item-->
-            <li class="breadcrumb-item">
-                <span class="bullet bg-gray-400 w-5px h-2px"></span>
-            </li>
-            <!--end::Item-->
-            <!--begin::Item-->
-            <li class="breadcrumb-item text-dark" style="color:darkblue">Sejarah</li>
-            <!--end::Item-->
-        </ul>
-        <!--end::Breadcrumb-->
-    </div>
-    <!--end::Page title-->
-    <br>
-    <body>
-    <!-- Main body part  -->
-    <div id="main-content">
-        <div class="container-fluid">
-            <!-- Page header section  -->
-            <div class="row clearfix">
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="header">
-                            <h2>Sejarah Permohonan <br><small> Klik ID Permohonan untuk melihat maklumat lanjut rekod permohonan</small></h2>
+        .bk-history { --purple:#531b80; overflow-wrap:anywhere; }
+        .bk-history .card { padding:clamp(1rem,2vw,2rem); border:1px solid #e7e3ee; border-radius:1rem; min-width:0; }
+        .bk-history h2 { font-size:1.35rem; margin-bottom:1.4rem; }
+        .bk-history i { color:var(--purple); }
+        .bk-history .summary, .bk-history .columns { display:grid; gap:1.5rem; }
+        .bk-history .summary { grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); }
+        .bk-history dt, .bk-history time { font-weight:500; color:#58637a; }
+        .bk-history dd { margin:.35rem 0 0; font-weight:600; }
+        .bk-history .columns { grid-template-columns:minmax(18rem, 1fr) minmax(0, 2fr); align-items:start; }
+        .bk-history .event { width:100%; display:flex; align-items:center; gap:1rem; padding:1rem; background:white; border:1px solid transparent; border-radius:.8rem; text-align:left; position:relative; color:#19243d; }
+        .bk-history .event:hover { background:#f9f7fc; }
+        .bk-history .edit-returned { align-self:flex-start; margin:.5rem 0 .5rem 3rem; background:var(--purple); color:white; }
+        .bk-history .edit-returned:hover { background:#40135f; color:white; }
+        .bk-history .edit-returned i { color:inherit; }
+        .bk-history .event[aria-pressed=true] { background:#f6f1fb; border-color:#d8c2ef; color:var(--purple); }
+        .bk-history .event::before { content:""; width:1rem; height:1rem; flex:none; border-radius:50%; background:var(--dot); box-shadow:0 0 0 4px white; z-index:1; }
+        .bk-history .event:not(:last-child)::after { content:""; position:absolute; left:calc(1.5rem - 1px); top:50%; height:100%; border-left:2px solid #e6dcf1; }
+        .bk-history time { display:block; font-size:.94rem; margin-top:.25rem; }
+        .bk-history .item { display:flex; align-items:center; gap:1rem; padding:1.2rem; border:1px solid #e7e3ee; border-radius:.7rem; margin-top:.8rem; font-weight:600; color:#195eb7; }
+        .bk-history .item:hover { background:#f8f5fc; }
+        .bk-history .item i:first-child { width:1.3rem; text-align:center; }
+        .bk-history .item i:last-child { margin-left:auto; }
+        .bk-history .detail { background:#f8f6fb; border-radius:.75rem; padding:1.25rem; margin-bottom:1.5rem; }
+        @media(max-width:850px) { .bk-history .columns { grid-template-columns:1fr; } }
+    </style>
+    @php
+        $namaStatus = fn ($kod) => ucwords(strtolower($status[$kod] ?? 'Tiada Status'));
+        $warna = [1=>'#7339ea',2=>'#176be7',3=>'#e955ae',4=>'#ffc700',5=>'#d75b50',
+            6=>'#32b873',7=>'#f1416c',8=>'#0ca5af',9=>'#777',10=>'#488bcd'];
+        $aktif = $kronologi->firstWhere('id', request('rekod')) ?? $kronologi->first();
+    @endphp
+    <div class="bk-history">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-5">
+            <h1 class="fs-3 mb-0">Sejarah Permohonan</h1>
+            <a href="{{ route('bkoku.sejarah.permohonan') }}" class="btn btn-light-primary btn-sm">
+                <i class="fas fa-arrow-left me-1" aria-hidden="true"></i> Kembali ke Senarai
+            </a>
+        </div>
+        <dl class="card summary mb-6">
+            <div><dt>Nama Pelajar</dt><dd>{{ $smoku->nama }}</dd></div>
+            <div><dt>ID Permohonan</dt><dd>{{ $permohonan->no_rujukan_permohonan }}</dd></div>
+            <div><dt>Institusi</dt><dd>{{ $institusi->nama_institusi }}</dd></div>
+            <div><dt>Status Terkini</dt><dd>{{ $namaStatus($permohonan->status) }}</dd></div>
+        </dl>
+        <div class="columns">
+            <section class="card">
+                <h2><i class="fas fa-history me-2" aria-hidden="true"></i> Kronologi Permohonan</h2>
+                @forelse ($kronologi as $item)
+                    <button type="button" class="event" style="--dot:{{ $warna[$item->status] ?? '#777' }}"
+                            aria-pressed="{{ $aktif->id === $item->id ? 'true' : 'false' }}" aria-controls="rekod-{{ $item->id }}">
+                        <span><strong>{{ $namaStatus($item->status) }}</strong>
+                            <time>{{ $item->created_at?->format('d/m/Y H:i') ?? 'Tarikh tidak tersedia' }}</time>
+                        </span>
+                    </button>
+                    @if ($loop->first && $bolehKemaskini && (int) $item->status === 5)
+                        <a class="btn btn-sm edit-returned" href="{{ route('penyelaras.permohonan.baharu', $permohonan->smoku_id) }}">
+                            <i class="fas fa-pen me-1" aria-hidden="true"></i> Kemaskini Permohonan
+                        </a>
+                    @endif
+                @empty
+                    Tiada rekod sejarah.
+                @endforelse
+            </section>
+            <section class="card" id="saring">
+                <h2><i class="fas fa-clipboard-list me-2" aria-hidden="true"></i> Maklumat Permohonan</h2>
+                <dl class="summary mb-5">
+                    <div><dt>No. Kad Pengenalan</dt><dd>{{ $smoku->no_kp }}</dd></div>
+                    <div><dt>Tarikh Permohonan</dt><dd>{{ $permohonan->tarikh_hantar ? date('d/m/Y', strtotime($permohonan->tarikh_hantar)) : '-' }}</dd></div>
+                    <div><dt>Sesi / Semester</dt><dd>{{ $akademik->sesi }} / {{ $akademik->sem_semasa }}</dd></div>
+                    <div><dt>Nama Kursus</dt><dd>{{ $akademik->nama_kursus }}</dd></div>
+                </dl>
+                <div aria-live="polite">
+                    @foreach ($kronologi as $item)
+                        <div class="detail" id="rekod-{{ $item->id }}" @if ($aktif->id !== $item->id) hidden @endif>
+                            <strong>{{ $namaStatus($item->status) }}</strong>
+                            <time>{{ $item->created_at?->format('d/m/Y H:i') }}</time>
+                            @if (in_array((int) $item->status, [4,5,8], true))
+                                @include('permohonan.penyelaras_bkoku.papar_saringan', ['catatan' => $butiran[$item->id] ?? null])
+                            @elseif (in_array((int) $item->status, [6,7], true))
+                                @include('permohonan.penyelaras_bkoku.papar_kelulusan', ['kelulusan' => $butiran[$item->id] ?? null])
+                            @endif
                         </div>
-                        <div class="body">
-                            <div class="table-responsive">
-                                <table id="sortTable1" class="table table-striped table-hover dataTable js-exportable">
-                                    <thead>
-                                    <tr>
-                                        <th style="width: 50%"><b>ID Permohonan</b></th>
-                                        <th style="width: 15%" class="text-center"><b>Tarikh</b></th>
-                                        <th style="width: 15%" class="text-center"><b>Status</b></th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    @php
-                                        $i=0;
-                                    @endphp
-                                    @foreach ($sejarah_p as $item)
-                                            @php
-                                                $i++;
-                                                $status = DB::table('bk_status')->where('kod_status', $item['status'])->value('status');
-                                                if ($item['status']==2){
-                                                    $status='Baharu';
-                                                }
-                                                if ($item['status']==3){
-                                                    $status='Sedang Disaring';
-                                                }
-                                            @endphp
-                                            <tr>
-                                                @if ($item['status']=='1')
-                                                    <td><a href="{{route('bkoku.papar.rekod.permohonan',$item['id'])}}" target="_blank">{{$permohonan->no_rujukan_permohonan}}</a></td>
-                                                @elseif ($item['status']=='2')
-                                                    <td><a href="{{route('bkoku.papar.rekod.permohonan',$item['id'])}}" target="_blank">{{$permohonan->no_rujukan_permohonan}}</a></td>
-                                                @elseif ($item['status']=='3')
-                                                    <td><a href="{{route('bkoku.papar.rekod.permohonan',$item['id'])}}" target="_blank">{{$permohonan->no_rujukan_permohonan}}</a></td>
-                                                @elseif ($item['status']=='4')
-                                                    <td><a href="{{route('bkoku.papar.rekod.saringan',$item['id'])}}" target="_blank">{{$permohonan->no_rujukan_permohonan}}</a></td>
-                                                @elseif ($item['status']=='5')
-                                                    <td><a href="{{route('bkoku.papar.rekod.saringan',$item['id'])}}" target="_blank">{{$permohonan->no_rujukan_permohonan}}</a></td>
-                                                @elseif ($item['status']=='6')
-                                                    <td><a href="{{route('bkoku.papar.rekod.kelulusan',$item['id'])}}" target="_blank">{{$permohonan->no_rujukan_permohonan}}</a></td>
-                                                @elseif ($item['status']=='7')
-                                                    <td><a href="{{route('bkoku.papar.rekod.kelulusan',$item['id'])}}" target="_blank">{{$permohonan->no_rujukan_permohonan}}</a></td>
-                                                @elseif ($item['status']=='8')
-                                                    <td><a href="{{route('bkoku.papar.rekod.saringan',$item['id'])}}" target="_blank">{{$permohonan->no_rujukan_permohonan}}</a></td>
-                                                @elseif ($item['status']=='9')
-                                                    <td><a href="{{route('bkoku.papar.rekod.permohonan',$item['id'])}}" target="_blank">{{$permohonan->no_rujukan_permohonan}}</a></td>
-                                                @elseif ($item['status']=='10')
-                                                    <td><a href="{{route('bkoku.papar.rekod.permohonan',$item['id'])}}" target="_blank">{{$permohonan->no_rujukan_permohonan}}</a></td>
-                                                @endif
-
-                                                <td class="text-center">{{$item['created_at']->format('d/m/Y')}}</td>
-
-                                                @if ($item['status']=='1')
-                                                    <td class="text-center"><span class="status-pill status-deraf">{{ucwords(strtolower($status))}}</span></td>
-                                                @elseif ($item['status']=='2')
-                                                    <td class="text-center"><span class="status-pill status-baharu">{{ucwords(strtolower($status))}}</span></td>
-                                                @elseif ($item['status']=='3')
-                                                    <td class="text-center"><span class="status-pill status-sedang-disaring">{{ucwords(strtolower($status))}}</span></td>
-                                                @elseif ($item['status']=='4')
-                                                    <td class="text-center"><span class="status-pill status-disokong">{{ucwords(strtolower($status))}}</span></td>
-                                                @elseif ($item['status']=='5')
-                                                    <td class="text-center"><span class="status-pill status-dikembalikan">{{ucwords(strtolower($status))}}</span></td>
-                                                @elseif ($item['status']=='6')
-                                                    <td class="text-center"><span class="status-pill status-layak">{{ucwords(strtolower($status))}}</span></td>
-                                                @elseif ($item['status']=='7')
-                                                    <td class="text-center"><span class="status-pill status-tidak-layak">{{ucwords(strtolower($status))}}</span></td>
-                                                @elseif ($item['status']=='8')
-                                                    <td class="text-center"><span class="status-pill status-dibayar">{{ucwords(strtolower($status))}}</span></td>
-                                                @elseif ($item['status']=='9')
-                                                    <td class="text-center"><span class="status-pill status-batal">{{ucwords(strtolower($status))}}</span></td>
-                                                @elseif ($item['status']=='10')
-                                                    <td class="text-center"><span class="status-pill status-berhenti">{{ucwords(strtolower($status))}}</span></td>
-                                                @endif
-                                            </tr>
-                                    @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
-            </div>
+                @include('permohonan.penyelaras_bkoku.papar_permohonan')
+            </section>
         </div>
     </div>
+    @include('permohonan.sekretariat.saringan._pratonton_saringan')
     <script>
-        $('#sortTable1').DataTable({
-            ordering: true, // Enable manual sorting
-            order: [], // Disable initial sorting
-			language: {
-				url: "/assets/lang/Malay.json"
-			}
-        });
+        (() => {
+            const events = document.querySelectorAll('.bk-history .event');
+            events.forEach(button => button.addEventListener('click', () => {
+                events.forEach(event => {
+                    event.setAttribute('aria-pressed', String(event === button));
+                    document.getElementById(event.getAttribute('aria-controls')).hidden = event !== button;
+                });
+                if (window.matchMedia('(max-width:850px)').matches) {
+                    document.getElementById('saring').scrollIntoView({block:'center'});
+                }
+            }));
+        })();
     </script>
-
-    </body>
 </x-default-layout>
