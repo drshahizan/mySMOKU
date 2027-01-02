@@ -624,6 +624,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/peringkat/{id}', [PenyelarasController::class, 'peringkat']);
         Route::get('/kursus/{kodperingkat}/{id}', [PenyelarasController::class, 'kursus']);
         Route::post('penyelarasbaharu', [PenyelarasController::class, 'simpan'])->name('simpan');
+        Route::post('penyelaras/permohonan/draf/dokumen', [PenyelarasController::class, 'simpanDokumenDeraf'])->name('penyelaras.dokumen.simpan');
+        Route::get('penyelaras/permohonan/draf/dokumen/{permohonan}/{jenis}', [PenyelarasController::class, 'muatTurunDeraf'])->name('penyelaras.dokumen.muat');
         Route::post('hantar', [PenyelarasController::class, 'hantar'])->name('hantar');
         Route::get('penyelaras/permohonan/delete/{id}', [PenyelarasController::class, 'deletePermohonan'])->name('bkoku.permohonan.delete');
         Route::get('penyelaras/permohonan/batal/{id}', [PenyelarasController::class, 'batalPermohonan'])->name('bkoku.permohonan.batal');

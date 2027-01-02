@@ -2,48 +2,7 @@
 <head>
     <!-- MAIN CSS -->
     <link rel="stylesheet" href="/assets/css/saringan.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-	<script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-	<script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.css">
-	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
-<style>
-    .status-pill {
-        align-items: center;
-        border: 0;
-        border-radius: 8px;
-        color: #fff !important;
-        display: inline-flex;
-        font-weight: 700;
-        justify-content: center;
-        min-height: 34px !important;
-        padding: 8px 14px !important;
-        text-align: center;
-        text-decoration: none;
-        white-space: nowrap;
-        width: 156px !important;
-    }
-
-    .status-pill:hover {
-        color: #fff !important;
-        text-decoration: none;
-    }
-
-    .status-pill-button {
-        cursor: pointer;
-    }
-
-    .status-deraf { background-color: #7239ea; }
-    .status-baharu { background-color: #1f73e8; }
-    .status-sedang-disaring { background-color: #ea4fb5; }
-    .status-disokong { background-color: #ffb800; }
-    .status-dikembalikan { background-color: #e65f4f; }
-    .status-layak { background-color: #50cd89; }
-    .status-tidak-layak { background-color: #f1416c; }
-    .status-dibayar { background-color: #10a4ad; }
-    .status-batal { background-color: #6c757d; }
-    .status-belum-tuntut { background-color: #1f73e8; }
-</style>
+    @include('permohonan.penyelaras_bkoku._paparan')
 </head>    
 <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
     <!--begin::Title-->
@@ -72,34 +31,34 @@
     <!--begin::Content-->
     <div class="col-lg-12">
         <!--begin::Card-->
-        <div class="card">
+        <div class="card bkoku-list">
             <!--begin::Header-->
             <div class="header">
-                <h2>Senarai Tuntutan Layak Mohon<br><small>Sila klik pada ikon-ikon di kolum "Tindakan" untuk mengisi keputusan peperiksaan dan membuat tuntutan baharu bagi pelajar tersebut.</small></h2>
+                <h2><i class="fas fa-clipboard-list" aria-hidden="true"></i>Senarai Pelajar Layak Membuat Tuntutan<small>Gunakan ikon dalam lajur Tindakan untuk mengemas kini keputusan peperiksaan atau membuat tuntutan.</small></h2>
             </div>
             <!--end::Header-->
             <!--begin::Card body-->
             <div class="body">
                 <!--begin::Table-->
                 <div class="table-responsive">
-                    <table id="sortTable2" class="table table-striped table-hover dataTable js-exportable">
+                    <table id="sortTable2" class="table details table-striped table-hover dataTable js-exportable">
                         <thead>
 							<tr>
-								<th class="text-center"><b>ID Permohonan</b></th>                                        
-								<th class="text-center"><b>Nama</b></th>
-								<th class="text-center"><b>Nama Institusi</b></th>
-								<th class="text-center"><b>Peringkat Pengajian</b></th>
-								<th class="text-center"><b>Nama Kursus</b></th>
-                                <th class="text-center"><b>Tempoh Penajaan</b></th>
-                                <th class="text-center"><b>Status Terkini</b></th>
-                                <th class="text-center"><b>Tindakan</b></th>
+								<th style="width: 12%">ID Permohonan</th>
+								<th style="width: 20%">Nama</th>
+								<th style="width: 17%">Nama Institusi</th>
+								<th style="width: 8%">Peringkat Pengajian</th>
+								<th style="width: 17%">Nama Kursus</th>
+                                <th style="width: 9%" class="text-center">Tempoh Penajaan</th>
+                                <th style="width: 10%" class="text-center">Status Terkini</th>
+                                <th style="width: 7%" class="text-center">Tindakan</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($layak as $layak)
                                 @if ($layak->program=="BKOKU")
                                     @php
-                                        $status = DB::table('bk_status')->where('kod_status', $layak->tuntutan_status)->value('status');
+                                        $status = $statusList->get($layak->tuntutan_status);
                                                     
                                         $text = ucwords(strtolower($layak->nama)); // Assuming you're sending the text as a POST parameter
                                         $conjunctions = ['bin', 'binti'];
@@ -116,15 +75,8 @@
                                     @endphp
 
                                     @php
-                                        $permohonan = DB::table('permohonan')->find($layak->permohonan_id);
-
-                                        $akademik = DB::table('smoku_akademik')
-                                            ->where('smoku_id',$layak->smoku_id)
-                                            ->where('smoku_akademik.status', 1)
-                                            ->first();
-                                        
-                                        $smoku = DB::table('smoku')
-                                            ->where('id',$layak->smoku_id)->first();
+                                        $akademik = $akademikAktif->get($layak->smoku_id);
+                                        $smoku = $layak;
 
                                         $bilSem = ($akademik->bil_bulan_per_sem == 6) ? 2 : 3;
                                         $totalSemesters = $akademik->tempoh_pengajian * $bilSem;
@@ -162,13 +114,9 @@
                                         $semCounter = 0;
                                         $semSemasa = 1;
 
-                                        // if (!$akademik || empty($akademik->bil_bulan_per_sem)) {
-                                        //     dd('AKADEMIK INVALID', $layak->smoku_id, $akademik);
-                                        // }
-                                        
-
-                                        // Build all semesters
-                                        while ($tarikhNextSem < $tarikhTamat) {
+                                        $sesiLepas = 'Tiada';
+                                        $semesterEndDate = $tarikhTamat;
+                                        while ((int) $akademik->bil_bulan_per_sem > 0 && $tarikhNextSem < $tarikhTamat) {
                                             $bulanMasuk = $tarikhNextSem->month;
                                             //     // 10092025 - tak kira semester dah. kira sesi 1 dan sesi 2 
                                             //     // sesi 1 untuk kemasukan bulan julai sehingga disember
@@ -240,36 +188,21 @@
                                             }
                                         }
 
-                                        $tuntutan_latest = DB::table('tuntutan')
-                                            ->where('smoku_id', $layak->smoku_id)
-                                            ->where('permohonan_id', $permohonan->id)
-                                            ->whereNull('data_migrate')
-                                            ->orderBy('tuntutan.id', 'desc')
-                                            ->first(['tuntutan.*']);
+                                        $tuntutan_latest = $tuntutanTerkini->get($layak->permohonan_id . ':' . $layak->smoku_id);
                                         $tuntutan = in_array((int) $tuntutan_latest?->status, [1, 2, 3, 4, 5], true)
                                             ? $tuntutan_latest : null;
 
-                                        //semak keputusan    
-                                        if ($currentDate <= $semesterEndDate ) {
-                                            // if($currentSesi != $previousSesi){
-                                                // semak dah upload result ke belum
-                                                $result = DB::table('permohonan_peperiksaan')
-                                                ->where('permohonan_id', $permohonan->id)
-                                                ->where('sesi', $previousSesi)
-                                                ->where('semester', $sesiLepas)
-                                                ->first();
-                                                
-                                            // }
-                                            
-                                        }   
+                                        $result = null;
+                                        if ($currentDate <= $semesterEndDate && $previousSesi !== null) {
+                                            $result = $peperiksaan->get($layak->permohonan_id, collect())
+                                                ->where('sesi', $previousSesi)->firstWhere('semester', $sesiLepas);
+                                        }
 
                 
                                     @endphp
 
                                     @php
 
-                                        // Retrieve data from bk_tarikh_iklan table
-                                        $bk_tarikh_iklan = DB::table('bk_tarikh_iklan')->orderBy('created_at', 'desc')->first();
 
                                         // Get current date and time
                                         $currentDateTime = now();
@@ -295,11 +228,7 @@
                                         }
 
                                         // Retrieve amount ews // penerima biasiswa sedia ada, amaun masih 2400
-                                        if ($akademik->sumber_biaya == 1){
-                                            $amaun = DB::table('bk_jumlah_tuntutan')->where('program', 'BKOKU')->where('jenis', 'Wang Saku')->where('semester', 'B')->first();
-                                        } else{
-                                            $amaun = DB::table('bk_jumlah_tuntutan')->where('program', 'BKOKU')->where('jenis', 'Wang Saku')->first();
-                                        }
+                                        $amaun = $akademik->sumber_biaya == 1 ? $kadarB : $kadarBiasa;
                                         
                                     @endphp
                                     <tr>
@@ -317,11 +246,7 @@
                                             @php
                                                 $catatanDikembalikan = null;
                                                 if ($layak->tuntutan_status == '5' && $tuntutan_latest) {
-                                                    $catatanDikembalikan = DB::table('tuntutan_saringan')
-                                                        ->where('tuntutan_id', $tuntutan_latest->id)
-                                                        ->where('status', 5)
-                                                        ->orderBy('id', 'desc')
-                                                        ->value('catatan');
+                                                    $catatanDikembalikan = $catatanTuntutan->get($tuntutan_latest->id);
                                                 }
                                             @endphp
 
@@ -359,6 +284,8 @@
                                                 <td class="text-center"><span class="status-pill status-batal">{{ucwords(strtolower($status))}}</span></td>
                                             @elseif ($layak->tuntutan_status=='10')
                                                 <td class="text-center"><span class="status-pill status-batal">{{ucwords(strtolower($status))}}</span></td>    
+                                            @else
+                                                <td class="text-center">-</td>
                                             @endif
                                         @else
                                             <td class="text-center"><span class="status-pill status-belum-tuntut">Belum Tuntut</span></td>
@@ -373,6 +300,7 @@
                                                     </span>
                                                 </a>
 
+                                                @php $showClaimForm = false; @endphp
                                                 @if($canOpenTuntutan)
                                                     @if($hasClaimInRange)
                                                         {{-- Already has claim in this session --}}
@@ -395,7 +323,8 @@
                                                                     @elseif ($result && $result->pengesahan_rendah== 1)
                                                                         data-bs-toggle="tooltip" data-bs-trigger="hover" title="Borang Tuntutan. Keputusan peperiksaan pelajar dengan PNG bawah 2.00 masih dalam semakan sekretariat KPT."    
                                                                     @else
-                                                                        data-bs-toggle="modal" data-bs-trigger="hover" title="Borang Tuntutan" data-bs-target="#kt_modal_tuntutan{{$layak->smoku_id}}"
+                                                                        @php $showClaimForm = true; @endphp
+                                                                        data-claim-template="claim-{{ $loop->index }}" title="Borang Tuntutan"
                                                                     @endif
                                                                 @elseif($semSemasa > $totalSemesters)
                                                                     data-bs-toggle="tooltip" data-bs-trigger="hover" title="Sila semak maklumat akademik pelajar."
@@ -425,11 +354,15 @@
                                            <!--// app.debug -->
                                         </td>
                                     </tr>
-                                    <!--begin::Modal Tuntutan-->
+                                    @if($showClaimForm)
+                                    @push('bkokuModals')
+                                    <template id="claim-{{ $loop->index }}">
                                         @include('tuntutan.penyelaras_bkoku.modal_tuntutan', [
                                             'layak' => $layak
                                         ]) 
-                                    <!--end::Modal Tuntutan-->
+                                    </template>
+                                    @endpush
+                                    @endif
                                 @endif    
                             @endforeach
                         </tbody>
@@ -447,15 +380,6 @@
 <!--begin::Javascript-->
 
 
-<script>
-	$('#sortTable2').DataTable({
-            ordering: true, // Enable manual sorting
-            order: [], // Disable initial sorting
-			language: {
-				url: "/assets/lang/Malay.json"
-			}
-        });
-</script>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 <script>
@@ -514,32 +438,10 @@
     }
     
 </script>
-<!--begin::Javascript-->
-<script>
-$(document).ready(function() {
-    $(document).on('shown.bs.modal', function (e) {
-        var $modal = $(e.target);
-
-        $modal.find('[data-control="select2"]').each(function() {
-            var $select = $(this);
-
-            if ($select.data('select2')) {
-                $select.select2('destroy');
-            }
-
-            $select.select2({
-                dropdownParent: $modal.find('.modal-content'),
-                width: '100%',
-                placeholder: 'Pilih'
-            });
-
-        });
-    });
-});
-</script>
 
 
 
 
 <!--end::Javascript-->     
+@stack('bkokuModals')
 </x-default-layout>

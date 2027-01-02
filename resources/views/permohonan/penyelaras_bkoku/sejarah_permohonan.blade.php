@@ -7,58 +7,7 @@
 
         <!-- MAIN CSS -->
         <link rel="stylesheet" href="/assets/css/saringan.css">
-        <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
-    </head>
-
-    <style>
-        .nav{
-            margin-left: 10px!important;
-        }
-    
-        .status-pill {
-            align-items: center;
-            border: 0;
-            border-radius: 8px;
-            color: #fff;
-            display: inline-flex;
-            font-weight: 700;
-            justify-content: center;
-            min-height: 34px;
-            padding: 8px 14px;
-            text-align: center;
-            text-decoration: none;
-            white-space: nowrap;
-            width: 156px;
-        }
-
-        .status-pill:hover {
-            color: #fff;
-            text-decoration: none;
-        }
-
-        .status-pill-button {
-            cursor: pointer;
-        }
-
-        .status-pill-link i {
-            margin-right: 0.35rem;
-        }
-
-        .status-deraf { background-color: #7239ea; }
-        .status-baharu { background-color: #1f73e8; }
-        .status-sedang-disaring { background-color: #ea4fb5; }
-        .status-disokong { background-color: #ffb800; }
-        .status-dikembalikan { background-color: #e65f4f; }
-        .status-layak { background-color: #50cd89; }
-        .status-tidak-layak { background-color: #f1416c; }
-        .status-dibayar { background-color: #10a4ad; }
-        .status-batal { background-color: #6c757d; }
-        .status-berhenti { background-color: #488BCD; }</style>
+        @include('permohonan.penyelaras_bkoku._paparan')
 
     <!--begin::Page title-->
     <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
@@ -86,28 +35,28 @@
     <body>
     <!-- Main body part  -->
     <div id="main-content">
-        <div class="container-fluid">
+        <div class="container-fluid px-0">
             <!-- Page header section  -->
             <div class="row clearfix">
                 <div class="col-lg-12">
-                    <div class="card">
+                    <div class="card bkoku-list">
                         <div class="header">
-                            <h2>Sejarah Permohonan<br><small>Klik ID Permohonan untuk melihat sejarah permohonan dan sila klik pada butang "Layak" untuk memuat turun surat tawaran bagi pelajar tersebut.</small></h2>
+                            <h2><i class="fas fa-history" aria-hidden="true"></i>Sejarah Permohonan<small>Klik ID permohonan untuk melihat sejarah. Klik Layak atau Dibayar untuk memuat turun surat tawaran.</small></h2>
                         </div>
                         <div class="tab-content" id="myTabContent">
                             <div class="body">
                                 <div class="table-responsive">
-                                    <table id="sortTable2" class="table table-striped table-hover dataTable js-exportable">
+                                    <table id="sortTable2" class="table details table-striped table-hover dataTable js-exportable">
                                         <thead>
                                         <tr>
-                                            <th style="width: 17%"><b>ID Permohonan</b></th>
-                                            <th style="width: 33%"><b>Nama</b></th>
-                                            <th style="width: 20%"><b>Nama Institusi</b></th>
-                                            <th style="width: 15%"><b>Peringkat Pengajian</b></th>
-                                            <th style="width: 20%"><b>Nama Kursus</b></th>
-                                            <th style="width: 15%" class="text-center"><b>Tarikh Permohonan</b></th>
-                                            <th style="width: 15%" class="text-center"><b>Status Terkini</b></th>
-                                            <th style="width: 5%" class="text-center"><b>Tindakan</b></th>
+                                            <th style="width: 12%">ID Permohonan</th>
+                                            <th style="width: 20%">Nama</th>
+                                            <th style="width: 17%">Nama Institusi</th>
+                                            <th style="width: 8%">Peringkat Pengajian</th>
+                                            <th style="width: 17%">Nama Kursus</th>
+                                            <th style="width: 9%" class="text-center">Tarikh Permohonan</th>
+                                            <th style="width: 10%" class="text-center">Status Terkini</th>
+                                            <th style="width: 7%" class="text-center">Tindakan</th>
                                         </tr>
                                         </thead>
                                         <tbody>
@@ -116,8 +65,8 @@
                                             @if ($item['program']=="BKOKU")
                                                 @php
                                                     
-                                                    $nama_pemohon = DB::table('smoku')->where('id', $item['smoku_id'])->value('nama');
-                                                    $status = DB::table('bk_status')->where('kod_status', $item['status'])->value('status');
+                                                    $nama_pemohon = $item->nama_pemohon;
+                                                    $status = $statusList->get($item->status);
                                                     if ($item['status']==3){
                                                         $status='Sedang Disaring';
                                                     }
@@ -134,7 +83,6 @@
                                                     }
                                                     $pemohon = implode(' ', $result);
 
-                                                    $permohonan_latest = DB::table('permohonan')->orderBy('id', 'DESC')->first();
 
                                                     $item['tarikh_hantar'] = new DateTime($item['tarikh_hantar']);
                                                     $formattedDate = $item['tarikh_hantar']->format('d/m/Y');
@@ -163,7 +111,7 @@
                                                         </button>
                                                     </td>
 
-                                                    {{-- Modal --}}
+                                                    @push('bkokuModals')
                                                     <div class="modal fade" id="dikembalikan{{$item['id']}}" tabindex="-1" aria-hidden="true">
                                                         <div class="modal-dialog">
                                                             <div class="modal-content">
@@ -173,33 +121,13 @@
                                                                 </div>
 
                                                                 <div class="modal-body">
-                                                                    @php
-                                                                        $catatan = DB::table('permohonan_saringan')
-                                                                            ->orderBy('id', 'desc')
-                                                                            ->where('permohonan_id', $item['id'])
-                                                                            ->first();
-
-                                                                        if (!function_exists('generateOrderedList')) {
-                                                                            function generateOrderedList($str) {
-                                                                                $strArr = explode(",", $str);
-                                                                                $html = '';
-
-                                                                                foreach ($strArr as $item) {
-                                                                                    $trimmedItem = trim($item);
-                                                                                    if (!empty($trimmedItem)) {
-                                                                                        $html .= "<li>" . $trimmedItem . "</li>";
-                                                                                    }
-                                                                                }
-
-                                                                                return $html;
-                                                                            }
-                                                                        }
-                                                                    @endphp
-
-                                                                    <ol type="1">
-                                                                        {!! generateOrderedList($catatan->catatan_profil_diri ?? '') !!}
-                                                                        {!! generateOrderedList($catatan->catatan_akademik ?? '') !!}
-                                                                        {!! generateOrderedList($catatan->catatan_salinan_dokumen ?? '') !!}
+                                                                    @php($catatan = $catatanPermohonan->get($item->id))
+                                                                    <ol>
+                                                                        @foreach ([$catatan?->catatan_profil_diri, $catatan?->catatan_akademik, $catatan?->catatan_salinan_dokumen] as $notes)
+                                                                            @foreach (array_filter(array_map('trim', explode(',', $notes ?? ''))) as $note)
+                                                                                <li>{{ $note }}</li>
+                                                                            @endforeach
+                                                                        @endforeach
                                                                     </ol>
 
                                                                     <div class="modal-footer">
@@ -209,7 +137,7 @@
                                                             </div> 
                                                         </div>
                                                     </div> 
-                                                    {{-- Modal --}}
+                                                    @endpush
 
                                                     @elseif ($item['status']=='6')
                                                         <td class="text-center">
@@ -229,6 +157,8 @@
                                                         <td class="text-center"><span class="status-pill status-batal">{{ucwords(strtolower($status))}}</span></td>
                                                     @elseif ($item['status']=='10')
                                                         <td class="text-center"><span class="status-pill status-berhenti">{{ucwords(strtolower($status))}}</span></td>
+                                                    @else
+                                                        <td class="text-center">-</td>
                                                     @endif
 
                                                         
@@ -307,23 +237,8 @@
             });
         @endif
     </script>
-    <script>
-       
-        $('#sortTable2').DataTable({
-            ordering: true, // Enable manual sorting
-            order: [], // Disable initial sorting
-			language: {
-				url: "/assets/lang/Malay.json"
-			}
-        });
-    </script>	
-    <style>
-        .custom-width-btn {
-            width: 130px; 
-            height: 30px;
-        }
-    </style>
 
 
     </body>
+@stack('bkokuModals')
 </x-default-layout>

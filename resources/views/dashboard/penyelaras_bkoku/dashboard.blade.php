@@ -1,14 +1,31 @@
 <x-default-layout>
-    <head>
-        <link rel="stylesheet" href="/assets/css/saringan.css">
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-        <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10/sweetalert2.min.css">
-    </head>
-        
-    <!--begin::Page title-->
+    <style>
+        .bk-register { display:grid; gap:1.5rem; align-items:start; margin-top:1.5rem; }
+        @media (min-width:1200px) {
+            .bk-register { grid-template-columns:minmax(0,1fr) minmax(0,3fr); }
+        }
+        .bk-register .card { min-width:0; padding:clamp(1rem,1.6vw,2rem); border:1px solid #e8e2f1; border-radius:1rem; }
+        .bk-register h2 { padding-bottom:1rem; margin-bottom:1.4rem; border-bottom:1px solid #e8e2f1; line-height:1.45; }
+        .bk-register h2 i { color:#531b80; font-size:1.3rem; }
+        .bk-register img { display:block; width:195px; max-width:90%; margin:1.7rem auto; }
+        .bk-register form { max-width:30rem; margin:auto; width:100%; }
+        #sortTable1 { width:100% !important; min-width:890px; table-layout:fixed; border-collapse:separate; border-spacing:0; }
+        #sortTable1 :is(th,td) { padding:.85rem .65rem; vertical-align:middle; overflow-wrap:anywhere; }
+        #sortTable1 th { background:#390064; color:white; font-weight:600; }
+        #sortTable1 th:first-child { border-radius:.65rem 0 0 0; width:4%; }
+        #sortTable1 th:nth-child(2) { width:14%; }
+        #sortTable1 th:nth-child(3) { width:15%; }
+        #sortTable1 th:nth-child(5) { width:18%; }
+        #sortTable1 th:nth-child(6) { width:11rem; }
+        #sortTable1 th:last-child { border-radius:0 .65rem 0 0; width:4rem; }
+        #sortTable1 td { border-bottom:1px solid #e8e2f1; }
+        #sortTable1 tbody tr:hover { background:#f8f6fc; }
+        #sortTable1 .bk-status { display:block; width:100%; padding:.45rem .2rem; border:0; border-radius:2rem; color:white; font-weight:600; }
+        #sortTable1 .bk-status:hover { filter:brightness(.92); }
+        .bk-register .bk-delete { display:inline-grid; place-items:center; width:2.4rem; height:2.4rem; background:#fff0f2; border-radius:.6rem; }
+        .bk-register .bk-delete i { color:#bc2546; }
+        .bk-register .bk-delete:hover { background:#ffdce3; }
+    </style>
     <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
         <!--begin::Title-->
         <h1 class="page-heading d-flex text-dark fw-bold fs-3 flex-column justify-content-center my-0">Utama</h1>
@@ -31,248 +48,99 @@
         </ul>
         <!--end::Breadcrumb-->
     </div>
-    
-    <br>
-                                 
-    <!--begin::Row-->
-    <div class="row g-5 g-xl-8">
-        <!--begin::Col-->
-        <div class="col-xl-4">
-            <!--begin::Engage widget 9-->
-            <div class="card h-lg-100" style="background:  #ffffff )">
-                <!--begin::Body-->
-                <div class="card-body">
-                    <!--begin::Row-->
-                    <div class="row align-items-center">
-                        <!--begin::form-->
-                        <form class="form w-100" action="{{ route('penyelaras.dashboard')}}" method="post"> 
-                        @csrf 
-                            <!--begin::Heading-->
-                            <div class="text-center mb-11">
-                                <br>
-                                <!--begin::Subtitle-->
-                                <h2 class="text-dark fw-bolder mb-3">
-                                    Sistem Maklumat Orang Kurang Upaya (SMOKU)
-                                </h2>
-                                <!--end::Subtitle--->
-                            </div>
-                            <!--begin::logo-->
-                            <div class="text-center mb-11">
-                                <img alt="Logo" src="{{ image('logos/logo.png') }}" class="h-100px h-lg-90px"/>        
-                            </div>
-                            <!--end::logo-->
-                            <!--begin::Input group-"-->
-                            <div class="col-xs-3">
-                            <!--begin::Name-->
-                            <input type="text" placeholder="No Kad Pengenalan" name="no_kp" maxlength="12" autocomplete="off" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="form-control bg-transparent" style="text-align:center; display: block;margin-left: auto; margin-right: auto;"/>
-                            <!--end::Name-->
-                            </div>
-                            <!--begin::Submit button-->
-                            <div class="d-flex flex-center mt-15">
-                                <button type="submit"  class="btn btn-primary">
-                                    Daftar
-                                </button>
-                            </div>
-                        </form>
-                        <!--end::form-->
-                    </div>
-                </div>
-                <!--end::Body-->
-            </div>
-        </div>
-        <!--end::Col-->
-        
-        <!--begin::Col-->
-        <div class="col-xl-8">
-            <!--begin::Table widget 9-->
-            <div class="card card-flush h-xl-100">
-                <!--begin::Header-->
-                <div class="card-header pt-5">
-                    <!--begin::Title-->
-                    <h3 class="card-title align-items-start flex-column">
-                        <span class="card-label fw-bold text-gray-800">Pendaftaran Pelajar Baharu BKOKU</span>
-                        <!--<span class="text-gray-400 pt-1 fw-semibold fs-6">Program BKOKU</span>-->
-                    </h3>
-                    <!--end::Title-->
-                   
-                </div>
-                <!--end::Header-->
-                <!--begin::Body-->
-                <div class="body">
-                    <!--begin::Table container-->
-                    <div class="table-responsive">
-                        <!--begin::Table-->
-                        <table id="sortTable1" class="table table-bordered table-striped">
-                            <!--begin::Table head-->
-                            <thead>
-                                <tr>
-                                    <th class="text-center">Bil</th>
-                                    <th class="text-center">No. Kad Pengenalan</th>
-                                    <th class="text-center">No. Kad JKM</th>
-                                    <th class="text-center">Nama</th>
-                                    <th class="text-center">Penyelaras</th>
-                                    <th class="text-center">Status</th>
-                                    <th class="text-center"></th>
-                                </tr>
-                            </thead>
-                            <!--end::Table head-->
-                            <!--begin::Table body-->
-                            <tbody>
-                                @foreach ($smoku as $smoku)
-                                    @php
-                                        $text = ucwords(strtolower($smoku->nama)); 
-                                        $conjunctions = ['bin', 'binti'];
-                                        $words = explode(' ', $text);
-                                        $result = [];
-                                        foreach ($words as $word) {
-                                            if (in_array(Str::lower($word), $conjunctions)) {
-                                                $result[] = Str::lower($word);
-                                            } else {
-                                                $result[] = $word;
-                                            }
-                                        }
-                                        $pemohon = implode(' ', $result);
-
-                                        $penyelarasText = $smoku->penyelaras_nama ? ucwords(strtolower($smoku->penyelaras_nama)) : null;
-                                        $penyelarasResult = [];
-                                        if ($penyelarasText) {
-                                            $penyelarasWords = explode(' ', $penyelarasText);
-                                            foreach ($penyelarasWords as $word) {
-                                                if (in_array(Str::lower($word), $conjunctions)) {
-                                                    $penyelarasResult[] = Str::lower($word);
-                                                } else {
-                                                    $penyelarasResult[] = $word;
-                                                }
-                                            }
-                                        }
-                                        $penyelarasNama = $penyelarasText ? implode(' ', $penyelarasResult) : '-';
-                                    @endphp
-
-                                    @php
-                                        // Retrieve data from bk_tarikh_iklan table
-                                        $bk_tarikh_iklan = DB::table('bk_tarikh_iklan')->orderBy('created_at', 'desc')->first();
-                                
-                                        // Get current date and time
-                                        $currentDateTime = now();
-                                
-                                        // Check if current date and time fall within the allowed range
-                                        $tarikhMula = \Carbon\Carbon::parse($bk_tarikh_iklan->tarikh_mula . ' ' . $bk_tarikh_iklan->masa_mula);
-                                        $tarikhTamat = \Carbon\Carbon::parse($bk_tarikh_iklan->tarikh_tamat . ' ' . $bk_tarikh_iklan->masa_tamat);
-                                
-                                        // Check if current date and time fall within the allowed range
-                                        $isWithinRange = $currentDateTime->between($tarikhMula, $tarikhTamat);
-                                        $canBypassIklanWindow = in_array((int) ($smoku->status ?? 0), [1, 5], true);
-                                        $canOpenPermohonan = ($isWithinRange && ($bk_tarikh_iklan->permohonan == 1)) || $canBypassIklanWindow;
-                                    @endphp
-                                <tr>
-                                    <td class="text-center">{{ $loop->iteration }}.</td>
-                                    <td class="text-center">{{ $smoku->no_kp}}</td>
-                                    <td class="text-center">{{ $smoku->no_daftar_oku}}</td>
-                                    <td class="text-center">{{$pemohon}}</td>
-                                    <td class="text-center">{{ $penyelarasNama }}</td>
-                                    @if($canOpenPermohonan)
-                                        <td class="text-center">
-                                            <a href="{{ route('penyelaras.permohonan.baharu', $smoku->smoku_id ?? $smoku->id) }}">
-                                                @if ($smoku->status == 1)
-                                                    <button class="btn bg-info text-white">Draf</button>
-                                                @elseif ($smoku->status == 5)
-                                                    <button class="btn bg-dikembalikan text-white">Dikembalikan</button>
-                                                @elseif ($smoku->status == 7)
-                                                    <button class="btn bg-primary text-white">Mohon Semula</button>
-                                                @elseif ($smoku->status == 9)
-                                                    <button class="btn bg-batal text-white">Batal</button>
-                                                @else 
-                                                    <button class="btn bg-primary text-white">Belum Mohon</button>
-                                                @endif
-                                            </a>
-                                        </td>
+    @php
+        $formatNama = static fn ($nama) => $nama
+            ? str_replace([' Bin ', ' Binti '], [' bin ', ' binti '], ucwords(strtolower($nama)))
+            : '-';
+        $ralat = str_replace('&lt;br&gt;', '<br>', e(session('failed')));
+    @endphp
+    <div class="bk-register">
+        <section class="card">
+            <h2 class="fs-4 text-center">Sistem Maklumat Orang Kurang Upaya (SMOKU)</h2>
+            <form action="{{ route('penyelaras.dashboard') }}" method="post">
+                @csrf
+                <img alt="Jabatan Kebajikan Masyarakat" src="{{ image('logos/logo.png') }}">
+                <label for="bk-kp" class="form-label">No. Kad Pengenalan</label>
+                <input id="bk-kp" type="text" placeholder="12 digit tanpa sengkang" name="no_kp" maxlength="12"
+                       autocomplete="off" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="form-control">
+                <button type="submit" class="btn btn-primary w-100 mt-5"><i class="fas fa-user-plus me-1" aria-hidden="true"></i> Daftar</button>
+            </form>
+        </section>
+        <section class="card">
+            <h2 class="fs-3"><i class="fas fa-clipboard-list me-2" aria-hidden="true"></i> Pendaftaran Pelajar Baharu BKOKU</h2>
+            <div class="table-responsive">
+                <table id="sortTable1" class="table align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>Bil.</th>
+                            <th>No. Kad Pengenalan</th>
+                            <th>No. Kad JKM</th>
+                            <th class="text-start">Nama</th>
+                            <th class="text-start">Penyelaras</th>
+                            <th>Status</th>
+                            <th><span class="visually-hidden">Tindakan</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($smoku as $pelajar)
+                            @php
+                                $status = (int) $pelajar->status;
+                                [$label, $warna] = match ($status) {
+                                    1 => ['Draf', '#7339ea'],
+                                    5 => ['Dikembalikan', '#bd463c'],
+                                    7 => ['Mohon Semula', '#ad5000'],
+                                    9 => ['Batal', '#606874'],
+                                    default => ['Belum Mohon', '#1769cf'],
+                                };
+                            @endphp
+                            <tr class="text-center">
+                                <td>{{ $loop->iteration }}.</td>
+                                <td>{{ $pelajar->no_kp }}</td>
+                                <td>{{ $pelajar->no_daftar_oku }}</td>
+                                <td class="text-start">{{ $formatNama($pelajar->nama) }}</td>
+                                <td class="text-start">{{ $formatNama($pelajar->penyelaras_nama) }}</td>
+                                <td>
+                                    @if ($permohonanDibuka || in_array($status, [1, 5], true))
+                                        <a class="bk-status" style="background:{{ $warna }}" href="{{ route('penyelaras.permohonan.baharu', $pelajar->smoku_id) }}">{{ $label }}</a>
                                     @else
-                                        <td class="text-center">
-                                            @if ($smoku->status == 1)
-                                                <button class="btn bg-info text-white" onclick="showAlert()">Draf</button>
-                                            @elseif ($smoku->status == 5)
-                                                <button class="btn bg-dikembalikan text-white" onclick="showAlert()">Dikembalikan</button>
-                                            @elseif ($smoku->status == 7)
-                                                <button class="btn bg-primary text-white" onclick="showAlert()">Mohon Semula</button>
-                                            @elseif ($smoku->status == 9)
-                                                <button class="btn bg-batal text-white">Batal</button>
-                                            @else 
-                                                <button class="btn bg-primary text-white" onclick="showAlert()">Belum Mohon</button>
-                                            @endif
-                                        </td>
+                                        <button type="button" class="bk-status" style="background:{{ $warna }}" @disabled($status === 9) onclick="showAlert()">{{ $label }}</button>
                                     @endif
-                                    <td class="text-center">
-                                        @if ($smoku->status < 1)
-                                            <a href="{{ route('pendaftaran.delete', ['id' => $smoku->smoku_id]) }}" onclick="return confirm('Adakah anda pasti ingin padam pendaftaran ini?')">
-                                                <span data-bs-toggle="tooltip" data-bs-trigger="hover" title="Padam Pendaftaran">
-                                                    <i class="fa fa-trash fa-sm custom-white-icon"></i>
-                                                </span>
-                                            </a>
-                                        @elseif ($smoku->status == 1)
-                                            <a href="{{ route('bkoku.permohonan.delete', ['id' => $smoku->smoku_id]) }}" onclick="return confirm('Adakah anda pasti ingin padam permohonan ini?')">
-                                                <span data-bs-toggle="tooltip" data-bs-trigger="hover" title="Padam Permohonan">
-                                                    <i class="fa fa-trash fa-sm custom-white-icon"></i>
-                                                </span>
-                                            </a>    
-                                        @endif    
-                                    </td>
-                                </tr>
-                                @endforeach	
-                            </tbody>
-                            <!--end::Table body-->
-                        </table>
-                        <!--end::Table-->
-                    </div>
-                    <!--end::Table container-->
-                </div>
-                <!--end::Body-->
+                                </td>
+                                <td>
+                                    @if ($status < 2)
+                                        @php($jenis = $status === 1 ? 'permohonan' : 'pendaftaran')
+                                        <a class="bk-delete" title="Padam {{ $jenis }}" aria-label="Padam {{ $jenis }} {{ $pelajar->nama }}"
+                                           href="{{ route($status === 1 ? 'bkoku.permohonan.delete' : 'pendaftaran.delete', ['id' => $pelajar->smoku_id]) }}"
+                                           onclick="return confirm('Adakah anda pasti ingin padam {{ $jenis }} ini?')">
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                        </a>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
-            <!--end::Table Widget 9-->
-        </div>
+        </section>
     </div>
-    
-    
+
+    @push('scripts')
     <script>
-        $(document).ready(function() {
+        function showAlert() {
+            Swal.fire({ icon: 'error', title: 'Permohonan telah ditutup.', confirmButtonText: 'OK' });
+        }
+        $(function () {
             $('#sortTable1').DataTable({
-                "language": {
-                    "url": "/assets/lang/Malay.json"
-                }
+                autoWidth: false,
+                columnDefs: [{ targets: -1, orderable: false, searchable: false }],
+                language: { url: '/assets/lang/Malay.json' }
             });
+            @if(session('success'))
+                Swal.fire({ icon: 'success', title: 'Berjaya!', text: @json(session('success')), confirmButtonText: 'OK' });
+            @elseif(session('failed'))
+                Swal.fire({ icon: 'error', title: 'Tidak Berjaya!', html: @json($ralat), confirmButtonText: 'OK' });
+            @endif
         });
     </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
-    <script>
-        // Check if there is a flash message
-        @if(session('success'))
-            Swal.fire({
-                icon: 'success',
-                title: 'Berjaya!',
-                text: ' {!! session('success') !!}',
-                confirmButtonText: 'OK'
-            });
-        @endif
-
-        @if(session('failed'))
-            Swal.fire({
-                icon: 'error',
-                title: 'Tidak Berjaya!',
-                html: ' {!! session('failed') !!}',
-                confirmButtonText: 'OK'
-            });
-        @endif
-    </script>
-    <script>
-        function showAlert() 
-        {
-            Swal.fire({
-            icon: 'error',
-            title: 'Permohonan telah ditutup.',
-            text: ' {!! session('failed') !!}',
-            confirmButtonText: 'OK'
-            });
-        }
-    </script>
+    @endpush
 </x-default-layout>
-    

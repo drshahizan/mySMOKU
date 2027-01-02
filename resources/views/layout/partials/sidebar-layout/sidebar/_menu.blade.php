@@ -327,7 +327,7 @@
 				{{-- @if($isWithinRange && ($bk_tarikh_iklan->permohonan == 1)) --}}
 				@if($canOpenPermohonanMenu)
 					<div class="menu-item">
-						<a class="menu-link" href="{{ route('senarai.permohonanBaharu')}}">
+						<a class="menu-link {{ request()->routeIs('senarai.permohonanBaharu', 'penyelaras.permohonan.baharu') ? 'active' : '' }}" href="{{ route('senarai.permohonanBaharu')}}">
 							<span class="menu-icon">{!! getIcon('wallet', 'fs-2') !!}</span>
 							<span class="menu-title">Baharu</span>
 						</a>

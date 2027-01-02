@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Rules\DokumenUpload;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 use App\Exports\DokumenSPBB2;
 use App\Exports\DokumenSPBB2a;
@@ -80,17 +83,7 @@ class PenyelarasController extends Controller
 {
     public function index()
     {
-        $ipt = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->first();
-
-        if ($ipt && $ipt->id_induk != null && $ipt->id_induk == $ipt->id_institusi) {
-            // user di IPT induk → boleh tengok semua anak
-            $idInstitusiList = InfoIpt::where('id_induk', Auth::user()->id_institusi)
-                ->pluck('id_institusi')
-                ->toArray();
-        } else {
-            // user di IPT anak / tiada induk → tengok IPT sendiri sahaja
-            $idInstitusiList = [Auth::user()->id_institusi];
-        }
+        $idInstitusiList = $this->institusiPenyelarasBkoku();
 
         $smoku = Smoku::leftJoin('smoku_akademik as sa', function ($join) {
                 $join->on('sa.smoku_id', '=', 'smoku.id')
@@ -120,12 +113,18 @@ class PenyelarasController extends Controller
                 $q->where('p.status', '<', 2)->orWhereNull('p.status')->orWhereIn('p.status', [7, 9]);
             })
 
-            ->select('smoku.*', 'sa.*', 'p.status', 'p.id as permohonan_id', 'users.nama as penyelaras_nama', 'smoku.id as smoku_id')
+            ->select('smoku.id as smoku_id', 'smoku.nama', 'smoku.no_kp', 'smoku.no_daftar_oku',
+                'p.status', 'users.nama as penyelaras_nama')
             ->get();
 
+        $iklan = DB::table('bk_tarikh_iklan')->latest('created_at')
+            ->first(['permohonan', 'tarikh_mula', 'masa_mula', 'tarikh_tamat', 'masa_tamat']);
+        $permohonanDibuka = $iklan && $iklan->permohonan == 1 && now()->between(
+            Carbon::parse($iklan->tarikh_mula . ' ' . $iklan->masa_mula),
+            Carbon::parse($iklan->tarikh_tamat . ' ' . $iklan->masa_tamat)
+        );
 
-
-        return view('dashboard.penyelaras_bkoku.dashboard', compact('smoku'));
+        return view('dashboard.penyelaras_bkoku.dashboard', compact('smoku', 'permohonanDibuka'));
     }
 
     public function store(Request $request)
@@ -369,22 +368,14 @@ class PenyelarasController extends Controller
         $penajaArray = $penaja->toArray();
         $hubungan = Hubungan::all()->sortBy('kod_hubungan');
         $negeri = Negeri::orderby("kod_negeri","asc")->select('id','negeri','kod_negeri')->get();
-        $bandar = Bandar::orderby("id","asc")->select('id','bandar')->get();
+        $bandar = Bandar::orderby("id","asc")->get(['id', 'bandar', 'negeri_id'])->groupBy('negeri_id')->toBase();
         $agama = Agama::orderby("id","asc")->select('id','agama')->get();
-        $infoipt = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->first();
+        $institusi = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->firstOrFail();
+        $infoipt = $institusi->id_induk !== null && $institusi->id_induk == $institusi->id_institusi
+            ? InfoIpt::where('id_induk', $institusi->id_institusi)->get()
+            : collect([$institusi]);
 
-        if($infoipt ->id_induk != null && $infoipt ->id_induk == $infoipt ->id_institusi){
-            $infoipt = InfoIpt::where('id_induk', Auth::user()->id_institusi)->get();
-        }
-        else if($infoipt ->id_induk != null && $infoipt ->id_induk != $infoipt ->id_institusi){
-            $infoipt = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->get();
-        }
-        else{
-            $infoipt = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->get();
-        }
-        // dd($infoipt);
         $peringkat = PeringkatPengajian::all()->sortBy('kod_peringkat');
-        $kursus = Kursus::all()->sortBy('nama_kursus');
         $mod = Mod::all()->sortBy('kod_mod');
         $keturunan = Keturunan::all()->sortBy('id');
         $parlimen = Parlimen::orderby("id","asc")->get();
@@ -436,7 +427,7 @@ class PenyelarasController extends Controller
         ->first();
 
         if ($butiranPelajar) {
-            $fillAddressParts = function ($address, $negeriId, $bandarId, $poskod) use ($negeri) {
+            $fillAddressParts = function ($address, $negeriId, $bandarId, $poskod) use ($negeri, $bandar) {
                 $address = trim((string) $address);
 
                 if ($address === '') {
@@ -462,8 +453,7 @@ class PenyelarasController extends Controller
                 if (empty($bandarId) && !empty($negeriId)) {
                     $normalizedAddress = Str::upper($address);
 
-                    $matchedBandar = Bandar::where('negeri_id', $negeriId)
-                        ->get(['id', 'bandar'])
+                    $matchedBandar = $bandar->get($negeriId, collect())
                         ->sortByDesc(fn ($item) => strlen($item->bandar))
                         ->first(fn ($item) => Str::contains($normalizedAddress, Str::upper($item->bandar)));
 
@@ -502,12 +492,19 @@ class PenyelarasController extends Controller
             PermohonanSemula::semakIklan('permohonan');
         }
 
-        if ($permohonan && $permohonan->status >= '1' && !in_array((int) $permohonan->status, [7, 9], true)) {
-            $dokumen = Dokumen::all()->where('permohonan_id', $permohonan->id);
-            return view('permohonan.penyelaras_bkoku.permohonan_view', compact('butiranPelajar','hubungan','negeri','bandar','infoipt','peringkat','mod','biaya','penaja','penajaArray','dokumen','agama','parlimen','dun','keturunan','permohonan'));
-        } else {
-            return view('permohonan.penyelaras_bkoku.permohonan_baharu', compact('smoku','hubungan','infoipt','peringkat','mod','kursus','biaya','penaja','penajaArray','negeri','bandar','agama','parlimen','dun','keturunan'));
-        }
+        $baharu = !$permohonan || $permohonan->status < 1 || in_array((int) $permohonan->status, [7, 9], true);
+        $dikunci = !$baharu && !in_array((int) $permohonan->status, [1, 5], true);
+        $dokumen = $baharu ? collect() : Dokumen::where('permohonan_id', $permohonan->id)->get();
+        $saringan = !$baharu && (int) $permohonan->status === 5
+            ? DB::table('permohonan_saringan')->where('permohonan_id', $permohonan->id)
+                ->latest('id')->value('catatan_salinan_dokumen')
+            : null;
+
+        return view('permohonan.penyelaras_bkoku.permohonan', compact(
+            'baharu', 'dikunci', 'smoku', 'butiranPelajar', 'permohonan', 'dokumen', 'saringan',
+            'institusi', 'infoipt', 'hubungan', 'peringkat', 'mod', 'biaya', 'penaja', 'penajaArray',
+            'negeri', 'bandar', 'agama', 'parlimen', 'dun', 'keturunan'
+        ));
     }
 
     public function bandar($idnegeri)
@@ -717,94 +714,146 @@ class PenyelarasController extends Controller
         }
 
 
-        return redirect()->route('penyelaras.dashboard');
+        return $request->ajax() ? response()->noContent() : redirect()->route('penyelaras.dashboard');
+    }
+
+    private const DOKUMEN = [
+        'akaunBank' => 1, 'suratTawaran' => 2, 'invoisResit' => 3, 'akuanPendapatan' => 5,
+    ];
+
+    private function semakDokumen(Request $request): void
+    {
+        $fail = DokumenUpload::rules('nullable|file|max:2048|mimes:pdf,jpg,jpeg,png');
+        $rules = ['no_kp' => 'required|string', 'dokumen' => 'sometimes|array', 'dokumen.*' => $fail];
+        foreach (self::DOKUMEN as $nama => $jenis) {
+            $rules[$nama] = $fail;
+            $rules["nota_$nama"] = 'nullable|string';
+        }
+        $request->validate($rules);
+    }
+
+    public function simpanDokumenDeraf(Request $request)
+    {
+        $this->semakDokumen($request);
+        $pautan = $this->prosesDokumen($request, false);
+
+        return response()->json(['dokumen' => $pautan]);
+    }
+
+    private function semakAksesDokumen(int $pelajarId): void
+    {
+        $institusi = Akademik::where('smoku_id', $pelajarId)->where('status', 1)->latest('id')->value('id_institusi');
+        abort_unless($institusi && $this->institusiPenyelarasBkoku()->contains(
+            fn ($id) => (string) $id === (string) $institusi
+        ), 403);
+    }
+
+    public function muatTurunDeraf(int $permohonan, int $jenis)
+    {
+        $deraf = Permohonan::where('program', 'BKOKU')->findOrFail($permohonan);
+        $this->semakAksesDokumen($deraf->smoku_id);
+        abort_unless(PermohonanSemula::terkini($deraf->smoku_id)?->is($deraf), 404);
+        abort_unless((int) $deraf?->status === 1 && in_array($jenis, self::DOKUMEN, true), 404);
+        $dok = Dokumen::where('permohonan_id', $deraf->id)->where('id_dokumen', $jenis)->firstOrFail();
+        $path = "deraf-permohonan/{$deraf->id}/" . basename($dok->dokumen);
+        abort_unless(Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->download($path, array_search($jenis, self::DOKUMEN) . '.' . pathinfo($path, PATHINFO_EXTENSION));
+    }
+
+    private function prosesDokumen(Request $request, bool $hantar): array
+    {
+        $disk = Storage::disk('local');
+        $baru = [];
+        $lama = [];
+        $pautan = [];
+
+        try {
+            PermohonanSemula::simpanDeraf($request->no_kp, function (Smoku $pelajar) use (
+                $request, $hantar, $disk, &$baru, &$lama, &$pautan
+            ) {
+                $this->semakAksesDokumen($pelajar->id);
+                $ua = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->value('jenis_institusi') === 'UA';
+                $rekod = PermohonanSemula::terkini($pelajar->id);
+                if (!$rekod || $rekod->program !== 'BKOKU' || !in_array((int) $rekod->status, $hantar ? [1, 5] : [1], true)) {
+                    throw ValidationException::withMessages(['permohonan' => 'Draf tidak tersedia. Sila buka semula permohonan.']);
+                }
+
+                $folder = "deraf-permohonan/{$rekod->id}";
+                $deraf = (int) $rekod->status === 1;
+                $dokumen = Dokumen::where('permohonan_id', $rekod->id)->get()->keyBy('id_dokumen');
+                foreach (self::DOKUMEN as $nama => $jenis) {
+                    if ($ua && $jenis === 1) {
+                        continue;
+                    }
+                    $dok = $dokumen->get($jenis);
+                    $fail = $request->file($nama);
+                    $asal = $dok ? $folder . '/' . basename($dok->dokumen) : null;
+                    $tersimpan = $asal && $disk->exists($asal);
+                    $wajib = $deraf && !$rekod->data_migrate && in_array($jenis, [1, 2], true);
+                    if (!$fail && !$tersimpan) {
+                        if ($wajib || ($deraf && $dok)) {
+                            throw ValidationException::withMessages([$nama => "Sila muat naik semula dokumen $nama."]);
+                        }
+                        continue;
+                    }
+
+                    $dok ??= new Dokumen(['permohonan_id' => $rekod->id, 'id_dokumen' => $jenis]);
+                    if ($fail || $hantar) {
+                        $ext = strtolower($fail ? $fail->getClientOriginalExtension() : pathinfo($asal, PATHINFO_EXTENSION));
+                        $filename = Str::uuid() . '.' . $ext;
+                        if ($hantar) {
+                            $target = public_path('assets/dokumen/permohonan');
+                            $baru[] = $target . '/' . $filename;
+                            if ($fail) {
+                                $fail->move($target, $filename);
+                            } elseif (!copy($disk->path($asal), $target . '/' . $filename)) {
+                                throw new \RuntimeException('Gagal menyalin dokumen draf.');
+                            }
+                        } else {
+                            $baru[] = $disk->path("$folder/$filename");
+                            if (!$disk->putFileAs($folder, $fail, $filename)) {
+                                throw new \RuntimeException('Gagal menyimpan dokumen draf.');
+                            }
+                        }
+                        if ($tersimpan) {
+                            $lama[] = $asal;
+                        }
+                        $dok->dokumen = $filename;
+                    }
+                    if ($request->has("nota_$nama")) {
+                        $dok->catatan = $request->input("nota_$nama");
+                    }
+                    if ($jenis === 5) {
+                        $dok->jenis_dokumen = 'akuan_pendapatan';
+                    }
+                    $dok->save();
+                    if (!$hantar) {
+                        $pautan[$nama] = route('penyelaras.dokumen.muat', [$rekod->id, $jenis]);
+                    }
+                }
+
+                if ($hantar) {
+                    PermohonanSemula::hantarPermohonan($pelajar->id, $request->perakuan);
+                }
+            });
+        } catch (\Throwable $e) {
+            // Perubahan fail tidak dipulihkan oleh transaksi pangkalan data.
+            File::delete($baru);
+            throw $e;
+        }
+
+        if ($lama) {
+            $disk->delete($lama);
+        }
+        return $pautan;
     }
 
     public function hantar(Request $request)
-    {   
-        Validator::make($request->all(), [
-            'akaunBank' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
-            'suratTawaran' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
-            'invoisResit' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
-            'akuanPendapatan' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
-            'dokumen' => ['sometimes', 'array'],
-            'dokumen.*' => DokumenUpload::rules('nullable|file|mimes:pdf,jpg,jpeg,png'),
-        ])->validate();
-
-        $smoku_id = Smoku::where('no_kp',$request->no_kp)->first();
-        $permohonan_id = PermohonanSemula::hantarPermohonan($smoku_id->id, $request->perakuan);
-
-        // Generate a running number (you can use your logic here)
-        $runningNumber = rand(1000, 9999);
-
-        // Create an array to store the document types and their respective IDs
-        $documentTypes = [
-            'akaunBank' => 1,
-            'suratTawaran' => 2,
-            'invoisResit' => 3,
-            'akuanPendapatan' => 5,
-        ];
-
-        foreach ($documentTypes as $inputName => $idDokumen) 
-        {
-            $file = $request->file($inputName);
-
-            if ($file) {
-                $extension = strtolower($file->getClientOriginalExtension());
-                $newFilename = Str::uuid()->toString() . '.' . $extension;
-                $file->move('assets/dokumen/permohonan', $newFilename);
-
-                // Check if the document already exists
-                $existingDocument = Dokumen::where('permohonan_id', $permohonan_id->id)
-                    ->where('id_dokumen', $idDokumen)
-                    ->first();
-
-                if ($existingDocument) {
-                    // Update the existing document
-                    $existingDocument->dokumen = $newFilename;
-                    $existingDocument->catatan = $request->input("nota_$inputName");
-                    $existingDocument->jenis_dokumen = $inputName === 'akuanPendapatan' ? 'akuan_pendapatan' : $existingDocument->jenis_dokumen;
-                    $existingDocument->save();
-                } else {
-                    // Create a new instance of dokumen and set its properties
-                    $data = new Dokumen();
-                    $data->permohonan_id = $permohonan_id->id;
-                    $data->id_dokumen = $idDokumen;
-                    $data->jenis_dokumen = $inputName === 'akuanPendapatan' ? 'akuan_pendapatan' : null;
-                    $data->dokumen = $newFilename;
-                    $data->catatan = $request->input("nota_$inputName");
-
-                    // Save the new instance to the database
-                    $data->save();
-                }
-            }
-        }
-
-
-        //TAMBAHAN FILE - disembunyikan buat sementara
-        $dokumen = null;
-        $catatan = null;
-
-        // Check if $dokumen is a valid array and $catatan is an array
-        if (is_array($dokumen) && is_array($catatan)) {
-            foreach ($dokumen as $key => $img) {
-                $extension = strtolower($img->getClientOriginalExtension());
-                $profileImage = Str::uuid()->toString() . '.' . $extension;
-                $img->move('assets/dokumen/permohonan/', $profileImage);
-                
-                $tambahan = new dokumen();
-                $tambahan->permohonan_id = $permohonan_id->id;
-                $tambahan->id_dokumen = 4;
-                $tambahan->dokumen = $profileImage;
-                
-                // Check if the corresponding catatan exists, otherwise, set it to null
-                $tambahan->catatan = isset($catatan[$key]) ? $catatan[$key] : null;
-                
-                $tambahan->save();
-            }
-        } else {
-            // Handle cases where $dokumen or $catatan are not valid arrays
-        }
+    {
+        $this->semakDokumen($request);
+        $this->prosesDokumen($request, true);
+        $smoku_id = Smoku::where('no_kp', $request->no_kp)->firstOrFail();
 
         //emel kepada sekretariat - comment asal
         // $user_sekretariat = User::where('tahap',3)->first();
@@ -877,21 +926,47 @@ class PenyelarasController extends Controller
         return redirect()->route('penyelaras.dashboard')->with('success', 'Permohonan pelajar telah dihantar.');
     }
 
+
+    private function institusiPenyelarasBkoku()
+    {
+        $id = Auth::user()->id_institusi;
+        $induk = InfoIpt::where('id_institusi', $id)->value('id_induk');
+
+        return $induk !== null && $induk == $id
+            ? InfoIpt::where('id_induk', $id)->pluck('id_institusi')
+            : collect([$id]);
+    }
+
+    private function idTuntutanTerakhir()
+    {
+        return DB::table('tuntutan')->selectRaw('permohonan_id, MAX(id) as id')->groupBy('permohonan_id');
+    }
+
+    private function dataBorangTuntutanBkoku($pelajarIds, $tuntutanIds)
+    {
+        $kadar = DB::table('bk_jumlah_tuntutan')->where('program', 'BKOKU')->where('jenis', 'Wang Saku');
+        $catatan = DB::table('tuntutan_saringan')->whereIn('tuntutan_id', $tuntutanIds)
+            ->where('status', 5)->orderByDesc('id')->get(['tuntutan_id', 'catatan'])
+            ->unique('tuntutan_id')->pluck('catatan', 'tuntutan_id');
+        $akademikAktif = DB::table('smoku_akademik')->whereIn('smoku_id', $pelajarIds)
+            ->where('status', 1)->orderBy('id')
+            ->get(['smoku_id', 'sumber_biaya', 'bil_bulan_per_sem', 'tempoh_pengajian', 'tarikh_mula', 'tarikh_tamat'])
+            ->unique('smoku_id')->keyBy('smoku_id');
+
+        return [
+            'statusList' => DB::table('bk_status')->pluck('status', 'kod_status'),
+            'catatanTuntutan' => $catatan,
+            'akademikAktif' => $akademikAktif,
+            'kadarB' => (clone $kadar)->where('semester', 'B')->first(['jumlah']),
+            'kadarBiasa' => $kadar->first(['jumlah']),
+        ];
+    }
+
     public function senaraiPermohonanBaharu()
     {
-        $ipt = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->first();
+        $idInstitusiList = $this->institusiPenyelarasBkoku();
 
-        if ($ipt && $ipt->id_induk != null && $ipt->id_induk == $ipt->id_institusi) {
-            // user di IPT induk → boleh tengok semua anak
-            $idInstitusiList = InfoIpt::where('id_induk', Auth::user()->id_institusi)
-                ->pluck('id_institusi')
-                ->toArray();
-        } else {
-            // user di IPT anak / tiada induk → tengok IPT sendiri sahaja
-            $idInstitusiList = [Auth::user()->id_institusi];
-        }
-
-        $smoku = Smoku::leftJoin('permohonan', 'permohonan.smoku_id', '=', 'smoku.id')
+        $smoku = Smoku::join('permohonan', 'permohonan.smoku_id', '=', 'smoku.id')
             ->join('smoku_akademik as sa', function ($join) {
                 $join->on('sa.smoku_id', '=', 'smoku.id')
                     ->where('sa.status', 1)
@@ -900,33 +975,23 @@ class PenyelarasController extends Controller
                         = sa.peringkat_pengajian
                     ");
             })
-            ->leftJoin('bk_info_institusi', 'bk_info_institusi.id_institusi', '=', 'sa.id_institusi')
+            ->leftJoin('bk_info_institusi as inst', 'inst.id_institusi', '=', 'sa.id_institusi')
+            ->leftJoin('bk_peringkat_pengajian as pp', 'pp.kod_peringkat', '=', 'sa.peringkat_pengajian')
             ->where('permohonan.status', '2')
             ->whereIn('sa.id_institusi', $idInstitusiList)
             ->orderBy('permohonan.tarikh_hantar', 'DESC')
-            ->get(['smoku.*', 'permohonan.*', 'sa.*', 'bk_info_institusi.nama_institusi']);
+            ->get(['smoku.nama', 'sa.smoku_id', 'permohonan.no_rujukan_permohonan', 'permohonan.tarikh_hantar', 'sa.nama_kursus',
+                'inst.nama_institusi', 'pp.peringkat']);
 
         return view('permohonan.penyelaras_bkoku.senarai_baharu', compact('smoku'));
     }
 
     public function senaraiTuntutanBaharu()
     {
-        $infoipt = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->first();
+        $idInstitusiList = $this->institusiPenyelarasBkoku();
 
-        if ($infoipt && $infoipt->id_induk != null && $infoipt ->id_induk == $infoipt ->id_institusi) {
-            $infoiptCollection = InfoIpt::where('id_induk', Auth::user()->id_institusi)->get();
-        }
-        // else if ($infoipt && $infoipt->id_induk != null && $infoipt ->id_induk != $infoipt ->id_institusi) {
-        //     $infoiptCollection = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->get();
-        // } 
-        else {
-            $infoiptCollection = collect([$infoipt]); // Wrap single object in a collection for consistency
-        }
-
-        
-        // Extract all `id_institusi` values (handles both single and multiple records)
-        $idInstitusiList = $infoiptCollection->pluck('id_institusi');
-        
+        $institusi = DB::table('bk_info_institusi')->whereIn('id_institusi', $idInstitusiList)
+            ->pluck('nama_institusi', 'id_institusi');
         $layak = Smoku::join('permohonan', 'permohonan.smoku_id', '=', 'smoku.id')
 
                 // akademik: hanya status=1 + match peringkat dari no_rujukan_permohonan
@@ -939,43 +1004,52 @@ class PenyelarasController extends Controller
                         ");
                 })
 
-                ->join('bk_info_institusi', 'bk_info_institusi.id_institusi', '=', 'sa.id_institusi')
-
-                ->leftJoin('tuntutan', function ($join) {
-                    $join->on('tuntutan.permohonan_id', '=', 'permohonan.id')
-                        ->whereRaw('tuntutan.id = (
-                            SELECT MAX(t.id)
-                            FROM tuntutan t
-                            WHERE t.permohonan_id = permohonan.id
-                        )')
-                        ->whereNull('tuntutan.data_migrate');
-                })
                 ->leftJoin('bk_peringkat_pengajian as bpp', 'bpp.kod_peringkat', '=', 'sa.peringkat_pengajian')
 
-                ->whereIn('sa.id_institusi', $idInstitusiList)
+                ->whereIn('sa.id_institusi', $institusi->keys())
+                ->where('permohonan.program', 'BKOKU')
                 ->whereIn('permohonan.status', [6, 8])
-            ->whereDate('sa.tarikh_mula', '<=', today())
-            ->whereDate('sa.tarikh_tamat', '>=', today())
+                ->whereDate('sa.tarikh_mula', '<=', today())
+                ->whereDate('sa.tarikh_tamat', '>=', today())
                 ->orderBy('permohonan.tarikh_hantar', 'DESC')
 
                 ->select(
-                    'smoku.*',
+                    'smoku.nama', 'smoku.no_kp',
                     'permohonan.program',
                     'permohonan.id as permohonan_id',
                     'permohonan.no_rujukan_permohonan',
                     'permohonan.tarikh_hantar',
-                    'tuntutan.status as tuntutan_status',
-                    'sa.*',
-                    'bk_info_institusi.nama_institusi',
+                    'sa.id_institusi',
+                    'sa.id', 'sa.smoku_id', 'sa.peringkat_pengajian', 'sa.nama_kursus', 'sa.tarikh_mula', 'sa.tarikh_tamat',
                     'bpp.peringkat as akademik_peringkat'
                 )
                 ->distinct()
                 ->get();
 
+        $ids = $layak->pluck('permohonan_id')->unique();
+        // A migrated latest record leaves the list status blank.
+        $statusTerkini = DB::table('tuntutan')
+            ->joinSub($this->idTuntutanTerakhir()->whereIn('permohonan_id', $ids), 'akhir', 'akhir.id', '=', 'tuntutan.id')
+            ->whereNull('tuntutan.data_migrate')->pluck('tuntutan.status', 'tuntutan.permohonan_id');
+        foreach ($layak as $row) {
+            $row->nama_institusi = $institusi->get($row->id_institusi);
+            $row->tuntutan_status = $statusTerkini->get($row->permohonan_id);
+        }
 
-        // dd($layak);
+        // The form uses the latest non-migrated claim, even if the latest row was migrated.
+        $terkini = DB::table('tuntutan')->whereIn('permohonan_id', $ids)
+            ->whereNull('data_migrate')->groupBy('permohonan_id', 'smoku_id')->selectRaw('MAX(id) as latest_id');
+        $tuntutanTerkini = DB::table('tuntutan')->joinSub($terkini, 'akhir', 'akhir.latest_id', '=', 'tuntutan.id')
+            ->get(['id', 'permohonan_id', 'smoku_id', 'status', 'tarikh_hantar', 'sesi', 'semester'])
+            ->keyBy(fn ($row) => $row->permohonan_id . ':' . $row->smoku_id);
+        $peperiksaan = DB::table('permohonan_peperiksaan')->whereIn('permohonan_id', $ids)
+            ->orderBy('id')->get(['permohonan_id', 'sesi', 'semester', 'pengesahan_rendah'])
+            ->groupBy('permohonan_id');
+        $bk_tarikh_iklan = DB::table('bk_tarikh_iklan')->latest('created_at')->first();
+        $data = $this->dataBorangTuntutanBkoku($layak->pluck('smoku_id')->unique(), $tuntutanTerkini->pluck('id'));
 
-        return view('tuntutan.penyelaras_bkoku.tuntutan_baharu', compact('layak'));
+        return view('tuntutan.penyelaras_bkoku.tuntutan_baharu',
+            compact('layak', 'tuntutanTerkini', 'peperiksaan', 'bk_tarikh_iklan') + $data);
     }
 
     public function kemaskiniKeputusan($id)
@@ -1591,20 +1665,7 @@ class PenyelarasController extends Controller
 
     public function sejarahTuntutan()
     {
-        $infoipt = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->first();
-
-        if ($infoipt && $infoipt->id_induk != null && $infoipt ->id_induk == $infoipt ->id_institusi) {
-            $infoiptCollection = InfoIpt::where('id_induk', Auth::user()->id_institusi)->get();
-        }
-        // else if ($infoipt && $infoipt->id_induk != null && $infoipt ->id_induk != $infoipt ->id_institusi) {
-        //     $infoiptCollection = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->get();
-        // } 
-        else {
-            $infoiptCollection = collect([$infoipt]); // Wrap single object in a collection for consistency
-        }
-        
-        // Extract all `id_institusi` values (handles both single and multiple records)
-        $idInstitusiList = $infoiptCollection->pluck('id_institusi');
+        $idInstitusiList = $this->institusiPenyelarasBkoku();
 
         $tuntutan = Tuntutan::join('permohonan', 'permohonan.id', '=', 'tuntutan.permohonan_id')
             ->join('smoku_akademik as sa', function ($join) {
@@ -1616,22 +1677,25 @@ class PenyelarasController extends Controller
             })
             ->leftJoin('bk_info_institusi', 'bk_info_institusi.id_institusi', '=', 'sa.id_institusi')
             ->leftJoin('bk_peringkat_pengajian as bpp', 'bpp.kod_peringkat', '=', 'sa.peringkat_pengajian')
+            ->leftJoin('smoku as pemohon', 'pemohon.id', '=', 'permohonan.smoku_id')
+            ->where('permohonan.program', 'BKOKU')
             ->whereIn('sa.id_institusi', $idInstitusiList)
-            ->whereRaw('tuntutan.id = (
-                SELECT MAX(t.id)
-                FROM tuntutan t
-                WHERE t.permohonan_id = permohonan.id
-            )')
+            ->joinSub($this->idTuntutanTerakhir(), 'akhir', 'akhir.id', '=', 'tuntutan.id')
             ->select(
-                'tuntutan.*',
-                'bk_info_institusi.nama_institusi as akademik_nama_institusi',
+                'tuntutan.id', 'tuntutan.smoku_id', 'tuntutan.permohonan_id', 'tuntutan.status',
+                'tuntutan.no_rujukan_tuntutan', 'tuntutan.created_at', 'tuntutan.sesi', 'tuntutan.semester',
+                'pemohon.nama as nama_pemohon', 'bk_info_institusi.nama_institusi as akademik_nama_institusi',
                 'bpp.peringkat as akademik_peringkat',
                 'sa.nama_kursus as akademik_nama_kursus'
             )
             ->orderBy('tuntutan.id', 'DESC')
             ->get();
 
-        return view('tuntutan.penyelaras_bkoku.sejarah_tuntutan',compact('tuntutan'));
+        $pelajarIds = $tuntutan->whereIn('status', [1, 5])->pluck('smoku_id')->unique();
+        $pelajarModal = DB::table('smoku')->whereIn('id', $pelajarIds)->get(['id', 'nama', 'no_kp'])->keyBy('id');
+        $data = $this->dataBorangTuntutanBkoku($pelajarIds, $tuntutan->where('status', 5)->pluck('id'));
+
+        return view('tuntutan.penyelaras_bkoku.sejarah_tuntutan', compact('tuntutan', 'pelajarModal') + $data);
     }
 
     public function rekodTuntutan($id)
@@ -1725,47 +1789,44 @@ class PenyelarasController extends Controller
 
     public function sejarahPermohonan()
     {
-        $infoipt = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->first();
+        $idInstitusiList = $this->institusiPenyelarasBkoku();
 
-        if ($infoipt && $infoipt->id_induk != null && $infoipt ->id_induk == $infoipt ->id_institusi) {
-            $infoiptCollection = InfoIpt::where('id_induk', Auth::user()->id_institusi)->get();
-        }
-        // else if ($infoipt && $infoipt->id_induk != null && $infoipt ->id_induk != $infoipt ->id_institusi) {
-        //     $infoiptCollection = InfoIpt::where('id_institusi', Auth::user()->id_institusi)->get();
-        // } 
-        else {
-            $infoiptCollection = collect([$infoipt]); // Wrap single object in a collection for consistency
-        }
-        
-        // Extract all `id_institusi` values (handles both single and multiple records)
-        $idInstitusiList = $infoiptCollection->pluck('id_institusi');
-        
-        $permohonan = Permohonan::leftJoin('smoku_akademik as sa', function ($join) {
-            $join->on('sa.id', '=', DB::raw("(
-                SELECT sa2.id
-                FROM smoku_akademik sa2
-                WHERE sa2.smoku_id = permohonan.smoku_id
-                AND sa2.peringkat_pengajian =
-                    CAST(NULLIF(SUBSTRING_INDEX(SUBSTRING_INDEX(permohonan.no_rujukan_permohonan,'/',2),'/',-1), '') AS UNSIGNED)
-                ORDER BY sa2.id DESC
-                LIMIT 1
-            )"));
+        $akademikTerakhir = DB::table('smoku_akademik')
+            ->selectRaw('smoku_id, peringkat_pengajian + 0 as peringkat, MAX(id) as id')
+            ->groupBy('smoku_id')->groupByRaw('peringkat_pengajian + 0');
+
+        $permohonan = Permohonan::joinSub($akademikTerakhir, 'akhir', function ($join) {
+            $join->on('akhir.smoku_id', '=', 'permohonan.smoku_id')
+                ->whereRaw("akhir.peringkat = CAST(NULLIF(SUBSTRING_INDEX(SUBSTRING_INDEX(permohonan.no_rujukan_permohonan,'/',2),'/',-1), '') AS UNSIGNED)");
         })
+        ->join('smoku_akademik as sa', 'sa.id', '=', 'akhir.id')
         ->leftJoin('bk_info_institusi', 'bk_info_institusi.id_institusi', '=', 'sa.id_institusi')
         ->leftJoin('bk_peringkat_pengajian as bpp', 'bpp.kod_peringkat', '=', 'sa.peringkat_pengajian')
+        ->leftJoin('smoku as pemohon', 'pemohon.id', '=', 'permohonan.smoku_id')
+        ->where('permohonan.program', 'BKOKU')
         ->whereIn('sa.id_institusi', $idInstitusiList)
         ->select(
-            'permohonan.*',
+            'permohonan.id', 'permohonan.smoku_id', 'permohonan.status', 'permohonan.program',
+            'permohonan.no_rujukan_permohonan', 'permohonan.tarikh_hantar',
             'sa.peringkat_pengajian',
             'sa.id_institusi',
-            'bk_info_institusi.nama_institusi as akademik_nama_institusi',
+            'pemohon.nama as nama_pemohon', 'bk_info_institusi.nama_institusi as akademik_nama_institusi',
             'bpp.peringkat as akademik_peringkat',
             'sa.nama_kursus as akademik_nama_kursus'
         )
         ->orderBy('permohonan.tarikh_hantar', 'DESC')
         ->get();
 
-        return view('permohonan.penyelaras_bkoku.sejarah_permohonan',compact('permohonan'));
+        $statusList = DB::table('bk_status')->pluck('status', 'kod_status');
+        $permohonan_latest = DB::table('permohonan')->latest('id')->first(['status']);
+        $catatanPermohonan = DB::table('permohonan_saringan')
+        ->whereIn('permohonan_id', $permohonan->where('status', 5)->pluck('id'))
+            ->orderByDesc('id')
+            ->get(['permohonan_id', 'catatan_profil_diri', 'catatan_akademik', 'catatan_salinan_dokumen'])
+            ->unique('permohonan_id')->keyBy('permohonan_id');
+
+        return view('permohonan.penyelaras_bkoku.sejarah_permohonan',
+            compact('permohonan', 'statusList', 'permohonan_latest', 'catatanPermohonan'));
     }
 
     public function deletePermohonan($id)

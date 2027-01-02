@@ -2,28 +2,7 @@
 <head>
 	<!-- MAIN CSS -->
     <link rel="stylesheet" href="/assets/css/saringan.css">
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap4.min.js"></script>
-	<style>
-		.status-pill {
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			min-width: 112px;
-			padding: 8px 18px;
-			border-radius: 8px;
-			font-weight: 700;
-			line-height: 1;
-			color: #fff;
-		}
-		.status-baharu {
-			background-color: #1d72e8;
-		}
-	</style>
+    @include('permohonan.penyelaras_bkoku._paparan')
 </head>	 
 <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
 	<!--begin::Title-->
@@ -50,20 +29,22 @@
 <br>
 <div class="row clearfix">
 	<div class="col-lg-12">
-		<div class="card">
+		<div class="card bkoku-list">
 			<div class="header">
-				<h2>Senarai Permohonan<br><small>Klik ID Permohonan untuk melihat rekod permohonan bagi pelajar tersebut.</small></h2>
+				<h2><i class="fas fa-clipboard-list" aria-hidden="true"></i>Senarai Permohonan Baharu<small>Klik ID permohonan untuk melihat rekod pelajar.</small></h2>
 			</div>
 			<div class="body">
 				<div class="table-responsive">
 					<table id="sortTable2" class="table table-striped table-hover dataTable js-exportable">
 						<thead>
 							<tr>
-								<th style="width: 17%"><b>ID Permohonan</b></th>                                        
-								<th style="width: 33%"><b>Nama</b></th>
-								<th style="width: 33%"><b>Nama Kursus</b></th>
-								<th style="width: 15%" class="text-center"><b>Tarikh Permohonan</b></th>
-								<th style="width: 15%" class="text-center"><b>Status Permohonan</b></th>
+								<th style="width: 12%">ID Permohonan</th>
+								<th style="width: 20%">Nama</th>
+								<th style="width: 19%">Nama Institusi</th>
+								<th style="width: 10%">Peringkat Pengajian</th>
+								<th style="width: 19%">Nama Kursus</th>
+								<th style="width: 10%" class="text-center">Tarikh Permohonan</th>
+								<th style="width: 10%" class="text-center">Status Permohonan</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -87,6 +68,8 @@
 							<tr>
 								<td><a href="{{ route('penyelaras.permohonan.baharu', $smoku->smoku_id ?? $smoku->id) }}">{{ $smoku->no_rujukan_permohonan}}</a></td>
 								<td>{{ $pemohon}}</td>
+								<td>{{ $smoku->nama_institusi ?? '-' }}</td>
+								<td>{{ $smoku->peringkat ?? '-' }}</td>
 								<td>{{ $smoku->nama_kursus}}</td>
 								<td class="text-center">{{ $formattedDate}}</td>
 								<td class="text-center"><span class="status-pill status-baharu">Baharu</span></td>
@@ -100,14 +83,4 @@
 		</div>
 	</div>
 </div>
-<script>
-	$('#sortTable2').DataTable({
-            ordering: true, // Enable manual sorting
-            order: [], // Disable initial sorting
-			language: {
-				url: "/assets/lang/Malay.json"
-			}
-        }
-		);
-</script>		                             
-</x-default-layout> 
+</x-default-layout>

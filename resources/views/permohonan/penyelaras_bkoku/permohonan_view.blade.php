@@ -1,241 +1,11 @@
-<x-default-layout> 
-<head>
-	<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<div class="current" data-kt-stepper-element="content">
 
-	<style>
-		/* Some custom styles to beautify this example */
-		.bs-example{
-			margin: 60px 0;
-		}
-		button{
-			margin-right: 30px;
-		}
-		i{
-			font-size: 22px;
-		}
-	</style>
-</head>	
-
-<!--begin::Page title-->
-<div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
-	<!--begin::Title-->
-	<h1 class="page-heading d-flex text-dark fw-bold fs-3 flex-column justify-content-center my-0">Permohonan</h1>
-	<!--end::Title-->
-	<!--begin::Breadcrumb-->
-	<ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-0 pt-1">
-		<!--begin::Item-->
-		<li class="breadcrumb-item text-dark">
-			<span class="text-dark text-hover-primary" style="color:darkblue">Permohonan</span>
-		</li>
-		<!--end::Item-->
-		<!--begin::Item-->
-		<li class="breadcrumb-item">
-			<span class="bullet bg-gray-400 w-5px h-2px"></span>
-		</li>
-		<!--end::Item-->
-		<!--begin::Item-->
-		<li class="breadcrumb-item text-dark" style="color:darkblue">Borang Permohonan Baru</li>
-		<!--end::Item-->
-	</ul>
-	<!--end::Breadcrumb-->
-</div>
-<!--end::Page title-->
-<br>
-@if ($errors->any())
-	<div class="alert alert-danger" role="alert">
-		<ul class="mb-0">
-			@foreach ($errors->all() as $error)
-				<li>{{ $error }}</li>
-			@endforeach
-		</ul>
-	</div>
-@endif
-<div class="stepper stepper-pills stepper-column d-flex flex-column flex-xl-row flex-row-fluid gap-10" id="kt_create_account_stepper">
-	<!--begin::Aside-->
-	<div class="card d-flex justify-content-center justify-content-xl-start flex-row-auto w-100 w-xl-300px w-xxl-400px">
-		<!--begin::Wrapper-->
-		<div class="card-body px-6 px-lg-10 px-xxl-15 py-20">
-			<!--begin::Nav-->
-            <div class="stepper-nav flex-center flex-wrap mb-10">
-				<!--begin::Step 1-->
-                <div class="stepper-item mx-8 my-4 current" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-					<!--begin::Wrapper-->
-					<div class="stepper-wrapper">
-						<!--begin::Icon-->
-						<div class="stepper-icon w-40px h-40px">
-							<i class="ki-duotone ki-check fs-2 stepper-check"></i>
-							<span class="stepper-number">1</span>
-						</div>
-						<!--end::Icon-->
-						<!--begin::Label-->
-						<div class="stepper-label">
-							<h3 class="stepper-title">Maklumat Peribadi</h3>
-							<div class="stepper-desc fw-semibold">Profil Peribadi Diri</div>
-						</div>
-						<!--end::Label-->
-					</div>
-					<!--end::Wrapper-->
-					<!--begin::Line-->
-					<div class="stepper-line h-40px"></div>
-					<!--end::Line-->
-				</div>
-				<!--end::Step 1-->
-				<!--begin::Step 2-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-					<!--begin::Wrapper-->
-					<div class="stepper-wrapper">
-						<!--begin::Icon-->
-						<div class="stepper-icon w-40px h-40px">
-							<i class="ki-duotone ki-check fs-2 stepper-check"></i>
-							<span class="stepper-number">2</span>
-						</div>
-						<!--end::Icon-->
-						<!--begin::Label-->
-						<div class="stepper-label">
-							<h3 class="stepper-title">Maklumat Ibu Bapa / Penjaga</h3>
-							<div class="stepper-desc fw-semibold">Profil Ibu Bapa / Penjaga</div>
-						</div>
-						<!--end::Label-->
-					</div>
-					<!--end::Wrapper-->
-					<!--begin::Line-->
-					<div class="stepper-line h-40px"></div>
-					<!--end::Line-->
-				</div>
-				<!--end::Step 2-->
-				<!--begin::Step 3-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-					<!--begin::Wrapper-->
-					<div class="stepper-wrapper">
-						<!--begin::Icon-->
-						<div class="stepper-icon w-40px h-40px">
-							<i class="ki-duotone ki-check fs-2 stepper-check"></i>
-							<span class="stepper-number">3</span>
-						</div>
-						<!--end::Icon-->
-						<!--begin::Label-->
-						<div class="stepper-label">
-							<h3 class="stepper-title">Maklumat Akademik</h3>
-							<div class="stepper-desc fw-semibold">Profil Akademik</div>
-						</div>
-						<!--end::Label-->
-					</div>
-					<!--end::Wrapper-->
-					<!--begin::Line-->
-					<div class="stepper-line h-40px"></div>
-					<!--end::Line-->
-				</div>
-				<!--end::Step 3-->
-				<!--begin::Step 4-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-					<!--begin::Wrapper-->
-					<div class="stepper-wrapper">
-						<!--begin::Icon-->
-						<div class="stepper-icon w-40px h-40px">
-							<i class="ki-duotone ki-check fs-2 stepper-check"></i>
-							<span class="stepper-number">4</span>
-						</div>
-						<!--end::Icon-->
-						<!--begin::Label-->
-						<div class="stepper-label">
-							<h3 class="stepper-title">Maklumat Bayaran</h3>
-							<div class="stepper-desc fw-semibold">Bayaran</div>
-						</div>
-						<!--end::Label-->
-						
-					</div>
-					<!--end::Wrapper-->
-					<div class="stepper-line h-40px"></div>
-				</div>
-				<!--end::Step 4-->
-				<!--begin::Step 5-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-					<!--begin::Wrapper-->
-					<div class="stepper-wrapper">
-						<!--begin::Icon-->
-						<div class="stepper-icon w-40px h-40px">
-							<i class="ki-duotone ki-check fs-2 stepper-check"></i>
-							<span class="stepper-number">5</span>
-						</div>
-						<!--end::Icon-->
-						<!--begin::Label-->
-						<div class="stepper-label">
-							<h3 class="stepper-title">Dokumen</h3>
-							<div class="stepper-desc fw-semibold">Salinan Dokumen</div>
-						</div>
-						<!--end::Label-->
-						
-					</div>
-					<!--end::Wrapper-->
-					<div class="stepper-line h-40px"></div>
-				</div>
-				<!--end::Step 5-->
-				<!--begin::Step 6-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-					<!--begin::Wrapper-->
-					<div class="stepper-wrapper">
-						<!--begin::Icon-->
-						<div class="stepper-icon w-40px h-40px">
-							<i class="ki-duotone ki-check fs-2 stepper-check"></i>
-							<span class="stepper-number">6</span>
-						</div>
-						<!--end::Icon-->
-						<!--begin::Label-->
-						<div class="stepper-label">
-							<h3 class="stepper-title">Perakuan</h3>
-							<div class="stepper-desc fw-semibold">Pengesahan Semua Maklumat</div>
-						</div>
-						<!--end::Label-->
-					</div>
-					<!--end::Wrapper-->
-					<!--begin::Line-->
-					<div class="stepper-line h-40px"></div>
-					<!--end::Line-->
-				</div>
-				<!--end::Step 6-->
-				<!--begin::Step 7-->
-                <div class="stepper-item mx-8 my-4" data-kt-stepper-element="nav" data-kt-stepper-action="step">
-					<!--begin::Wrapper-->
-					<div class="stepper-wrapper">
-						<!--begin::Icon-->
-						<div class="stepper-icon w-40px h-40px">
-							<i class="ki-duotone ki-check fs-2 stepper-check"></i>
-							<span class="stepper-number">7</span>
-						</div>
-						<!--end::Icon-->
-						<!--begin::Label-->
-						<div class="stepper-label">
-							<h3 class="stepper-title">Hantar</h3>
-							<div class="stepper-desc fw-semibold">Selesai</div>
-						</div>
-						<!--end::Label-->
-					</div>
-					<!--end::Wrapper-->
-					<!--begin::Line-->
-					<!--end::Line-->
-				</div>
-				<!--end::Step 7-->
-			</div>
-			<!--end::Nav-->
-		</div>
-		<!--end::Wrapper-->
-	</div>
-	<!--end::Aside-->
-		<!--begin::Content-->
-		<div class="card d-flex flex-row-fluid flex-center">
-			<!--begin::Form-->
-			<form id="kt_create_account_form" action="{{ route('hantar') }}" method="post" class="card-body py-20 w-100 mw-xl-700px px-9" enctype="multipart/form-data">
-				
-				{{-- @foreach ($butiranPelajar as $butiranPelajar) --}}
-				<!--begin::Step 1-->
-				<div class="current" data-kt-stepper-element="content">
-				@csrf
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Maklumat Peribadi</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-user" aria-hidden="true"></i>Maklumat Peribadi</h2>
 							<!--end::Title-->
 							<!--begin::Notice-->
 							<div class="text-muted fw-semibold fs-6">Profil Diri</div>
@@ -281,9 +51,41 @@
 										<input type="date" data-date-autoclose="true" class="form-control form-control-solid" placeholder="" id="tkh_lahir" name="tkh_lahir" value="{{$butiranPelajar->tarikh_lahir}}" readonly/>
 										<!--end::Input-->
 									</div>
-								</div>	
+								</div>
 							</div>
 							<div class="col-md-3 fv-row">
+								<!--begin::Label-->
+								<label class=" fs-6 fw-semibold form-label mb-2">Jantina</label>
+								<!--end::Label-->
+								<!--begin::Input wrapper-->
+								<div class="col-12">
+									<!--begin::Input-->
+									<select id="jantina" name="jantina" class="form-select form-select-lg form-select-solid" data-control="select2" data-placeholder="Pilih" data-hide-search="true">
+										<option value="{{ $butiranPelajar->kod_jantina }}">{{ $butiranPelajar->jantina }}</option>
+									</select>
+									<!--end::Input-->
+								</div>
+								<!--end::Input wrapper-->
+							</div>
+							<div class="col-md-2 fv-row">
+								<label class=" fs-6 fw-semibold form-label mb-2">Umur</label>
+								<!--end::Label-->
+								<div class="row fv-row">
+									<!--begin::Input wrapper-->
+									<div class="col-12">
+										<!--begin::Input-->
+										<input type="text" class="form-control form-control-solid" id="umur" name="umur" placeholder="" value="{{$butiranPelajar->umur}}" readonly/>
+										<!--end::Input-->
+									</div>
+									<!--end::Input wrapper-->
+								</div>
+							</div>
+							<!--end::Col-->
+						</div>
+						<!--end::Input group-->
+						<!--begin::Input group-->
+						<div class="row mb-10">
+							<div class="col-md-4 fv-row">
 								<!--begin::Label-->
 								<label class=" fs-6 fw-semibold form-label mb-2">Negeri Lahir</label>
 								<!--end::Label-->
@@ -299,39 +101,7 @@
 										</select>
 										<!--end::Input-->
 									</div>
-								</div>	
-							</div>
-							<div class="col-md-2 fv-row">
-								<label class=" fs-6 fw-semibold form-label mb-2">Umur</label>
-								<!--end::Label-->
-								<div class="row fv-row">
-									<!--begin::Input wrapper-->
-									<div class="col-12">
-										<!--begin::Input-->
-										<input type="text" class="form-control form-control-solid" id="umur" name="umur" placeholder="" value="{{$butiranPelajar->umur}}" readonly/>
-										<!--end::Input-->
-									</div>
-									<!--end::Input wrapper-->
 								</div>
-							</div>	
-							<!--end::Col-->
-						</div>
-						<!--end::Input group-->
-						<!--begin::Input group-->
-						<div class="row mb-10">
-							<div class="col-md-4 fv-row">
-								<!--begin::Label-->
-								<label class=" fs-6 fw-semibold form-label mb-2">Jantina</label>
-								<!--end::Label-->
-								<!--begin::Input wrapper-->
-								<div class="col-12">
-									<!--begin::Input-->
-									<select id="jantina" name="jantina" class="form-select form-select-lg form-select-solid" data-control="select2" data-placeholder="Pilih" data-hide-search="true">
-										<option value="{{ $butiranPelajar->kod_jantina }}">{{ $butiranPelajar->jantina }}</option>
-									</select>
-									<!--end::Input-->
-								</div>
-								<!--end::Input wrapper-->
 							</div>
 							<div class="col-md-4 fv-row">
 								<!--begin::Label-->
@@ -383,9 +153,9 @@
 								<div class="col-12">
 									<!--begin::Input-->
 									<input type="hidden" class="form-control form-control-solid" placeholder="" id="alamat_negeri" name="alamat_negeri" value="{{$butiranPelajar->alamat_tetap_negeri}}" />
-									<select id="alamat_tetap_negeri" name="alamat_tetap_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>{{$butiranPelajar->alamat_tetap_baru}}>
+									<select id="alamat_tetap_negeri" name="alamat_tetap_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
 										<option></option>
-										@foreach ($negeri as $negeritetap)	
+										@foreach ($negeri as $negeritetap)
 										<option value="{{$negeritetap->id}}" {{$butiranPelajar->alamat_tetap_negeri == $negeritetap->id ? 'selected' : ''}}>{{ $negeritetap->negeri}}</option>
 										@endforeach
 									</select>
@@ -402,11 +172,11 @@
 									<!--begin::Input-->
 									<input type="hidden" class="form-control form-control-solid" placeholder="" id="alamat_bandar" name="alamat_bandar" value="{{ $butiranPelajar->alamat_tetap_bandar ?? '' }}" />
 									<select id='alamat_tetap_bandar' name='alamat_tetap_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single" data-placeholder="Pilih"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
-										<option></option>
-										{{-- @foreach ($bandar as $bandartetap)	
-										<option value="{{$bandartetap->id}}" {{$butiranPelajar->alamat_tetap_bandar == $bandartetap->id ? 'selected' : ''}}>{{ $bandartetap->bandar}}</option>
-										@endforeach --}}
-									</select>
+                                        <option value="">Pilih</option>
+                                        @foreach ($bandar->get($butiranPelajar->alamat_tetap_negeri, []) as $cityOption)
+                                            <option value="{{ $cityOption->id }}" @selected($cityOption->id == ($butiranPelajar->alamat_tetap_bandar))>{{ $cityOption->bandar }}</option>
+                                        @endforeach
+                                    </select>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -470,7 +240,7 @@
 										<!--begin::Label-->
 										<div class="me-5">
 											<!--begin::Input-->
-										<input class="form-check-input" id="sama" name="sama" type="checkbox" value="1" @if($butiranPelajar->alamat_surat_baru == $butiranPelajar->alamat_tetap_baru) checked @endif />
+										<input class="form-check-input" id="sama" name="sama" type="checkbox" value="1" />
 											<!--end::Input-->
 											<!--begin::Label-->
 											<label class="form-label">Sama seperti Alamat Tetap</label>
@@ -493,9 +263,9 @@
 									<!--begin::Input wrapper-->
 									<div class="col-12">
 										<!--begin::Input-->
-									<select id="alamat_surat_negeri" name="alamat_surat_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single no-select2"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<select id="alamat_surat_negeri" name="alamat_surat_negeri" class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
 											<option value="">Pilih</option>
-											@foreach ($negeri as $negerisurat)	
+											@foreach ($negeri as $negerisurat)
 											<option value="{{$negerisurat->id}}" {{$butiranPelajar->alamat_surat_negeri == $negerisurat->id ? 'selected' : ''}}>{{ $negerisurat->negeri}}</option>
 											@endforeach
 										</select>
@@ -510,12 +280,12 @@
 									<!--begin::Input wrapper-->
 									<div class="col-12">
 										<!--begin::Input-->
-									<select id='alamat_surat_bandar' name='alamat_surat_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single no-select2"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
-											<option value="">Pilih</option>
-											@foreach ($bandar as $bandarsurat)	
-											<option value="{{$bandarsurat->id}}" {{$butiranPelajar->alamat_surat_bandar == $bandarsurat->id ? 'selected' : ''}}>{{ $bandarsurat->bandar}}</option>
-											@endforeach
-										</select>
+									<select id='alamat_surat_bandar' name='alamat_surat_bandar' class="form-select form-select-lg form-select-solid js-example-basic-single"  data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+                                        <option value="">Pilih</option>
+                                        @foreach ($bandar->get($butiranPelajar->alamat_surat_negeri, []) as $cityOption)
+                                            <option value="{{ $cityOption->id }}" @selected($cityOption->id == ($butiranPelajar->alamat_surat_bandar))>{{ $cityOption->bandar }}</option>
+                                        @endforeach
+                                    </select>
 										<!--end::Input-->
 									</div>
 									<!--end::Input wrapper-->
@@ -623,9 +393,9 @@
 						<!--end::Input group-->
 						<div class="row mb-10">
 							<div class="separator my-14"></div>
-							<div class="pb-10 pb-lg-15">
+							<div class="pb-10 pb-lg-15 section-heading">
 								<!--begin::Title-->
-								<h2 class="fw-bold text-dark">Maklumat Sistem Maklumat Orang Kurang Upaya (SMOKU)</h2>
+								<h2 class="fw-bold text-dark"><i class="fas fa-id-card" aria-hidden="true"></i>Maklumat Sistem Maklumat Orang Kurang Upaya (SMOKU)</h2>
 								<!--end::Title-->
 								<!--begin::Notice-->
 								<div class="text-muted fw-semibold fs-6">Jabatan Kebajikan Malaysia</div>
@@ -661,16 +431,13 @@
 								</div>
 							</div>
 							<!--end::Input group-->
-							@php
-								$user = DB::table('users')->where('no_kp',Auth::user()->no_kp)->first();
-								$institusi = DB::table('bk_info_institusi')->where('id_institusi', $user->id_institusi)->first();
-							@endphp
+
 							@if($institusi->jenis_institusi != 'UA')
 								<!--begin::maklumat bank-->
 								<div class="separator my-14"></div>
-								<div class="pb-10 pb-lg-15">
+								<div class="pb-10 pb-lg-15 section-heading">
 									<!--begin::Title-->
-									<h2 class="fw-bold text-dark">Maklumat Perbankan</h2>
+									<h2 class="fw-bold text-dark"><i class="fas fa-university" aria-hidden="true"></i>Maklumat Perbankan</h2>
 									<!--end::Title-->
 									<!--begin::Notice-->
 									<div class="text-muted fw-semibold fs-6">Bank Islam</div>
@@ -694,7 +461,7 @@
 									<!--end::Input wrapper-->
 								</div>
 								<!--end::maklumat bank-->
-							@endif	
+							@endif
 						</div>
 						<!--end::Input group-->
 					</div>
@@ -704,13 +471,13 @@
 
 				<!--begin::Step 2-->
 				<div data-kt-stepper-element="content">
-				@csrf	
+
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Maklumat Waris</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-users" aria-hidden="true"></i>Maklumat Waris</h2>
 							<!--end::Title-->
 							<!--begin::Notice-->
 							<div class="text-muted fw-semibold fs-6">Profil Waris</div>
@@ -775,7 +542,7 @@
 								<input type="text" maxlength="12" class="form-control form-control-solid" id="tel_bimbit_waris" name="tel_bimbit_waris" placeholder="" value="{{$butiranPelajar->tel_bimbit_waris}}"  {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
 								<!--end::Input-->
 							</div>
-							
+
 						</div>
 						<!--end::Input group-->
 						<div class="row mb-10" id="div_waris_lain">
@@ -785,9 +552,9 @@
 								<!--end::Label-->
 								<!--begin::Input-->
 								<input type="text" class="form-control form-control-lg form-control-solid" id="hubungan_lain_waris" name="hubungan_lain_waris" placeholder="" value="{{$butiranPelajar->hubungan_lain_waris}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
-								<!--end::Input-->													
+								<!--end::Input-->
 							</div>
-							
+
 						</div>
 						<!--begin::Input group-->
 						<div class="fv-row mb-10">
@@ -801,7 +568,7 @@
 									<!--begin::Label-->
 									<div class="me-5">
 										<!--begin::Input-->
-										<input class="form-check-input" id="sama_waris" name="sama_waris" type="checkbox" value="1" @if($butiranPelajar->alamat_waris == $butiranPelajar->alamat_tetap_baru) checked @endif/>
+										<input class="form-check-input" id="sama_waris" name="sama_waris" type="checkbox" value="1"/>
 										<!--end::Input-->
 										<!--begin::Label-->
 										<label class="form-label">Sama seperti Alamat Tetap Pelajar</label>
@@ -825,7 +592,7 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id="alamat_negeri_waris" name="alamat_negeri_waris" class="form-select form-select-lg form-select-solid js-example-basic-single no-select2" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+									<select id="alamat_negeri_waris" name="alamat_negeri_waris" class="form-select form-select-lg form-select-solid js-example-basic-single" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
 										<option></option>
 										@foreach ($negeri as $negeri)
 										<option value="{{$negeri->id}}" {{$butiranPelajar->alamat_negeri_waris == $negeri->id ? 'selected' : ''}}>{{ $negeri->negeri}}</option>
@@ -842,12 +609,12 @@
 								<!--begin::Input wrapper-->
 								<div class="col-12">
 									<!--begin::Input-->
-									<select id='alamat_bandar_waris' name='alamat_bandar_waris' class="form-select form-select-lg form-select-solid js-example-basic-single no-select2" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
-										<option></option>
-										@foreach ($bandar as $bandar)
-										<option value="{{$bandar->id}}" {{$butiranPelajar->alamat_bandar_waris == $bandar->id ? 'selected' : ''}}>{{ $bandar->bandar}}</option>
-										@endforeach
-									</select>
+									<select id='alamat_bandar_waris' name='alamat_bandar_waris' class="form-select form-select-lg form-select-solid js-example-basic-single" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+                                        <option value="">Pilih</option>
+                                        @foreach ($bandar->get($butiranPelajar->alamat_negeri_waris, []) as $cityOption)
+                                            <option value="{{ $cityOption->id }}" @selected($cityOption->id == ($butiranPelajar->alamat_bandar_waris))>{{ $cityOption->bandar }}</option>
+                                        @endforeach
+                                    </select>
 									<!--end::Input-->
 								</div>
 								<!--end::Input wrapper-->
@@ -866,7 +633,7 @@
 							</div>
 						</div>
 						<!--end::Input group-->
-						
+
 						<div class="row mb-10">
 							<div class="col-md-6 fv-row">
 								<!--begin::Label-->
@@ -887,7 +654,7 @@
 									<span data-bs-toggle="tooltip" data-bs-trigger="hover" title="Nilai tanpa .00">
 										<i class="fa-solid fa-circle-info" style="color: rgb(18, 178, 231);"></i>
 									</span>
-								</label>								
+								</label>
 								<!--end::Label-->
 								<!--begin::Input wrapper-->
 								<div class="col-12">
@@ -903,16 +670,16 @@
 					<!--end::Wrapper-->
 				</div>
 				<!--end::Step 2-->
-				
+
 				<!--begin::Step 3-->
 				<div data-kt-stepper-element="content">
-				@csrf
+
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Maklumat Akademik</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-graduation-cap" aria-hidden="true"></i>Maklumat Akademik</h2>
 							<!--end::Title-->
 							<!--begin::Notice-->
 							<div class="text-muted fw-semibold fs-6">Profil Akademik</div>
@@ -920,21 +687,30 @@
 						</div>
 						<!--end::Heading-->
 						<!--begin::Input group-->
+						<div class="d-flex flex-column mb-7 fv-row">
+							<!--begin::Label-->
+							<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+								<span class="">Nama Pusat Pengajian</span>
+							</label>
+							<!--end::Label-->
+							<select id="id_institusi" name="id_institusi" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}>
+								@foreach ($infoipt as $infoipt)
+								<option value="{{$infoipt->id_institusi}}" {{$butiranPelajar->id_institusi == $infoipt->id_institusi ? 'selected' : ''}}>{{ strtoupper($infoipt->nama_institusi)}}</option>
+								@endforeach
+							</select>
+						</div>
+
 						<div class="row mb-10">
-							<div class="col-md-7 fv-row">
+							<div class="col-md-6 fv-row">
 								<!--begin::Label-->
 								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
-									<span class="">Nama Pusat Pengajian</span>
+									<span class="">No Pendaftaran Pelajar</span>
+
 								</label>
 								<!--end::Label-->
-								<select id="id_institusi" name="id_institusi" class="form-select form-select-solid js-example-basic-single" data-control="select2" data-hide-search="true" data-placeholder="Pilih" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}>
-									@foreach ($infoipt as $infoipt)
-									<option value="{{$infoipt->id_institusi}}" {{$butiranPelajar->id_institusi == $infoipt->id_institusi ? 'selected' : ''}}>{{ strtoupper($infoipt->nama_institusi)}}</option>
-									@endforeach
-								</select>
+								<input type="text" class="form-control form-control-solid" placeholder="" id="no_pendaftaran_pelajar" name="no_pendaftaran_pelajar" value="{{$butiranPelajar->no_pendaftaran_pelajar}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
 							</div>
-							<!--begin::Col-->
-							<div class="col-md-5 fv-row">
+							<div class="col-md-6 fv-row">
 								<!--begin::Label-->
 								<label class=" fs-6 fw-semibold form-label mb-2">Peringkat Pengajian</label>
 								<!--end::Label-->
@@ -949,9 +725,8 @@
 								</div>
 								<!--end::Row-->
 							</div>
-							<!--end::Col-->
 						</div>
-						<!--end::Input group-->
+
 						<div class="d-flex flex-column mb-7 fv-row">
 							<!--begin::Label-->
 							<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
@@ -963,8 +738,53 @@
 								<option></option>
 							</select>
 						</div>
-						<!--end::Input group-->
-						<!--begin::Input group-->
+
+						<div class="row mb-10">
+							<div class="col-md-6 fv-row">
+								<!--begin::Label-->
+								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">Tempoh Pengajian (Tahun)</label>
+								<!--end::Label-->
+									<!--begin::Input wrapper-->
+									<select id="tempoh_pengajian" name="tempoh_pengajian" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" onchange=dateCheck() data-hide-search="true" required {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+										<option></option>
+										@if(empty($butiranPelajar->tempoh_pengajian))
+											@for($i = 1; $i <= 4; $i += 0.5)
+												<option value="{{ ($i == (int)$i) ? (int)$i : $i }}">{{ ($i == (int)$i) ? (int)$i : number_format($i, 1) }}</option>
+											@endfor
+										@else
+											@for($i = 1; $i <= 4; $i += 0.5)
+												@if($butiranPelajar->tempoh_pengajian == ($i == (int)$i ? (int)$i : number_format($i, 1)))
+													<option value="{{ ($i == (int)$i) ? (int)$i : $i }}" selected>{{ ($i == (int)$i) ? (int)$i : number_format($i, 1) }}</option>
+												@else
+													<option value="{{ ($i == (int)$i) ? (int)$i : $i }}">{{ ($i == (int)$i) ? (int)$i : number_format($i, 1) }}</option>
+												@endif
+											@endfor
+										@endif
+									</select>
+									<!--end::Input wrapper-->
+							</div>
+							<div class="col-md-6 fv-row">
+								<!--begin::Label-->
+								<label class=" fs-6 fw-semibold form-label mb-2">Bilangan Bulan Persemester</label>
+								<!--end::Label-->
+								<!--begin::Row-->
+								<div class="row fv-row">
+									<!--begin::Input wrapper-->
+									<select id="bil_bulan_per_sem" name="bil_bulan_per_sem" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+										<option></option>
+										@if(!empty($butiranPelajar->bil_bulan_per_sem))
+											<option value="{{$butiranPelajar->bil_bulan_per_sem}}" selected>{{$butiranPelajar->bil_bulan_per_sem}}</option>
+										@else
+											<option value="4">4</option>
+											<option value="6">6</option>
+										@endif
+									</select>
+									<!--end::Input wrapper-->
+								</div>
+								<!--end::Row-->
+							</div>
+						</div>
+
 						<div class="row mb-10">
 							<!--begin::Col-->
 							<div class="col-md-6 fv-row">
@@ -1001,7 +821,7 @@
 												@endif
 											@endfor
 										@endif
-									</select>																		
+									</select>
 									<!--end::Input wrapper-->
 							</div>
 							<!--end::Col-->
@@ -1021,96 +841,7 @@
 							</div>
 							<!--end::Col-->
 						</div>
-						<!--end::Input group-->
-						<div class="row mb-10">
-							<div class="col-md-6 fv-row">
-								<!--begin::Label-->
-								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
-									<span class="">No Pendaftaran Pelajar</span>
-									
-								</label>
-								<!--end::Label-->
-								<input type="text" class="form-control form-control-solid" placeholder="" id="no_pendaftaran_pelajar" name="no_pendaftaran_pelajar" value="{{$butiranPelajar->no_pendaftaran_pelajar}}" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'readonly' : '' }}/>
-							</div>
-							<div class="col-md-6 fv-row">
-								<!--begin::Label-->
-								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">Tempoh Pengajian (Tahun)</label>
-								<!--end::Label-->
-									<!--begin::Input wrapper-->
-									<select id="tempoh_pengajian" name="tempoh_pengajian" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" onchange=dateCheck() data-hide-search="true" required {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
-										<option></option>
-										@if(empty($butiranPelajar->tempoh_pengajian))
-											@for($i = 1; $i <= 4; $i += 0.5)
-												<option value="{{ ($i == (int)$i) ? (int)$i : $i }}">{{ ($i == (int)$i) ? (int)$i : number_format($i, 1) }}</option>
-											@endfor
-										@else
-											@for($i = 1; $i <= 4; $i += 0.5)
-												@if($butiranPelajar->tempoh_pengajian == ($i == (int)$i ? (int)$i : number_format($i, 1)))
-													<option value="{{ ($i == (int)$i) ? (int)$i : $i }}" selected>{{ ($i == (int)$i) ? (int)$i : number_format($i, 1) }}</option>
-												@else
-													<option value="{{ ($i == (int)$i) ? (int)$i : $i }}">{{ ($i == (int)$i) ? (int)$i : number_format($i, 1) }}</option>
-												@endif
-											@endfor
-										@endif
-									</select>																											
-									<!--end::Input wrapper-->
-							</div>
-							<!--end::Col-->
-						</div>
-						<div class="row mb-10">
-							<!--begin::Col-->
-							<div class="col-md-6 fv-row">
-								<!--begin::Label-->
-								<label class=" fs-6 fw-semibold form-label mb-2">Semester Semasa</label>
-								<!--end::Label-->
-								<!--begin::Row-->
-								<div class="row fv-row">
-									<!--begin::Input wrapper-->
-									<select id="sem_semasa" name="sem_semasa" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
-										<option></option>
-										@if(empty($butiranPelajar->sem_semasa))
-											@for($i = 1; $i <= 12; $i++)
-												<option value="{{ $i }}">{{ $i }}</option>
-											@endfor
-										@else
-											@for($i = 1; $i <= 12; $i++)
-												@if($butiranPelajar->sem_semasa == $i)
-													<option value="{{ $i }}" selected>{{ $i }}</option>
-												@else
-													<option value="{{ $i }}">{{ $i }}</option>
-												@endif
-											@endfor
-										@endif
-									</select>
-									<!--end::Input wrapper-->
-								</div>
-								<!--end::Row-->
-							</div>
-							<!--end::Col-->
-							<!--begin::Col-->
-							<div class="col-md-6 fv-row">
-								<!--begin::Label-->
-								<label class=" fs-6 fw-semibold form-label mb-2">Bil Bulan Persemester</label>
-								<!--end::Label-->
-								<!--begin::Row-->
-								<div class="row fv-row">
-									<!--begin::Input wrapper-->
-									<select id="bil_bulan_per_sem" name="bil_bulan_per_sem" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
-										<option></option>
-										@if(!empty($butiranPelajar->bil_bulan_per_sem))
-											<option value="{{$butiranPelajar->bil_bulan_per_sem}}" selected>{{$butiranPelajar->bil_bulan_per_sem}}</option>
-										@else
-											<option value="4">4</option>
-											<option value="6">6</option>
-										@endif
-									</select>
-									<!--end::Input wrapper-->
-								</div>
-								<!--end::Row-->
-							</div>
-							<!--end::Col-->
-						</div>
-						<!--begin::Input group-->
+
 						<div class="row mb-10">
 							<!--begin::Col-->
 							<div class="col-md-6 fv-row">
@@ -1142,6 +873,36 @@
 								<!--end::Input wrapper-->
 							</div>
 							<!--end::Col-->
+						</div>
+
+						<div class="row mb-10">
+							<div class="col-md-6 fv-row">
+								<!--begin::Label-->
+								<label class=" fs-6 fw-semibold form-label mb-2">Semester Semasa</label>
+								<!--end::Label-->
+								<!--begin::Row-->
+								<div class="row fv-row">
+									<!--begin::Input wrapper-->
+									<select id="sem_semasa" name="sem_semasa" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
+										<option></option>
+										@if(empty($butiranPelajar->sem_semasa))
+											@for($i = 1; $i <= 12; $i++)
+												<option value="{{ $i }}">{{ $i }}</option>
+											@endfor
+										@else
+											@for($i = 1; $i <= 12; $i++)
+												@if($butiranPelajar->sem_semasa == $i)
+													<option value="{{ $i }}" selected>{{ $i }}</option>
+												@else
+													<option value="{{ $i }}">{{ $i }}</option>
+												@endif
+											@endfor
+										@endif
+									</select>
+									<!--end::Input wrapper-->
+								</div>
+								<!--end::Row-->
+							</div>
 						</div>
 						<!--end::Input group-->
 						<!--begin::Input group-->
@@ -1192,7 +953,7 @@
 								<!--begin::Label-->
 								<label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
 									<span class="">Nama Penaja</span>
-								</label>															
+								</label>
 								<!--end::Label-->
 								<select id="nama_penaja" name="nama_penaja" class="form-select form-select-solid" data-placeholder="Pilih" data-control="select2" data-hide-search="true" {{ in_array($butiranPelajar->status, [2, 3, 4, 6, 7, 8, 9]) ? 'disabled' : '' }}>
 									<option value="">Pilih</option>
@@ -1221,13 +982,13 @@
 
 				<!--begin::Step 4-->
 				<div data-kt-stepper-element="content">
-				@csrf
+
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Maklumat Tuntutan</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-wallet" aria-hidden="true"></i>Maklumat Tuntutan</h2>
 							<!--end::Title-->
 							<!--begin::Notice-->
 							<div class="text-muted fw-semibold fs-6">Tuntutan</div>
@@ -1284,7 +1045,7 @@
 									</div>
 									<!--end::Input-->
 								</div>
-							</div>	
+							</div>
 
 							<div class="row mb-10" id="tidaklayak">
 								<br>
@@ -1293,8 +1054,8 @@
 									{{-- <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-6">Tidak memenuhi syarat untuk memohon. Sila rujuk syarat-syarat kelayakan di pautan: #letak link web</label> --}}
 									{{-- <img src="/assets/contoh/pembiayaan.jpeg" alt="pembiayaan" width="500" height="350"> --}}
 									<div class="alert alert-danger" style="color:black; text-align: center;">
-										Tidak memenuhi syarat untuk memohon. 
-										Sila rujuk syarat-syarat kelayakan di pautan: 
+										Tidak memenuhi syarat untuk memohon.
+										Sila rujuk syarat-syarat kelayakan di pautan:
 										<a href="https://bkoku.mohe.gov.my/#syarat_bkoku" target="_blank">Maklumat Pembiayaan</a>
 									</div>
 
@@ -1306,15 +1067,18 @@
 				</div>
 				<!--end::Step 4-->
 
-				<!--begin::Step 5-->
+				@if ($dokumenDeraf || $dikunci)
+                    @yield('dokumenPenyelaras')
+                @else
+                <!--begin::Step 5-->
 				<div data-kt-stepper-element="content">
-				@csrf
+
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Dokumen</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-file-alt" aria-hidden="true"></i>Dokumen</h2>
 							<!--end::Title-->
 							<!--begin::Notice-->
 							<div class="text-muted fw-semibold fs-6">Senarai Dokumen</div>
@@ -1323,11 +1087,10 @@
 						</div>
 						<!--end::Heading-->
 						@php
-							$saringan = DB::table('permohonan_saringan')->where('permohonan_id', $permohonan->id)->orderBy('id', 'DESC')->value('catatan_salinan_dokumen');
 							$saring_bank = Str::contains($saringan, 'Ralat pada penyata bank');
 							$saring_surat = Str::contains($saringan, 'Ralat pada surat tawaran');
 							$saring_resit = Str::contains($saringan, 'Ralat pada resit');
-							
+
 						@endphp
 						<!--begin::Table-->
 						<table class="table table-row-dashed fs-6 gy-5">
@@ -1342,10 +1105,7 @@
 								</tr>
 							</thead>
 							<tbody class="fw-semibold text-gray-600">
-								@php
-									$user = DB::table('users')->where('no_kp',Auth::user()->no_kp)->first();
-									$institusi = DB::table('bk_info_institusi')->where('id_institusi', $user->id_institusi)->first();
-								@endphp
+
 
 								@if (!$dokumen->isEmpty() && ($institusi->jenis_institusi == 'UA' && $dokumen->count() >= 2) || ($institusi->jenis_institusi != 'UA' && $dokumen->count() >= 3))
 									@foreach($dokumen as $dok)
@@ -1369,7 +1129,7 @@
 												@php
 												$id = ''; // Initialize $id variable
 												@endphp
-										
+
 												@if($dok->id_dokumen == '1')
 													@php
 														$id='akaunBank';
@@ -1393,14 +1153,14 @@
 													<td class="fv-row"></td>
 												@endif
 											@endif
-											<td><a href="/assets/dokumen/permohonan/{{ $dok->dokumen }}" target="_blank">{{ $dok->dokumen }}</a></td>
+											<td><a href="/assets/dokumen/permohonan/{{ $dok->dokumen }}" target="_blank" rel="noopener"><i class="fas fa-eye me-1" aria-hidden="true"></i>Lihat Dokumen</a></td>
 											<td><textarea type="text" class="form-control form-control-sm" id="catatan" rows="1" name="catatan" readonly>{{ $dok->catatan }}</textarea></td>
 										@else
-											<td><a href="/assets/dokumen/permohonan/{{ $dok->dokumen }}" target="_blank">{{ $dok->dokumen }}</a></td>
+											<td><a href="/assets/dokumen/permohonan/{{ $dok->dokumen }}" target="_blank" rel="noopener"><i class="fas fa-eye me-1" aria-hidden="true"></i>Lihat Dokumen</a></td>
 											<td><textarea type="text" class="form-control form-control-sm" id="catatan" rows="1" name="catatan" readonly>{{ $dok->catatan }}</textarea></td>
 										@endif
 									</tr>
-								@endforeach	
+								@endforeach
 								@else
 								@if($institusi->jenis_institusi != 'UA')
 								<tr>
@@ -1424,10 +1184,10 @@
 									<td class="fv-row"><input type="file" class="form-control form-control-sm" id="invoisResit" name="invoisResit"/></td>
 									<td><textarea type="text" class="form-control form-control-sm" id="nota_invoisResit" rows="1" name="nota_invoisResit"></textarea></td>
 								</tr>
-								 @endif	
-								
+								 @endif
+
 							</tbody>
-							
+
 						</table>
 						<!--end::Table-->
 						<!--begin::Table-->
@@ -1462,7 +1222,7 @@
 											<button class="btn btn-danger btn-sm btn-remove" type="button">x</button>
 										</div>
 									</td>
-									<!-- End -->	
+									<!-- End -->
 								</tr>
 							</tbody>
 						</table>
@@ -1474,13 +1234,13 @@
 							<div class="text-dark fw-semibold fs-6">
 								<i class='fas fa-exclamation-triangle' style='color:orange'></i>&nbsp;
 								Gunakan kemudahan <a href="https://compressjpeg.com/" target="_blank">di sini </a>untuk mengurangkan saiz fail sebelum memuat naik fail.
-							</div>	
+							</div>
 
-							<div class="text-dark fw-semibold fs-6"><i class='fas fa-exclamation-triangle' style='color:orange'></i>&nbsp; 
+							<div class="text-dark fw-semibold fs-6"><i class='fas fa-exclamation-triangle' style='color:orange'></i>&nbsp;
 								Format fail yang boleh dimuat naik adalah format '.pdf', '.jpg', '.png' dan '.jpeg'.
 							</div>
 
-							<div class="text-dark fw-semibold fs-6"><i class='fas fa-exclamation-triangle' style='color:orange'></i>&nbsp; 
+							<div class="text-dark fw-semibold fs-6"><i class='fas fa-exclamation-triangle' style='color:orange'></i>&nbsp;
 								Saiz maksimum fail adalah 2 MB.
 							</div>
 							<!--end::Notice-->
@@ -1489,16 +1249,17 @@
 					<!--end::Wrapper-->
 				</div>
 				<!--end::Step 5-->
-				
+                @endif
+
 				<!--begin::Step 6-->
 				<div data-kt-stepper-element="content">
-				@csrf	
+
 					<!--begin::Wrapper-->
 					<div class="w-100">
 						<!--begin::Heading-->
-						<div class="pb-10 pb-lg-15">
+						<div class="pb-10 pb-lg-15 section-heading">
 							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Perakuan dan Pengesahan</h2>
+							<h2 class="fw-bold text-dark"><i class="fas fa-clipboard-check" aria-hidden="true"></i>Perakuan dan Pengesahan</h2>
 							<!--end::Title-->
 						</div>
 						<!--end::Heading-->
@@ -1518,295 +1279,73 @@
 				<!--end::Step 6-->
 				{{-- @endforeach --}}
 
-				<!--begin::Step 7-->
-				<div data-kt-stepper-element="content">
-					<!--begin::Wrapper-->
-					<div class="w-100">
-						<!--begin::Heading-->
-						<div class="pb-8 pb-lg-10">
-							<!--begin::Title-->
-							<h2 class="fw-bold text-dark">Permohonan anda telah dihantar.</h2>
-							<!--end::Title-->
-						</div>
-						<!--end::Heading-->
-					</div>
-					<!--end::Wrapper-->
-				</div>
-				<!--end::Step 7-->
-				<!--begin::Actions-->
-				<div class="d-flex flex-stack pt-10">
-					<!--begin::Wrapper-->
-					<div class="mr-2">
-						<button type="button" class="btn btn-lg btn-light-primary me-3" data-kt-stepper-action="previous">
-						<i class="ki-duotone ki-arrow-left fs-4 me-1">
-							<span class="path1"></span>
-							<span class="path2"></span>
-						</i>Kembali</button>
-					</div>
-					<!--end::Wrapper-->
-					<!--begin::Wrapper-->
-					<div>
-					@if(in_array($butiranPelajar->status, [1, 5, 9]))  
-					<button type="submit" class="btn btn-lg btn-primary me-3" data-kt-stepper-action="submit" onclick="if(!this.form.perakuan.checked){alert('Sila tandakan kotak untuk perakuan dan pengesahan.');return false}">
-						<span class="indicator-label">Hantar
-						<i class="ki-duotone ki-arrow-right fs-3 ms-2 me-0">
-							<span class="path1"></span>
-							<span class="path2"></span>
-						</i></span>
-						<span class="indicator-progress">Sila tunggu...
-						<span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>
-					</button>
-					
-					@endif
-
-					<button type="button" class="btn btn-lg btn-primary{{ in_array($permohonan->status, [1, 5, 9]) ? ' save-next-button' : '' }}" data-kt-stepper-action="next">
-						Teruskan
-						<i class="ki-duotone ki-arrow-right fs-4 ms-1 me-0">
-							<span class="path1"></span>
-							<span class="path2"></span>
-						</i>
-					</button>	
-					</div>
-					<!--end::Wrapper-->
-				</div>
-				<!--end::Actions-->
-			</form>
-			<!--end::Form-->
-		</div>
-		<!--end::Content-->
-									
-
-</div>
-
-
-
-<!--begin::Javascript-->
-
-		<!--begin::Global Javascript Bundle(mandatory for all pages)-->
-		<script src="/assets/js/scripts.bundle.js"></script>
-		<!--end::Global Javascript Bundle-->
-
-		<!--begin::Custom Javascript(used for this page only)-->
-		<script src="/assets/js/custom/utilities/modals/view-account.js"></script>
-		<!--end::Custom Javascript-->
-		<!--end::Javascript-->
-
-		<script src = "https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-		<script type="text/javascript">
-   
-			$(".save-next-button").click(function(e){
-				e.preventDefault();
-				var data = $('#kt_create_account_form').serialize();
-				//alert (data);
-				$.ajax({
-					type: 'post',
-					url: "{{ route('simpan') }}",
-					data: data,
-
-				});
-				
-			});
-		</script> 
+@push('penyelarasFields')
 		<script>
 			$(document).ready(function(){
 				$('[data-bs-toggle="tooltip"]').tooltip();
 			});
-		</script>	
+		</script>
 		<script>
-			function loadBandarOptions(selectId, idnegeri, selectedValue) {
-				if (!idnegeri) return;
+        $(function () {
+            const cities = @json($bandar);
+            function updateCity(state, city, selected = '') {
+                const options = [new Option('Pilih', '')];
+                for (const item of cities[state.val()] || []) {
+                    options.push(new Option(item.bandar, item.id));
+                }
+                city[0].replaceChildren(...options);
+                city.val(selected || '').trigger('change.select2');
+            }
 
-				var jq = (window.jQuery && window.jQuery.fn && window.jQuery.fn.select2) ? window.jQuery : null;
-				var $select = jq ? jq(selectId) : $(selectId);
-				$select.empty().append("<option value='' selected>Pilih</option>");
+            const state = $('#alamat_tetap_negeri');
+            state.on('change', function () {
+                updateCity(state, $('#alamat_tetap_bandar'));
+                $('#alamat_tetap_poskod').val('');
+            });
 
-				$.ajax({
-					url: '/bandar/' + idnegeri,
-					type: 'get',
-					dataType: 'json',
-					success: function (response) {
-						if (response && response.data) {
-							for (var i = 0; i < response.data.length; i++) {
-								var id = response.data[i].id;
-								var bandar = response.data[i].bandar;
-								var isSelected = String(id) === String(selectedValue);
-								var option = "<option value='" + id + "'" + (isSelected ? " selected" : "") + ">" + bandar + "</option>";
-								$select.append(option);
-							}
-						}
+            function bindAddress(check, address, region, city, postcode) {
+                const original = [address.val(), region.val(), city.val(), postcode.val()];
+                const permanent = [$('#alamat_tetap'), state, $('#alamat_tetap_bandar'), $('#alamat_tetap_poskod')];
+                const fields = [address, region, city, postcode];
+                function matches() {
+                    return fields.every((field, i) => {
+                        const value = (field.val() || '').trim();
+                        return value !== '' && value === (permanent[i].val() || '').trim();
+                    });
+                }
+                check.prop('checked', matches());
+                for (const field of [...permanent, ...fields]) {
+                    field.on('input change', () => {
+                        if (check.prop('checked') && !matches()) check.prop('checked', false);
+                    });
+                }
+                region.on('change', function () {
+                    updateCity(region, city);
+                    postcode.val('');
+                });
+                check.on('change', function () {
+                    const values = this.checked
+                        ? permanent.map(field => field.val())
+                        : original;
+                    address.val(values[0]);
+                    region.val(values[1]).trigger('change.select2');
+                    updateCity(region, city, values[2]);
+                    postcode.val(values[3]);
+                });
+            }
 
-						if (selectedValue) {
-							$select.val(String(selectedValue));
-						}
+            bindAddress($('#sama'), $('#alamat_surat_menyurat'), $('#alamat_surat_negeri'),
+                $('#alamat_surat_bandar'), $('#alamat_surat_poskod'));
+            bindAddress($('#sama_waris'), $('#alamat_waris'), $('#alamat_negeri_waris'),
+                $('#alamat_bandar_waris'), $('#alamat_poskod_waris'));
+        });
 
-						// Force select2 to pick up the new value
-						if (jq && jq.fn.select2) {
-							if ($select.data('select2')) {
-								$select.select2('destroy');
-							}
-							$select.select2();
-						}
-						$select.trigger('change');
-					}
-				});
-			}
-
-			function setSelect2Value(selectId, value) {
-				var el = document.querySelector(selectId);
-				if (!el) return;
-
-				var wasDisabled = el.disabled;
-				if (wasDisabled) el.disabled = false;
-
-				var v = String(value);
-				if (v && !el.querySelector("option[value='" + v + "']")) {
-					var opt = document.createElement('option');
-					opt.value = v;
-					opt.textContent = v;
-					el.appendChild(opt);
-				}
-				for (var i = 0; i < el.options.length; i++) {
-					el.options[i].selected = (el.options[i].value === v);
-				}
-				el.value = v;
-
-				var jq = (window.jQuery && window.jQuery.fn && window.jQuery.fn.select2) ? window.jQuery : null;
-				if (jq) {
-					var $select = jq(el);
-					if ($select.data('select2')) {
-						$select.select2('destroy');
-					}
-					$select.select2();
-					$select.val(v).trigger('change');
-				} else {
-					el.dispatchEvent(new Event('change', { bubbles: true }));
-				}
-
-				// Re-apply after a short delay to handle async select2 render.
-				setTimeout(function () {
-					if (jq) {
-						var $select = jq(el);
-						$select.val(v).trigger('change.select2');
-					} else {
-						el.value = v;
-					}
-				}, 100);
-
-				if (wasDisabled) el.disabled = true;
-			}
-
-			function myFunction() {
-				var checkBox = document.getElementById("sama");  
-				var alamat_tetap = document.getElementById("alamat_tetap");
-				var alamat_tetap_negeri = document.getElementById("alamat_tetap_negeri");
-				var alamat_tetap_bandar = document.getElementById("alamat_tetap_bandar");
-				var alamat_tetap_poskod = document.getElementById("alamat_tetap_poskod");
-				var alamat_bandar_hidden = document.getElementById("alamat_bandar");
-
-				var alamat_surat_menyurat = document.getElementById("alamat_surat_menyurat");
-				var alamat_surat_negeri = document.getElementById("alamat_surat_negeri");
-				var alamat_surat_bandar = document.getElementById("alamat_surat_bandar");
-				var alamat_surat_poskod = document.getElementById("alamat_surat_poskod");
-				if (checkBox.checked == true){
-					var negeriTetapVal = $('#alamat_tetap_negeri').val() || (alamat_tetap_negeri && alamat_tetap_negeri.value) || '';
-					alamat_surat_menyurat.value=alamat_tetap.value; 
-					setSelect2Value('#alamat_surat_negeri', negeriTetapVal);
-					alamat_surat_poskod.value=alamat_tetap_poskod.value;
-					var selectedBandar = (alamat_tetap_bandar && alamat_tetap_bandar.value) || (alamat_bandar_hidden && alamat_bandar_hidden.value) || '';
-					loadBandarOptions('#alamat_surat_bandar', negeriTetapVal, selectedBandar);
-				} else {
-					alamat_surat_menyurat.value = @json($butiranPelajar->alamat_surat_baru);
-					alamat_surat_negeri.value = @json($butiranPelajar->alamat_surat_negeri);
-					alamat_surat_poskod.value = @json($butiranPelajar->alamat_surat_poskod);
-					// Clear bandar options when unticked (no data yet).
-					if (alamat_surat_bandar) {
-						alamat_surat_bandar.innerHTML = "<option value='' selected>Pilih</option>";
-						alamat_surat_bandar.value = '';
-					}
-				}
-			}	
-
-			function alamatWaris() {
-				var checkBox = document.getElementById("sama_waris");  
-				var alamat_tetap = document.getElementById("alamat_tetap");
-				var alamat_tetap_negeri = document.getElementById("alamat_tetap_negeri");
-				var alamat_tetap_bandar = document.getElementById("alamat_tetap_bandar");
-				var alamat_tetap_poskod = document.getElementById("alamat_tetap_poskod");
-				var alamat_bandar_hidden = document.getElementById("alamat_bandar");
-
-				var alamat_waris = document.getElementById("alamat_waris");
-				var alamat_negeri_waris = document.getElementById("alamat_negeri_waris");
-				var alamat_bandar_waris = document.getElementById("alamat_bandar_waris");
-				var alamat_poskod_waris = document.getElementById("alamat_poskod_waris");
-
-				if (checkBox.checked == true){
-					var negeriTetapVal = $('#alamat_tetap_negeri').val() || (alamat_tetap_negeri && alamat_tetap_negeri.value) || '';
-					alamat_waris.value=alamat_tetap.value; 
-					setSelect2Value('#alamat_negeri_waris', negeriTetapVal);
-					alamat_poskod_waris.value=alamat_tetap_poskod.value;
-					var selectedBandar = (alamat_tetap_bandar && alamat_tetap_bandar.value) || (alamat_bandar_hidden && alamat_bandar_hidden.value) || '';
-					loadBandarOptions('#alamat_bandar_waris', negeriTetapVal, selectedBandar);
-				} else {
-					alamat_waris.value = '';
-					alamat_negeri_waris.value = '';
-					// Clear bandar options when unticked (no data yet).
-					if (alamat_bandar_waris) {
-						alamat_bandar_waris.innerHTML = "<option value='' selected>Pilih</option>";
-						alamat_bandar_waris.value = '';
-					}
-					alamat_poskod_waris.value = '';
-
-					$(alamat_bandar_waris).val('').trigger('change');
-					// Ensure async loads do not repopulate after untick.
-					setTimeout(function () {
-						if (alamat_bandar_waris) {
-							alamat_bandar_waris.innerHTML = "<option value='' selected>Pilih</option>";
-							alamat_bandar_waris.value = '';
-						}
-					}, 200);
-				}
-			}
-
-			$(document).ready(function () {
-				$('#sama').on('change', myFunction);
-				$('#sama_waris').on('change', alamatWaris);
+        $(document).ready(function () {
 
 				var previousIdNegeri = $('#alamat_negeri').val();
 				var currentSelectNegeri = $('#alamat_tetap_negeri').val();
 				if (currentSelectNegeri) {
 					previousIdNegeri = currentSelectNegeri;
-				}
-				function getBandarData(idnegeri) {
-					$("#alamat_tetap_bandar").empty();
-					$("#parlimen").empty();
-
-					$.ajax({
-						url: '/bandar/' + idnegeri,
-						type: 'get',
-						dataType: 'json',
-						success: function (response) {
-							var selectedValue = $("#alamat_bandar").val();
-
-							$("#alamat_tetap_bandar")
-								.empty()
-								.append("<option value='' " + (!selectedValue ? "selected" : "") + ">Pilih</option>");
-
-							if (response['data']) {
-								for (var i = 0; i < response['data'].length; i++) {
-									var id = response['data'][i].id;
-									var bandar = response['data'][i].bandar;
-									var isSelected = (id == selectedValue);
-
-									var option = "<option value='" + id + "'" + (isSelected ? " selected" : "") + ">" + bandar + "</option>";
-
-									$("#alamat_tetap_bandar").append(option);
-								}
-							}
-						},
-						error: function () {
-							// alert('AJAX load did not work bandar');
-						}
-					});
 				}
 
 				function getParlimenData(idnegeri) {
@@ -1840,27 +1379,17 @@
 				}
 
 				// Initial AJAX requests
-				getBandarData(previousIdNegeri);
+
 				getParlimenData(previousIdNegeri);
 
-				// Auto-apply if checkboxes already checked on load
-				if ($('#sama').is(':checked')) {
-					myFunction();
-				}
-				if ($('#sama_waris').is(':checked')) {
-					alamatWaris();
-				}
 
 				$('#alamat_tetap_negeri').on('change', function () {
 					var idnegeri = $(this).val();
 					// alert(idnegeri);
-					
+
 					previousIdNegeri = idnegeri;
 					$("#parlimen").empty();
-					$('#alamat_tetap_poskod').val('');
 
-
-					getBandarData(idnegeri);
 					getParlimenData(idnegeri);
 				});
 
@@ -1914,68 +1443,7 @@
 			});
 
 
-			//negeri surat
-			$(document).ready(function(){
-				$('#alamat_surat_negeri').on('change', function() {
-					var idnegeri = $(this).val();
-					//alert(id);
-					// Empty the dropdown
-					$('#alamat_surat_bandar').find('option').not(':first').remove();
-					$('#alamat_surat_poskod').val('');
 
-					// AJAX request 
-					$.ajax({
-						
-						url: '/bandar/'+idnegeri,
-						type: 'get',
-						dataType: 'json',
-						success: function(response){
-							//alert('AJAX loaded something');
-							var len = 0;
-									if(response['data'] != null){
-										len = response['data'].length;
-									}
-
-									if(len > 0){
-										var selectedValue = $("#alamat_surat_bandar").data('selected') || '';
-										// Read data and create <option >
-										for(var i=0; i<len; i++){
-
-											var id = response['data'][i].id;
-											var bandar = response['data'][i].bandar;
-
-											var option = "<option value='"+id+"'" + (String(id) === String(selectedValue) ? " selected" : "") + ">"+bandar+"</option>";
-
-											$("#alamat_surat_bandar").append(option); 
-										}
-									}
-									// clear selected stash after use
-									$("#alamat_surat_bandar").removeData('selected');
-									$("#alamat_surat_bandar").trigger('change.select2');
-							}, 
-							error: function(){
-							// alert('AJAX load did not work bandar surat');
-							}
-
-					});
-				});
-
-			});
-
-			
-			$(document).ready(function() {
-				$('.js-example-basic-single').not('.no-select2').select2();
-
-				// Ensure waris selects are NOT enhanced by select2.
-				['#alamat_negeri_waris', '#alamat_bandar_waris', '#alamat_surat_negeri', '#alamat_surat_bandar'].forEach(function (sel) {
-					var $el = $(sel);
-					if ($el.length && $el.data('select2')) {
-						$el.select2('destroy');
-					}
-					$el.removeClass('select2-hidden-accessible');
-					$el.next('.select2').remove();
-				});
-			});
 		</script>
 
 		<script>
@@ -1990,7 +1458,7 @@
 					$("#div_pekerjaan").hide();
 					$("#div_pendapatan").hide();
 				}
-				
+
 				$('#status_pekerjaan').on('change', function() {
 				if ( this.value == "BEKERJA"){
 					$("#div_pekerjaan").show();
@@ -2103,9 +1571,9 @@
 				var studyPeriod = parseFloat(document.getElementById("tempoh_pengajian").value);
 				// Get the current date
 				var currentDate = new Date();
-				
+
 				if (!isNaN(studyPeriod)) {
-				
+
 					if (startDate >= currentDate) {
 						alert("Tarikh mula pengajian tidak boleh lebih daripada tarikh hari ini.");
 						document.getElementById("tarikh_mula").value = "";
@@ -2123,21 +1591,21 @@
 
 
 			//TAMBAH UPLOAD FILE
-			
+
 			$(document).ready(function() {
- 
-				$(".btn-add-more").click(function(){ 
+
+				$(".btn-add-more").click(function(){
 					var html = $(".clone").html();
 					$(".img_div").after(html);
 				});
 
-				$("body").on("click",".btn-remove",function(){ 
+				$("body").on("click",".btn-remove",function(){
 					$(this).parents(".control-group").remove();
 				});
 
 			});
-			
-			
+
+
 		</script>
 		<script type='text/javascript'>
 			$(document).ready(function() {
@@ -2152,7 +1620,7 @@
 						dataType: 'json',
 						success: function(response) {
 							$("#peringkat_pengajian").empty();
-							
+
 							if (response['data']) {
 								var selectedValue = $('#peringkat').val();
 
@@ -2215,7 +1683,7 @@
 
 								});
 
-								
+
 							}
 						},
 						error: function() {
@@ -2241,153 +1709,22 @@
 			});
 
 		</script>
-		<script>
-			// Hard bind globals to avoid "not defined" errors from inline onclick.
-			window.myFunction = function () {
-				var checkBox = document.getElementById("sama");
-				if (!checkBox) return;
 
-				var alamat_tetap = document.getElementById("alamat_tetap");
-				var alamat_tetap_negeri = document.getElementById("alamat_tetap_negeri");
-				var alamat_tetap_bandar = document.getElementById("alamat_tetap_bandar");
-				var alamat_tetap_poskod = document.getElementById("alamat_tetap_poskod");
-				var alamat_bandar_hidden = document.getElementById("alamat_bandar");
-
-				var alamat_surat_menyurat = document.getElementById("alamat_surat_menyurat");
-				var alamat_surat_negeri = document.getElementById("alamat_surat_negeri");
-				var alamat_surat_bandar = document.getElementById("alamat_surat_bandar");
-				var alamat_surat_poskod = document.getElementById("alamat_surat_poskod");
-
-				if (!alamat_surat_negeri || !alamat_surat_bandar) return;
-
-				if (checkBox.checked === true) {
-					if (alamat_surat_menyurat && alamat_tetap) alamat_surat_menyurat.value = alamat_tetap.value;
-					if (alamat_surat_negeri && alamat_tetap_negeri) alamat_surat_negeri.value = alamat_tetap_negeri.value;
-					if (alamat_surat_poskod && alamat_tetap_poskod) alamat_surat_poskod.value = alamat_tetap_poskod.value;
-
-					var selectedBandar = (alamat_tetap_bandar && alamat_tetap_bandar.value) || (alamat_bandar_hidden && alamat_bandar_hidden.value) || '';
-					if (typeof window.loadBandarOptions === 'function') {
-						window.loadBandarOptions('#alamat_surat_bandar', alamat_surat_negeri.value, selectedBandar);
-					}
-				} else {
-					if (alamat_surat_menyurat) alamat_surat_menyurat.value = @json($butiranPelajar->alamat_surat_baru);
-					if (alamat_surat_negeri) alamat_surat_negeri.value = @json($butiranPelajar->alamat_surat_negeri);
-					if (alamat_surat_poskod) alamat_surat_poskod.value = @json($butiranPelajar->alamat_surat_poskod);
-
-					if (typeof window.loadBandarOptions === 'function') {
-						window.loadBandarOptions('#alamat_surat_bandar', alamat_surat_negeri.value, @json($butiranPelajar->alamat_surat_bandar));
-					}
-				}
-			};
-
-			window.alamatWaris = function () {
-				var checkBox = document.getElementById("sama_waris");
-				if (!checkBox) return;
-
-				var alamat_tetap = document.getElementById("alamat_tetap");
-				var alamat_tetap_negeri = document.getElementById("alamat_tetap_negeri");
-				var alamat_tetap_bandar = document.getElementById("alamat_tetap_bandar");
-				var alamat_tetap_poskod = document.getElementById("alamat_tetap_poskod");
-				var alamat_bandar_hidden = document.getElementById("alamat_bandar");
-
-				var alamat_waris = document.getElementById("alamat_waris");
-				var alamat_negeri_waris = document.getElementById("alamat_negeri_waris");
-				var alamat_bandar_waris = document.getElementById("alamat_bandar_waris");
-				var alamat_poskod_waris = document.getElementById("alamat_poskod_waris");
-
-				if (!alamat_negeri_waris || !alamat_bandar_waris) return;
-
-				if (checkBox.checked === true) {
-					if (alamat_waris && alamat_tetap) alamat_waris.value = alamat_tetap.value;
-					if (alamat_negeri_waris && alamat_tetap_negeri) alamat_negeri_waris.value = alamat_tetap_negeri.value;
-					if (alamat_poskod_waris && alamat_tetap_poskod) alamat_poskod_waris.value = alamat_tetap_poskod.value;
-
-					var selectedBandar = (alamat_tetap_bandar && alamat_tetap_bandar.value) || (alamat_bandar_hidden && alamat_bandar_hidden.value) || '';
-					if (typeof window.loadBandarOptions === 'function') {
-						window.loadBandarOptions('#alamat_bandar_waris', alamat_negeri_waris.value, selectedBandar);
-					}
-				} else {
-					if (alamat_waris) alamat_waris.value = '';
-					if (alamat_negeri_waris) alamat_negeri_waris.value = '';
-					if (alamat_bandar_waris) {
-						alamat_bandar_waris.innerHTML = "<option value='' selected>Pilih</option>";
-						alamat_bandar_waris.value = '';
-					}
-					if (alamat_poskod_waris) alamat_poskod_waris.value = '';
-				}
-			};
-
-			// Vanilla listeners to avoid jQuery version conflicts.
-			document.addEventListener('DOMContentLoaded', function () {
-				var sama = document.getElementById('sama');
-				if (sama) {
-					sama.addEventListener('change', window.myFunction);
-					if (sama.checked) window.myFunction();
-				}
-				var samaWaris = document.getElementById('sama_waris');
-				if (samaWaris) {
-					samaWaris.addEventListener('change', window.alamatWaris);
-					if (samaWaris.checked) window.alamatWaris();
-				}
-			});
-		</script>
-		
-		<script>
-			// Fallback init to ensure bandar list loads on page load.
-			window.addEventListener('load', function () {
-				if (window.__alamatTetapBandarInitDone) return;
-				window.__alamatTetapBandarInitDone = true;
-
-				var negeriSelect = document.getElementById('alamat_tetap_negeri');
-				var negeriHidden = document.getElementById('alamat_negeri');
-				var bandarSelect = document.getElementById('alamat_tetap_bandar');
-				var selectedHidden = document.getElementById('alamat_bandar');
-
-				if (!bandarSelect) return;
-
-				var idnegeri = (negeriSelect && negeriSelect.value) || (negeriHidden && negeriHidden.value);
-				if (!idnegeri) return;
-
-				fetch('/bandar/' + idnegeri, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-					.then(function (res) { return res.json(); })
-					.then(function (response) {
-						var selectedValue = selectedHidden ? selectedHidden.value : '';
-						bandarSelect.innerHTML = "<option value='' " + (!selectedValue ? "selected" : "") + ">Pilih</option>";
-
-						if (response && response.data && response.data.length) {
-							response.data.forEach(function (item) {
-								var opt = document.createElement('option');
-								opt.value = item.id;
-								opt.textContent = item.bandar;
-								if (String(item.id) === String(selectedValue)) opt.selected = true;
-								bandarSelect.appendChild(opt);
-							});
-						}
-
-						if (window.jQuery && $(bandarSelect).data('select2')) {
-							$(bandarSelect).trigger('change.select2');
-						}
-					})
-					.catch(function () {
-						// ignore
-					});
-			});
-		</script>
 
 
 		<script>
 			$(document).ready(function(){
 				var max_wang_saku;
-				
+
 				$.ajax({
 					type: 'GET',
-					url: '/fetch-amaun/bkoku', 
+					url: '/fetch-amaun/bkoku',
 					success: function(response) {
 						var max_wang_saku = response.amaun_wang_saku;
 
 						$('#max_wang_saku').val(max_wang_saku);
 						console.log("max_wang_saku: ", max_wang_saku);
-						
+
 						updateDisplay();
 
 					},
@@ -2395,7 +1732,7 @@
 						console.error('Error fetching da.ta:', error);
 					}
 				});
-			
+
 				console.clear();
 				$('#sumber_biaya').on('change', function () {
 					sumber = this.value;
@@ -2412,8 +1749,8 @@
 					console.log('amaunwang: ', parsed_max_wang_saku.toFixed(2));
 					var wang_saku= parsed_max_wang_saku;
 					document.getElementById("tidaklayak").style.display = "none";
-						
-					//biasiswa	
+
+					//biasiswa
 					if (sumber === '1') {
 						document.getElementById("divelaun").style.display = "none";
 						document.getElementById("tidaklayak").style.display = "";
@@ -2421,18 +1758,14 @@
 					else {
 						document.getElementById("divelaun").style.display = "";
 						document.getElementById("amaun_wang_saku").value = wang_saku.toFixed(2);
-					} 
+					}
 
 					console.clear();
-					
+
 				}
 
-				
+
 			});
 
 		</script>
-
-		
-
-
-</x-default-layout>
+@endpush
